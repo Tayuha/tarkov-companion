@@ -1899,9 +1899,9 @@
         "tag_app",
         "tag_infra"
       ],
-      "notes": "Publish the first Linux release with bundles, package, checksums and notes; Windows/mobile releases follow only after the Linux build is approved.",
+      "notes": "Release paused by decision 2026-11-29; clean-machine run passed but no tag will be pushed yet.",
       "createdAt": 1795706841847,
-      "updatedAt": 1795708308458,
+      "updatedAt": 1795988001368,
       "archived": false
     },
     {
@@ -2357,24 +2357,25 @@
     },
     {
       "id": "task_qm_4_1",
-      "title": "Q4.1 Font licence decision (Bender blocked)",
+      "title": "Q4.1 Bundle OFL Bender and retune the type scale",
       "projectID": "6a899da73a686420004607329ac3b196effb3411",
       "projectRoot": "/home/tayuha/Projects/tarkov-companion",
       "projectName": "tarkov-companion",
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "ready",
-      "position": 15,
+      "categoryID": "inprogress",
+      "position": 0,
       "tagIDs": [
         "tag_decision",
         "tag_design",
         "tag_legal"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "OFL 1.1 distribution from 1001fonts (Jovanny Lemonad) is embeddable. Bundling Regular/Bold/Black, keeping DejaVu mono, regenerating goldens and attribution.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
-      "archived": false
+      "updatedAt": 1795988001368,
+      "archived": false,
+      "sessionID": "ses_dd6c60ed1ffeSaY37gd2VKLxB3"
     }
   ],
   "tagsByProject": {
