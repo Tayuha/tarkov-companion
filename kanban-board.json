@@ -2050,6 +2050,331 @@
       "createdAt": 1795755040019,
       "updatedAt": 1795757391652,
       "archived": false
+    },
+    {
+      "id": "task_qm_1_1",
+      "title": "Q1.1 Extract QuestDetailView for embedded panes",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app",
+        "tag_design"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
+    },
+    {
+      "id": "task_qm_1_2",
+      "title": "Q1.2 QuestWorkspace split view + trader strip",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 1,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app",
+        "tag_design"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
+    },
+    {
+      "id": "task_qm_1_3",
+      "title": "Q1.3 Derive and render the quest chain",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 2,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
+    },
+    {
+      "id": "task_qm_1_4",
+      "title": "Q1.4 Wire the workspace into the Quests destination",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "backlog",
+      "position": 3,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
+    },
+    {
+      "id": "task_qm_1_5",
+      "title": "Q1.5 Regenerate wide quest golden + docs",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "backlog",
+      "position": 4,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_design"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
+    },
+    {
+      "id": "task_qm_2_1",
+      "title": "Q2.1 MapRepository geometry decode",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 5,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_data"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
+    },
+    {
+      "id": "task_qm_2_2",
+      "title": "Q2.2 MapTaskZoneRepository for objective zones",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 6,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_data"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
+    },
+    {
+      "id": "task_qm_2_3",
+      "title": "Q2.3 Maps destination + map picker",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 7,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
+    },
+    {
+      "id": "task_qm_2_4",
+      "title": "Q2.4 Schematic plot with pan/zoom/empty state",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 8,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app",
+        "tag_design"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
+    },
+    {
+      "id": "task_qm_2_5",
+      "title": "Q2.5 Grouped marker filters with counts",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 9,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app",
+        "tag_design"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
+    },
+    {
+      "id": "task_qm_2_6",
+      "title": "Q2.6 Task pins + state/trader/search filters",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 10,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
+    },
+    {
+      "id": "task_qm_2_7",
+      "title": "Q2.7 Quest detail location panel via map plot",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "backlog",
+      "position": 11,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
+    },
+    {
+      "id": "task_qm_2_8",
+      "title": "Q2.8 Document map data and filters",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "backlog",
+      "position": 12,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_data"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
+    },
+    {
+      "id": "task_qm_3_1",
+      "title": "Q3.1 Full verification for quests-and-maps",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "backlog",
+      "position": 13,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
+    },
+    {
+      "id": "task_qm_3_2",
+      "title": "Q3.2 Map goldens + golden review",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "backlog",
+      "position": 14,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_design"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
+    },
+    {
+      "id": "task_qm_4_1",
+      "title": "Q4.1 Font licence decision (Bender blocked)",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "ready",
+      "position": 15,
+      "tagIDs": [
+        "tag_decision",
+        "tag_design",
+        "tag_legal"
+      ],
+      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "createdAt": 1795987735050,
+      "updatedAt": 1795987735050,
+      "archived": false
     }
   ],
   "tagsByProject": {
