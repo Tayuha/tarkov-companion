@@ -31,6 +31,7 @@ export 'src/logging/logger.dart';
 export 'src/logging/rotating_file_log_sink.dart';
 export 'src/maps/map_geometry.dart';
 export 'src/maps/map_models.dart';
+export 'src/maps/map_projection.dart';
 export 'src/maps/map_repository.dart';
 export 'src/maps/map_task_zone.dart';
 export 'src/maps/map_task_zone_repository.dart';

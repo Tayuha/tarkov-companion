@@ -170,6 +170,14 @@ Game data comes from the community-run [tarkov.dev](https://tarkov.dev) project 
 pipeline publishes normalized derivative data; the installed app consumes only those GitHub release
 assets. Item artwork, once the cache is wired in, is fetched from `assets.tarkov.dev` and cached locally.
 
+The Maps destination fetches the official interactive basemaps from `assets.tarkov.dev` at runtime and
+caches them under the user data directory; no map imagery is bundled. Tile and vector sources come from
+the MIT-licensed [the-hideout/tarkov-dev](https://github.com/the-hideout/tarkov-dev) project. The Streets
+of Tarkov, Lighthouse and Terminal SVGs are by **Shebuka** and contributors
+([tarkov-dev-svg-maps](https://github.com/the-hideout/tarkov-dev-svg-maps/)); the Icebreaker basemap is by
+**TarkovBOT.eu**; The Lab and The Labyrinth basemaps are by **Tarkov.dev**. See [`NOTICE`](NOTICE) and
+[`docs/maps.md`](docs/maps.md).
+
 This project is not affiliated with, endorsed by, sponsored by, or approved by Battlestate Games.
 Escape from Tarkov and related marks are the property of Battlestate Games Limited and are used only for
 identification. No official game art, audio, or other game assets are bundled. See [`NOTICE`](NOTICE).

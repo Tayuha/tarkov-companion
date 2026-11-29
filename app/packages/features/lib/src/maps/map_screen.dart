@@ -5,6 +5,7 @@ import 'package:tarkov_companion_data/tarkov_companion_data.dart';
 
 import '../theme/app_primitives.dart';
 import '../theme/app_tokens.dart';
+import 'map_basemap.dart';
 import 'map_layers.dart';
 import 'map_plot.dart';
 
@@ -23,13 +24,17 @@ typedef MapQuestStatesLoader =
 /// [loadQuestStates] or the static [questStates] map, and opening a quest is
 /// reported through [onOpenQuest] so the shell keeps routing.
 ///
-/// No map imagery is bundled or fetched. The plot is drawn from the world
-/// coordinates in the local payload.
+/// The official basemap is drawn from [MapBasemap]: tarkov.dev tiles for maps
+/// that publish them, a tarkov.dev SVG for the three vector-only maps, and the
+/// schematic coordinate plot when neither is available. Tiles and SVGs are
+/// fetched at runtime through the allowlisted client and cached on disk; no map
+/// imagery is bundled.
 class MapScreen extends StatefulWidget {
   const MapScreen({
     super.key,
     required this.maps,
     required this.taskZones,
+    this.basemap,
     this.loadQuestStates,
     this.questStates = const {},
     this.onOpenQuest,
@@ -38,6 +43,10 @@ class MapScreen extends StatefulWidget {
 
   final MapRepository maps;
   final MapTaskZoneRepository taskZones;
+
+  /// Basemap configuration and byte source. When omitted, the bundled
+  /// `assets/map-config.json` and the per-user tile cache are loaded.
+  final MapBasemap? basemap;
 
   /// Async state source used by the shell; takes precedence over [questStates].
   final MapQuestStatesLoader? loadQuestStates;
@@ -69,12 +78,17 @@ class _MapScreenState extends State<MapScreen> {
   MapTaskPin? _selectedPin;
   String? _selectedMapId;
   String? _error;
+  MapBasemap? _basemap;
+  MapConfig? _config;
+  late Future<MapBasemap?> _basemapReady;
+  bool _ownsBasemap = false;
   bool _loading = true;
   int _generation = 0;
 
   @override
   void initState() {
     super.initState();
+    _startBasemap();
     unawaited(_loadMaps());
   }
 
@@ -84,14 +98,50 @@ class _MapScreenState extends State<MapScreen> {
     if (widget.maps != oldWidget.maps) {
       unawaited(_loadMaps());
     }
+    if (widget.basemap != oldWidget.basemap) {
+      if (_ownsBasemap) {
+        _basemap?.dispose();
+      }
+      _startBasemap();
+      final selected = _selectedMapId;
+      if (selected != null) {
+        unawaited(_loadMap(selected));
+      }
+    }
   }
 
   @override
   void dispose() {
+    if (_ownsBasemap) {
+      _basemap?.dispose();
+    }
     _plot.dispose();
     _mapSearch.dispose();
     _taskSearch.dispose();
     super.dispose();
+  }
+
+  void _startBasemap() {
+    final provided = widget.basemap;
+    _ownsBasemap = provided == null;
+    if (provided != null) {
+      _basemap = provided;
+      _config = null;
+      _basemapReady = Future<MapBasemap?>.value(provided);
+      return;
+    }
+    _basemap = null;
+    _config = null;
+    _basemapReady = MapBasemap.loadDefault();
+    unawaited(
+      _basemapReady.then((basemap) {
+        if (!mounted) {
+          basemap?.dispose();
+          return;
+        }
+        setState(() => _basemap = basemap);
+      }),
+    );
   }
 
   Future<void> _loadMaps() async {
@@ -143,14 +193,21 @@ class _MapScreenState extends State<MapScreen> {
       final zones = detail == null
           ? MapTaskZoneResult.empty
           : await widget.taskZones.forMap(mapId, states: states);
+      final basemap = await _basemapReady;
       if (!mounted || generation != _generation) {
         return;
       }
+      final config = detail == null ? null : basemap?.configFor(detail.summary);
       final layers = detail == null
           ? const MapLayerCatalog(categories: [])
           : MapLayerCatalog.forMap(detail, zones: zones.zones);
-      _plot.setBounds(detail?.bounds ?? MapBounds.empty);
+      _plot.setBounds(
+        config?.projection.bounds ?? detail?.bounds ?? MapBounds.empty,
+        projection: config?.projection,
+      );
       setState(() {
+        _basemap = basemap ?? _basemap;
+        _config = config;
         _detail = detail;
         _zones = zones.zones;
         _layers = layers;
@@ -570,6 +627,8 @@ class _MapScreenState extends State<MapScreen> {
                         controller: _plot,
                         markers: _visibleMarkers,
                         pins: _visiblePins,
+                        config: _config,
+                        tileSource: _basemap?.tiles,
                         selectedPinId: _selectedPin?.id,
                         onPinTap: (pin) => setState(() => _selectedPin = pin),
                         onReset: () => setState(() => _selectedPin = null),
@@ -588,6 +647,12 @@ class _MapScreenState extends State<MapScreen> {
                   },
                 ),
               ),
+              if (_config != null && _config!.hasBasemap)
+                Positioned(
+                  left: tokens.spaceSm,
+                  bottom: tokens.spaceSm,
+                  child: IgnorePointer(child: _buildAttribution(tokens)),
+                ),
               if (_selectedPin != null)
                 Positioned(
                   right: tokens.spaceLg,
@@ -601,6 +666,29 @@ class _MapScreenState extends State<MapScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildAttribution(AppTokens tokens) {
+    final config = _config!;
+    final author = config.author;
+    return Container(
+      key: const Key('map-attribution'),
+      padding: EdgeInsets.symmetric(
+        horizontal: tokens.spaceSm,
+        vertical: tokens.spaceXs,
+      ),
+      decoration: BoxDecoration(
+        color: tokens.surface.withValues(alpha: 0.86),
+        border: Border.all(color: tokens.borderSoft),
+        borderRadius: BorderRadius.circular(tokens.radiusSm),
+      ),
+      child: Text(
+        author == null
+            ? 'Basemap © tarkov.dev'
+            : 'Basemap © tarkov.dev · $author',
+        style: tokens.labelStyle.copyWith(color: tokens.muted),
+      ),
     );
   }
 

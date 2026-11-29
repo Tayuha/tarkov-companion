@@ -14,6 +14,7 @@ export 'src/catalog/item_detail_screen.dart';
 export 'src/catalog/item_image.dart';
 export 'src/catalog/price_history_chart.dart';
 export 'src/first_run/first_run_screen.dart';
+export 'src/maps/map_basemap.dart';
 export 'src/maps/map_layers.dart';
 export 'src/maps/map_plot.dart';
 export 'src/maps/map_screen.dart';
