@@ -11,34 +11,40 @@ import 'package:tarkov_companion_features/tarkov_companion_features.dart';
 /// * below 700, the same destinations move to a bottom [NavigationBar] for the
 ///   future phone layout.
 ///
-/// The two tabs live in an [IndexedStack], so both screens stay mounted while
-/// the other is hidden. Search text, filters, scroll position and a pending
-/// debounce therefore survive a tab switch; the shell never rebuilds a screen
-/// from scratch. Both queries run once on first build because both tabs are
-/// created eagerly, which is cheap against the local database and is what makes
-/// the preserved state possible.
+/// The primary destinations live in an [IndexedStack], so every screen stays
+/// mounted while another is shown. Search text, filters, scroll position and a
+/// pending debounce therefore survive a tab switch; the shell never rebuilds a
+/// screen from scratch. The eager first build is cheap against the local
+/// database and is what makes the preserved state possible.
 ///
 /// The app bar title follows the selected tab. Rows are routed here, not in the
-/// feature screens: an item tap pushes [ItemDetailScreen] and a quest tap pushes
-/// [QuestDetailScreen]. [onQuestSelected] is a test seam that overrides the
-/// default navigation when supplied.
+/// feature screens: an item tap pushes [ItemDetailScreen], and a quest tap from
+/// either Quests or a map pin pushes [QuestDetailScreen]. [onQuestSelected] is
+/// a test seam that overrides the default quest navigation when supplied.
 ///
-/// When [profileServices] is supplied a third **Profiles** destination appears.
-/// It renders [ProfilesScreen] and reports the active profile back here, so the
-/// Quests tab switches to the new profile and refreshes its derived
-/// availability without an app restart. Without the services the shell keeps
-/// its original two tabs, which is what lets the shell tests build a session
-/// with no profile wiring.
+/// **Items**, **Quests** and **Maps** are always present. The map tab renders
+/// [MapScreen] and needs [maps] and [mapTaskZones]; without them it shows an
+/// unavailable notice like a session without the catalog.
+///
+/// When [profileServices] is supplied an additional **Profiles** destination
+/// appears after Maps. It renders [ProfilesScreen] and reports the active
+/// profile back here, so the Quests and Maps tabs switch to the new profile and
+/// refresh their derived availability without an app restart. Without the
+/// services the shell keeps its original two tabs, which is what lets the shell
+/// tests build a session with no profile wiring.
 ///
 /// A footer below the body carries the background update status, the schedule
 /// and **Check now**, plus the entry point to [AboutScreen]. Keeping these out
-/// of the rail leaves the primary destinations (Items, Quests, Profiles) on one
-/// consistent line and gives update errors a non-modal place to appear.
+/// of the rail leaves the primary destinations (Items, Quests, Maps, Profiles)
+/// on one consistent line and gives update errors a non-modal place to appear.
 class HomeShell extends StatefulWidget {
   const HomeShell({
     super.key,
     this.catalog,
     this.quests,
+    this.maps,
+    this.mapTaskZones,
+    this.mapQuestStates,
     this.activeProfileId,
     this.profileServices,
     this.updates,
@@ -56,6 +62,20 @@ class HomeShell extends StatefulWidget {
 
   /// Query facade for the quest list. Null for the same reason.
   final QuestRepository? quests;
+
+  /// Read access to the applied maps and task zones.
+  ///
+  /// Both are optional so a shell test without SQLite can still build the
+  /// original two tabs; the Maps destination shows an unavailable notice when
+  /// the session did not provide them.
+  final MapRepository? maps;
+  final MapTaskZoneRepository? mapTaskZones;
+
+  /// Overrides the per-task state source the map pins filter on.
+  ///
+  /// Production derives it from [quests] and the active profile; tests can
+  /// supply a fixed map.
+  final MapQuestStatesLoader? mapQuestStates;
 
   /// Profile whose progress supplies quest state badges.
   final String? activeProfileId;
@@ -118,6 +138,7 @@ class _HomeShellState extends State<HomeShell> {
   List<_HomeTab> get _tabs => <_HomeTab>[
     _HomeTab.items,
     _HomeTab.quests,
+    _HomeTab.maps,
     if (widget.profileServices != null) _HomeTab.profiles,
   ];
 
@@ -189,6 +210,10 @@ class _HomeShellState extends State<HomeShell> {
           key: Key('home-quests-tab-$_profileRevision'),
           child: _buildQuestsTab(),
         ),
+        KeyedSubtree(
+          key: Key('home-maps-tab-$_profileRevision'),
+          child: _buildMapsTab(),
+        ),
         if (widget.profileServices != null)
           KeyedSubtree(
             key: const Key('home-profiles-tab'),
@@ -225,6 +250,14 @@ class _HomeShellState extends State<HomeShell> {
                             label: Text(
                               'Quests',
                               key: Key('home-rail-quests-label'),
+                            ),
+                          ),
+                          const NavigationRailDestination(
+                            icon: Icon(Icons.map_outlined),
+                            selectedIcon: Icon(Icons.map),
+                            label: Text(
+                              'Maps',
+                              key: Key('home-rail-maps-label'),
                             ),
                           ),
                           if (widget.profileServices != null)
@@ -265,6 +298,12 @@ class _HomeShellState extends State<HomeShell> {
                   icon: Icon(Icons.checklist_outlined),
                   selectedIcon: Icon(Icons.checklist),
                   label: 'Quests',
+                ),
+                const NavigationDestination(
+                  key: Key('home-bar-maps'),
+                  icon: Icon(Icons.map_outlined),
+                  selectedIcon: Icon(Icons.map),
+                  label: 'Maps',
                 ),
                 if (widget.profileServices != null)
                   const NavigationDestination(
@@ -344,6 +383,46 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
+  Widget _buildMapsTab() {
+    final maps = widget.maps;
+    final taskZones = widget.mapTaskZones;
+    if (maps == null || taskZones == null) {
+      return const _TabUnavailable(
+        message: 'The map catalog is not available in this session.',
+      );
+    }
+    return MapScreen(
+      maps: maps,
+      taskZones: taskZones,
+      loadQuestStates: _mapQuestStates(),
+      onOpenQuest: (widget.catalog == null || widget.quests == null)
+          ? null
+          : _openQuest,
+    );
+  }
+
+  /// The default task-state source for map pins.
+  ///
+  /// Reuses the quest repository's derived statuses. The map never derives
+  /// availability itself; it only receives the typed projection.
+  MapQuestStatesLoader? _mapQuestStates() {
+    final override = widget.mapQuestStates;
+    if (override != null) {
+      return override;
+    }
+    final quests = widget.quests;
+    final profileId = _activeProfileId;
+    if (quests == null || profileId == null) {
+      return null;
+    }
+    return () async {
+      final statuses = await quests.statuses(profileId);
+      return {
+        for (final status in statuses) status.id: mapTaskQuestStateOf(status),
+      };
+    };
+  }
+
   Widget _buildProfilesTab() {
     return ProfilesScreen(
       services: widget.profileServices!,
@@ -375,6 +454,7 @@ class _HomeShellState extends State<HomeShell> {
 enum _HomeTab {
   items('Items'),
   quests('Quests'),
+  maps('Maps'),
   profiles('Profiles');
 
   const _HomeTab(this.label);
