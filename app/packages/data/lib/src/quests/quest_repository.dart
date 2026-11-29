@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../database/app_database.dart';
+import 'quest_chain.dart';
 import 'quest_labels.dart';
 import 'quest_availability.dart';
 import 'quest_detail.dart';
@@ -263,6 +264,76 @@ final class QuestRepository {
       kappaRequired: task.kappaRequired,
       objectives: objectives,
       unlocks: unlocks,
+    );
+  }
+
+  /// The requirement chain around [questId], or `null` when it is absent.
+  ///
+  /// The previous nodes are this quest's own `taskRequirements`, in payload
+  /// order; the next nodes are the quests in the active dataset that name this
+  /// one in their requirements, ordered by normalized name. A prerequisite that
+  /// is missing from the dataset is omitted rather than invented, so the chain
+  /// always agrees with the catalog.
+  ///
+  /// With [profileId] every node carries its derived availability; without a
+  /// profile only the recorded state (always [QuestProgressState.notStarted])
+  /// is known. The read is local and never changes progress.
+  Future<QuestChain?> chain(String questId, {String? profileId}) async {
+    final detail = await this.detail(questId, profileId: profileId);
+    if (detail == null) {
+      return null;
+    }
+
+    final tasks = await _database.select(_database.tasks).get();
+    final names = <String, String>{
+      for (final task in tasks) task.id: task.name,
+    };
+
+    Map<String, QuestStatus> statusById = const <String, QuestStatus>{};
+    Set<String> visibleIds;
+    final scopedProfile = _nonBlank(profileId);
+    if (scopedProfile != null) {
+      final all = await statuses(scopedProfile);
+      statusById = <String, QuestStatus>{
+        for (final status in all) status.id: status,
+      };
+      visibleIds = <String>{for (final status in all) status.id};
+    } else {
+      visibleIds = <String>{for (final task in tasks) task.id};
+    }
+
+    QuestChainNode nodeFor(String id) {
+      final status = statusById[id];
+      return QuestChainNode(
+        questId: id,
+        name: status?.name ?? names[id] ?? id,
+        recordedState: status?.recordedState ?? QuestProgressState.notStarted,
+        availability: status?.availability,
+      );
+    }
+
+    final seen = <String>{questId};
+    final previous = <QuestChainNode>[];
+    for (final prerequisite in detail.prerequisites) {
+      if (!visibleIds.contains(prerequisite.taskId) ||
+          !seen.add(prerequisite.taskId)) {
+        continue;
+      }
+      previous.add(nodeFor(prerequisite.taskId));
+    }
+
+    final next = <QuestChainNode>[];
+    for (final unlock in detail.unlocks) {
+      if (!visibleIds.contains(unlock.questId) || !seen.add(unlock.questId)) {
+        continue;
+      }
+      next.add(nodeFor(unlock.questId));
+    }
+
+    return QuestChain(
+      previous: List.unmodifiable(previous),
+      current: nodeFor(questId),
+      next: List.unmodifiable(next),
     );
   }
 

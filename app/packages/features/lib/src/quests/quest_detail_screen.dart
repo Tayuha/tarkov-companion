@@ -9,7 +9,12 @@ import '../common/upstream_status.dart';
 import '../theme/app_primitives.dart';
 import '../theme/app_tokens.dart';
 import 'quest_list_row.dart'
-    show QuestAvailabilityBadge, QuestStateBadge, questStateLabel;
+    show
+        QuestAvailabilityBadge,
+        QuestStateBadge,
+        questAvailabilityAppStatus,
+        questStateAppStatus,
+        questStateLabel;
 
 /// The full, interactive view of one quest.
 ///
@@ -46,6 +51,10 @@ import 'quest_list_row.dart'
 /// The screen is presentation-only and is not wired into the app shell: it
 /// receives its repositories and an optional [profileId]. With no profile the
 /// catalog detail still renders, but no progress is read or written.
+///
+/// The body is [QuestDetailView]: the pushed route only owns the [Scaffold],
+/// the app bar, the default back handling and the `quest-detail-screen` key, so
+/// the same body can be embedded in the wide workspace without a route.
 class QuestDetailScreen extends StatefulWidget {
   const QuestDetailScreen({
     super.key,
@@ -81,7 +90,116 @@ class QuestDetailScreen extends StatefulWidget {
 }
 
 class _QuestDetailScreenState extends State<QuestDetailScreen> {
+  /// The resolved quest name for the app bar, or `null` before the first load.
+  String? _title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: const Key('quest-detail-screen'),
+      appBar: AppBar(
+        leading: widget.onBack == null
+            ? null
+            : IconButton(
+                key: const Key('quest-detail-app-back'),
+                tooltip: 'Back',
+                onPressed: widget.onBack,
+                icon: const Icon(Icons.arrow_back),
+              ),
+        title: Text(_title ?? 'Quest detail'),
+      ),
+      body: SafeArea(
+        child: QuestDetailView(
+          repository: widget.repository,
+          catalog: widget.catalog,
+          questId: widget.questId,
+          profileId: widget.profileId,
+          onBack: widget.onBack,
+          upstreamCheck: widget.upstreamCheck,
+          onTitleChanged: (title) {
+            if (mounted && title != _title) {
+              setState(() => _title = title);
+            }
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// The interactive quest body without a [Scaffold] or [AppBar].
+///
+/// [QuestDetailScreen] wraps this widget for the pushed route; the wide
+/// workspace renders it directly inside its detail pane. The keys, sections and
+/// behaviour are identical in both placements.
+///
+/// [locationPanel] is a clean seam for the map workstream (task 2.7): when the
+/// caller supplies a widget it renders below the body content, keyed as
+/// `quest-detail-location-panel`. This view never draws a map itself.
+///
+/// [onQuestSelected] changes how quest links behave: when supplied (the
+/// embedded workspace), a prerequisite, unlock or chain node replaces the
+/// selected quest in place instead of pushing a new route.
+///
+/// [showChain] opts into the derived quest-chain section. It defaults to
+/// `false` so the existing narrow pushed route keeps exactly its previous
+/// content; the wide workspace sets it for its embedded detail pane.
+class QuestDetailView extends StatefulWidget {
+  const QuestDetailView({
+    super.key,
+    required this.repository,
+    required this.catalog,
+    required this.questId,
+    this.profileId,
+    this.onBack,
+    this.upstreamCheck,
+    this.locationPanel,
+    this.onQuestSelected,
+    this.onTitleChanged,
+    this.showChain = false,
+  });
+
+  final QuestRepository repository;
+  final CatalogRepository catalog;
+
+  /// Upstream quest id to resolve.
+  final String questId;
+
+  /// The profile whose progress and availability are shown, or `null` for a
+  /// read-only catalog view with no progress.
+  final String? profileId;
+
+  /// Called by the not-found and orphaned back actions. When omitted, the view
+  /// pops the current route.
+  final VoidCallback? onBack;
+
+  /// Optional upstream check shown as a non-blocking strip above the detail.
+  final UpstreamCheck? upstreamCheck;
+
+  /// Optional location panel supplied by the map workstream.
+  final Widget? locationPanel;
+
+  /// When supplied, quest links select this quest in place instead of pushing
+  /// another [QuestDetailScreen].
+  final ValueChanged<String>? onQuestSelected;
+
+  /// Reports the resolved quest name, or `null` when the quest is not found,
+  /// so an outer app bar can keep its title in sync.
+  final ValueChanged<String?>? onTitleChanged;
+
+  /// Whether to render the previous/current/next quest chain.
+  ///
+  /// The wide workspace enables it; the pushed detail route leaves it off so
+  /// the narrow experience is unchanged.
+  final bool showChain;
+
+  @override
+  State<QuestDetailView> createState() => _QuestDetailViewState();
+}
+
+class _QuestDetailViewState extends State<QuestDetailView> {
   QuestDetail? _detail;
+  QuestChain? _chain;
   QuestStatus? _status;
   Map<String, QuestStatus> _statusesById = const {};
   Map<String, String> _itemNames = const {};
@@ -106,7 +224,7 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
   }
 
   @override
-  void didUpdateWidget(QuestDetailScreen oldWidget) {
+  void didUpdateWidget(QuestDetailView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.upstreamCheck != widget.upstreamCheck) {
       _attachUpstream(widget.upstreamCheck);
@@ -160,6 +278,7 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
         profileId: widget.profileId,
       );
       QuestStatus? status;
+      QuestChain? chain;
       var statusesById = <String, QuestStatus>{};
       var itemNames = <String, String>{};
       String? traderLabel;
@@ -175,6 +294,16 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
           final statuses = await widget.repository.statuses(profileId);
           statusesById = {for (final entry in statuses) entry.id: entry};
           status = statusesById[widget.questId];
+        }
+        try {
+          chain = await widget.repository.chain(
+            widget.questId,
+            profileId: widget.profileId,
+          );
+        } on Object {
+          // The chain is supplemental; a read failure omits the section
+          // instead of hiding the quest itself.
+          chain = null;
         }
       } else {
         final profileId = widget.profileId;
@@ -195,6 +324,7 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
       setState(() {
         _detail = detail;
         _status = status;
+        _chain = chain;
         _statusesById = statusesById;
         _itemNames = itemNames;
         _orphan = orphan;
@@ -203,6 +333,7 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
         _loading = false;
         _error = null;
       });
+      widget.onTitleChanged?.call(detail?.name);
     } on Object catch (error) {
       if (!mounted || generation != _generation) {
         return;
@@ -211,6 +342,7 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
         _loading = false;
         _error = error;
       });
+      widget.onTitleChanged?.call(null);
     }
   }
 
@@ -377,6 +509,11 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
   }
 
   void _openQuest(String questId) {
+    final onSelected = widget.onQuestSelected;
+    if (onSelected != null) {
+      onSelected(questId);
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => QuestDetailScreen(
@@ -400,21 +537,9 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final detail = _detail;
-    return Scaffold(
-      key: const Key('quest-detail-screen'),
-      appBar: AppBar(
-        leading: widget.onBack == null
-            ? null
-            : IconButton(
-                key: const Key('quest-detail-app-back'),
-                tooltip: 'Back',
-                onPressed: widget.onBack,
-                icon: const Icon(Icons.arrow_back),
-              ),
-        title: Text(detail?.name ?? 'Quest detail'),
-      ),
-      body: SafeArea(child: _buildBody(detail)),
+    return KeyedSubtree(
+      key: const Key('quest-detail-view'),
+      child: _buildBody(_detail),
     );
   }
 
@@ -437,6 +562,7 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
       content = _DetailBody(
         detail: detail,
         status: _status,
+        chain: widget.showChain ? _chain : null,
         statusesById: _statusesById,
         itemNames: _itemNames,
         traderLabel: _traderLabel,
@@ -444,6 +570,7 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
         profileId: widget.profileId,
         busy: _busy,
         actionError: _actionError,
+        locationPanel: widget.locationPanel,
         onItemTap: _openItem,
         onQuestTap: _openQuest,
         onStateSelected: _changeState,
@@ -512,6 +639,7 @@ class _DetailBody extends StatelessWidget {
   const _DetailBody({
     required this.detail,
     required this.status,
+    required this.chain,
     required this.statusesById,
     required this.itemNames,
     required this.traderLabel,
@@ -519,6 +647,7 @@ class _DetailBody extends StatelessWidget {
     required this.profileId,
     required this.busy,
     required this.actionError,
+    required this.locationPanel,
     required this.onItemTap,
     required this.onQuestTap,
     required this.onStateSelected,
@@ -534,6 +663,7 @@ class _DetailBody extends StatelessWidget {
 
   final QuestDetail detail;
   final QuestStatus? status;
+  final QuestChain? chain;
   final Map<String, QuestStatus> statusesById;
   final Map<String, String> itemNames;
   final String? traderLabel;
@@ -541,6 +671,7 @@ class _DetailBody extends StatelessWidget {
   final String? profileId;
   final bool busy;
   final Object? actionError;
+  final Widget? locationPanel;
   final ValueChanged<String> onItemTap;
   final ValueChanged<String> onQuestTap;
   final ValueChanged<QuestProgressState> onStateSelected;
@@ -551,6 +682,8 @@ class _DetailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppTokens.of(context);
+    final questChain = chain;
+    final location = locationPanel;
     final description = detail.description?.trim();
     final notes = description == null || description.isEmpty
         ? null
@@ -645,9 +778,176 @@ class _DetailBody extends StatelessWidget {
                   ),
                   SizedBox(height: tokens.spaceXl),
                   content,
+                  if (questChain != null && questChain.isLinked) ...[
+                    SizedBox(height: tokens.spaceXl),
+                    _QuestChainSection(
+                      chain: questChain,
+                      onQuestTap: onQuestTap,
+                    ),
+                  ],
+                  if (location != null) ...[
+                    SizedBox(height: tokens.spaceXl),
+                    KeyedSubtree(
+                      key: const Key('quest-detail-location-panel'),
+                      child: location,
+                    ),
+                  ],
                 ],
               );
             },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The previous, current and next quest, with recorded/derived state dots.
+///
+/// The section is only built when [QuestChain.isLinked]; a quest with neither
+/// neighbours has no chain to show. At most the nearest prerequisite, the
+/// current quest and the nearest dependent are drawn, so the rail always reads
+/// as three nodes or fewer.
+class _QuestChainSection extends StatelessWidget {
+  const _QuestChainSection({required this.chain, required this.onQuestTap});
+
+  final QuestChain chain;
+  final ValueChanged<String> onQuestTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = AppTokens.of(context);
+    final previous = chain.previous.isEmpty ? null : chain.previous.last;
+    final next = chain.next.isEmpty ? null : chain.next.first;
+    final entries = <({QuestChainNode node, bool current})>[
+      if (previous != null) (node: previous, current: false),
+      (node: chain.current, current: true),
+      if (next != null) (node: next, current: false),
+    ];
+
+    return AppPanel(
+      key: const Key('quest-detail-section-chain'),
+      label: 'Quest chain',
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var index = 0; index < entries.length; index++) ...[
+            if (index > 0)
+              Padding(
+                padding: EdgeInsets.only(top: tokens.spaceMd),
+                child: Icon(
+                  Icons.chevron_right,
+                  size: tokens.h2Size,
+                  color: tokens.dim,
+                ),
+              ),
+            Expanded(
+              child: _QuestChainNode(
+                node: entries[index].node,
+                current: entries[index].current,
+                onTap: () => onQuestTap(entries[index].node.questId),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _QuestChainNode extends StatelessWidget {
+  const _QuestChainNode({
+    required this.node,
+    required this.current,
+    required this.onTap,
+  });
+
+  final QuestChainNode node;
+  final bool current;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = AppTokens.of(context);
+    final availability = node.availability;
+    final status = availability == null
+        ? questStateAppStatus(node.recordedState)
+        : questAvailabilityAppStatus(availability);
+    final color = switch (status) {
+      AppStatus.available => tokens.success,
+      AppStatus.inProgress => tokens.info,
+      AppStatus.completed => tokens.accent,
+      AppStatus.failed => tokens.danger,
+      AppStatus.locked => tokens.dim,
+    };
+    final label = availability == null
+        ? questStateLabel(node.recordedState)
+        : switch (availability) {
+            QuestAvailability.locked => 'Locked',
+            QuestAvailability.available => 'Available',
+            QuestAvailability.inProgress => 'In progress',
+            QuestAvailability.completed => 'Completed',
+          };
+
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        key: ValueKey('quest-chain-node-${node.questId}'),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(tokens.radiusSm),
+        hoverColor: tokens.accent.withValues(alpha: 0.06),
+        child: Container(
+          padding: EdgeInsets.all(tokens.spaceMd),
+          decoration: BoxDecoration(
+            color: current ? tokens.accentDeep : tokens.surfaceRaised,
+            border: Border.all(
+              color: current ? tokens.accent : tokens.borderSoft,
+            ),
+            borderRadius: BorderRadius.circular(tokens.radiusSm),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    key: ValueKey('quest-chain-state-${node.questId}'),
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  SizedBox(width: tokens.spaceSm),
+                  Expanded(
+                    child: Text(
+                      label.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tokens.labelStyle.copyWith(color: color),
+                    ),
+                  ),
+                  if (current)
+                    Text(
+                      'CURRENT',
+                      key: const Key('quest-chain-current'),
+                      style: tokens.labelStyle.copyWith(color: tokens.accent),
+                    ),
+                ],
+              ),
+              SizedBox(height: tokens.spaceSm),
+              Text(
+                node.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: tokens.bodyStyle.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: current ? tokens.accent : tokens.text,
+                ),
+              ),
+            ],
           ),
         ),
       ),

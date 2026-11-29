@@ -7,6 +7,17 @@ package already derives availability, lock reasons and objective progress
 writes through `QuestRepository`. It is not wired into the app shell; the shell
 passes the active profile id.
 
+The body is `QuestDetailView`: the pushed screen only owns the `Scaffold`, the
+app bar, the default back handling and the `quest-detail-screen` key. The wide
+workspace renders the same view directly inside its detail pane, so every
+section key and interaction is shared. The embedded view has no `Scaffold` or
+`AppBar`, keeps a `quest-detail-view` key, and accepts two optional seams:
+
+- `onQuestSelected` — when supplied, prerequisite, unlock and chain links select
+  the quest in place instead of pushing another detail route;
+- `locationPanel` — the map workstream's widget, rendered below the body and
+  keyed `quest-detail-location-panel`. The quest view never draws a map.
+
 The screen reads only the local database and makes no network request. The wiki
 link is selectable text, not an external browser launch.
 
@@ -20,6 +31,8 @@ link is selectable text, not an external browser launch.
 | Rewards | Reward item stacks, trader standing, skill levels, trader offers, hideout crafts, customizations and trader/location/achievement unlocks, as `AppStatTile` tiles. |
 | Turn-in and required items | Item references projected from objectives (`itemIds`, `questItemId`, `requiredKeyItemIds`). |
 | Unlocks | Quests in the current dataset that require this one, with their recorded state. |
+| Quest chain | The nearest prerequisite, this quest (marked **CURRENT**) and the nearest dependent, each with a recorded/derived state dot. Embedded workspace only. |
+| Location panel | The map workstream's widget, when supplied. |
 | Notes | The description, when upstream publishes one. |
 | Status | State controls and write errors. |
 
@@ -39,9 +52,15 @@ columns:
 - left: objectives, turn-in/required items, notes;
 - right: rewards, requirements, unlocks, status.
 
-Below 1080 the same content is one ordered column. The 1920 concept's quest
-chain graph and location panel are not implemented: they are concept-only and
-the data has no chain projection or map artwork.
+Below 1080 the same content is one ordered column. The pushed route keeps the
+1180 px cap. In the wide workspace the pane is capped at 1152 px, so at 1920 it
+splits into the same two columns; at 1600 the 936 px pane is one column.
+
+The quest chain and location panel sit below the two-column body. The chain is
+opt-in through `QuestDetailView.showChain`, which the wide workspace enables; the
+narrow pushed route leaves it off so its previous content is unchanged. The
+location panel is optional and belongs to the map workstream (task 2.7); until it
+is supplied, no panel is drawn.
 
 The header uses two different badges on purpose:
 
@@ -72,6 +91,28 @@ of hiding the reference.
 `QuestDetail` exposes convenience projections without changing the bundle
 contract: `objectiveItemIds`, `turnInItemIds` (the `giveItem`/`giveQuestItem`
 objectives), `rewardItemIds` and `unlockItemIds` (offer and craft items).
+
+## Quest chain data
+
+`QuestRepository.chain(questId, profileId: ...)` returns a `QuestChain` or
+`null` when the quest is absent. The chain is derived only from
+`taskRequirements`:
+
+- `previous` is this quest's own prerequisite list, in payload order, limited to
+  quests still present in the active dataset; a missing prerequisite is omitted,
+  never invented;
+- `current` is this quest;
+- `next` is every quest in the dataset whose requirements name this one,
+  ordered by normalized name.
+
+Each `QuestChainNode` carries the recorded `QuestProgressState` and the derived
+`QuestAvailability` (or `null` without a profile). `QuestChain.isLinked` is true
+only when there is at least one neighbour, so the detail view omits the section
+for a standalone quest. The section draws at most three nodes: the last
+prerequisite, the current quest and the first dependent. Tapping a node uses
+`onQuestSelected` in the embedded workspace, or pushes a detail route on the
+narrow screen. The data read is local and never changes progress; marking a
+quest complete still goes through `setQuestState`.
 
 ## Status rules
 
@@ -186,3 +227,15 @@ map rows, catalog items and recorded progress. It covers:
 - the no-profile read-only mode with no status controls;
 - trader/map label fallback to the upstream id; and
 - detail goldens at 1440 (two columns) and 900 (one column).
+
+`quest_detail_view_test.dart` covers the extracted `QuestDetailView` directly:
+embedded mode has no `Scaffold` or `AppBar`, the location-panel seam renders
+when supplied, the chain shows a completed prerequisite, the in-progress current
+node and a locked dependent with their state dots, a chain node selects in place
+without a push, the chain is omitted for a quest with no neighbour, and the
+pushed route leaves the chain off.
+
+`app/packages/data/test/quests/quest_chain_test.dart` covers the data API: a
+chain with a completed prerequisite and a locked dependent, a standalone quest
+with no chain, the profile-less read (names but no derived state), an unknown
+quest, and a prerequisite missing from the dataset.

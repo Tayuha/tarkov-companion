@@ -1,20 +1,57 @@
 # Quest catalog screen
 
-`QuestListScreen` (`app/packages/features/lib/src/quests/`) is the browse-first
-view of the quest tracker. It is presentation-only: every row, count and page
-comes from `QuestRepository` in the data package, so the screen works entirely
-against the local database with no network request.
+`QuestWorkspace` and `QuestListScreen`
+(`app/packages/features/lib/src/quests/`) are the browse-first view of the quest
+tracker. They are presentation-only: every row, count and page comes from
+`QuestRepository` in the data package, so the screen works entirely against the
+local database with no network request.
 
-The screen has two views behind one route: the **catalog** (search, filters,
-pagination) and **Available** (quests the active profile can start now, with
-its own ordering). The data layer still owns derivation and this screen only
-renders the resulting `QuestStatus`; it does not explain locked reasons, open a
-detail view, or write progress.
+`QuestWorkspace` is the Quests destination. At 1600 logical pixels and wider it
+shows a trader strip, the quest list and the selected quest detail side by side;
+below 1600 it renders the existing `QuestListScreen` and forwards a row tap to
+the shell. The list itself still has two views behind one route: the **catalog**
+(search, filters, pagination) and **Available** (quests the active profile can
+start now, with its own ordering). The data layer still owns derivation and the
+list only renders the resulting `QuestStatus`; it does not explain locked
+reasons, open a detail view, or write progress.
+
+## Wide workspace
+
+`QuestWorkspace` keeps the selection, so selecting a row never pushes a route.
+
+| Width | Behaviour |
+| --- | --- |
+| `< 1600` | `QuestListScreen` only. A row tap calls `onQuestSelected`; the shell keeps the pushed `QuestDetailScreen` flow. |
+| `>= 1600` | Three columns: an 84 px trader strip, a 580 px list and a detail pane up to 1152 px. The list is the same widget across selections. |
+
+The first available quest is selected on open (lowest required level first, the
+repository's recommended order); `initialQuestId` overrides it for a deep link.
+Tapping a row or a chain node replaces the detail in place, and `Escape` clears
+the selection to the keyed `quest-workspace-empty` state. The list keeps its
+scroll position, active filters, search text and pagination because it is not
+rebuilt from scratch on selection. The selected row uses the accent-deep fill
+and a 3 px accent edge; the detail pane renders `QuestDetailView`, not a
+`Scaffold`, so the embedded body and the pushed route share every section key.
+
+The trader strip is drawn from initials only (no portraits): one circular
+badge per trader, its name and the count of **open** quests (available or in
+progress). Selecting a trader applies the same trader filter as the dropdown and
+selecting it again, or **All**, clears it. The strip also updates if the
+dropdown or the reset action changes the trader filter.
+
+`QuestWorkspace` takes the same `QuestRepository` and optional `profileId` as the
+list, plus a `CatalogRepository` for the detail pane, `pageSize`,
+`searchDebounce`, `traderOptions`, `mapOptions`, `upstreamCheck`,
+`initialQuestId`, an `onQuestSelected` fallback and an optional
+`locationPanelBuilder`. The builder is the map workstream's seam
+(`docs/quest-detail.md`): the workspace passes its widget to
+`QuestDetailView.locationPanel`.
 
 ## Composition
 
 | Widget | Responsibility |
 | --- | --- |
+| `QuestWorkspace` | Breakpoint, selection, trader strip and the narrow `onQuestSelected` fallback. |
 | `QuestListScreen` | Owns the query state, view segment, debounce timer, pagination and loading/error state. |
 | `QuestFilterBar` | Trader, map and level dropdowns, `AppChip` state segments and the active-filter tokens. |
 | `_QuestViewSegment` | Switches between **Catalog** and **Available** without a route change. |
@@ -176,9 +213,16 @@ the profile.
 | `1100–1599` | Table: Quest, Trader, Map, Status, Progress. |
 | `≥ 1600` | Adds Level and widens the quest cell. |
 
-The content is capped at `QuestListScreen.maxContentWidth` (1600 logical pixels)
-and centred. Desktop rows are 72 px and alternate `surface`/`background`;
-compact rows keep the touch-sized card shape.
+The list content is capped at `QuestListScreen.maxContentWidth` (1600 logical
+pixels) and centred. Desktop rows are 72 px and alternate
+`surface`/`background`; compact rows keep the touch-sized card shape.
+
+The workspace uses a separate breakpoint at `QuestWorkspace.splitBreakpoint`
+(1600 logical pixels). In the embedded 580 px list the content is always in the
+compact layout, so the wide workspace uses card rows even though the standalone
+list at 1600 uses the table. The detail pane is capped at 1152 px, matching the
+1920 concept; at 1600 the pane is 936 px and the same body keeps its single
+column.
 
 ## Pagination and virtualization
 
@@ -247,3 +291,13 @@ filters, state chips, one stop per row and pagination; Shift+Tab wrap; the
 segment switching to the available view and handing focus to the ordering
 chips; Enter opening the focused quest; keyboard activation of the offline
 retry; the `/` and `Escape` shortcuts; and the tokenised ring decoration.
+
+`quest_workspace_test.dart` runs against `quest_workspace_fixture.dart` (twelve
+quests, four traders, a completed prerequisite and a locked dependent). It
+covers the split at 1600 and 1920, the 84/580/1152 column widths, trader
+initials and open counts, row-selection without a route push, preserving search
+text and the filtered result count across a selection, Escape to the keyed
+empty state, trader filtering and **All**, first-available auto-selection, the
+location-panel seam and the 1440 fallback forwarding `onQuestSelected`. Its
+1920 golden (`goldens/quest_workspace_1920.png`) loads the bundled Fira/DejaVu
+fonts and MaterialIcons through `test/theme/support/load_fonts.dart`.

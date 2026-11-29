@@ -81,6 +81,9 @@ class QuestListScreen extends StatefulWidget {
     this.traderOptions = const [],
     this.mapOptions = const [],
     this.upstreamCheck,
+    this.selectedQuestId,
+    this.traderId,
+    this.onTraderChanged,
   });
 
   /// The widest the quest chrome and table may grow.
@@ -112,6 +115,18 @@ class QuestListScreen extends StatefulWidget {
   /// offline empty state when the current view has no saved results. The shell
   /// adapts `SyncService.prepare` to [UpstreamCheck].
   final UpstreamCheck? upstreamCheck;
+
+  /// The quest that the wide workspace is showing, used only to mark the row.
+  /// A `null` value leaves every row in its resting style.
+  final String? selectedQuestId;
+
+  /// A trader filter controlled by an outer widget (the workspace trader
+  /// strip). Changing it applies the filter without rebuilding the list state.
+  final String? traderId;
+
+  /// Reports the effective trader filter after the dropdown or the reset
+  /// action changes it, so the outer strip can keep its selection in sync.
+  final ValueChanged<String?>? onTraderChanged;
 
   @override
   State<QuestListScreen> createState() => _QuestListScreenState();
@@ -151,6 +166,7 @@ class _QuestListScreenState extends State<QuestListScreen> {
   @override
   void initState() {
     super.initState();
+    _filters = QuestFilters(traderId: _nonBlank(widget.traderId));
     _traderOptions = widget.traderOptions;
     _mapOptions = widget.mapOptions;
     _attachUpstream(widget.upstreamCheck);
@@ -169,6 +185,13 @@ class _QuestListScreenState extends State<QuestListScreen> {
     }
     if (oldWidget.upstreamCheck != widget.upstreamCheck) {
       _attachUpstream(widget.upstreamCheck);
+    }
+    if (oldWidget.traderId != widget.traderId) {
+      final next = _nonBlank(widget.traderId);
+      if (next != _filters.traderId) {
+        _filters = _filters.withTrader(next);
+        _reload();
+      }
     }
     if (widget.profileId != oldWidget.profileId ||
         widget.repository != oldWidget.repository ||
@@ -425,8 +448,12 @@ class _QuestListScreenState extends State<QuestListScreen> {
     if (_filters.isEmpty && !hadSearchText) {
       return;
     }
+    final hadTrader = _filters.traderId != null;
     _filters = const QuestFilters();
     _reload();
+    if (hadTrader) {
+      widget.onTraderChanged?.call(null);
+    }
   }
 
   void _setTrader(String? id) {
@@ -436,6 +463,7 @@ class _QuestListScreenState extends State<QuestListScreen> {
     }
     _filters = _filters.withTrader(next);
     _reload();
+    widget.onTraderChanged?.call(next);
   }
 
   void _setMap(String? id) {
@@ -771,11 +799,13 @@ class _QuestListScreenState extends State<QuestListScreen> {
         final onTap = widget.onQuestSelected == null
             ? null
             : () => widget.onQuestSelected!(quest.id);
+        final selected = quest.id == widget.selectedQuestId;
         final Widget row;
         if (layout == QuestLayout.compact) {
           row = QuestListRow(
             quest: quest,
             status: status,
+            selected: selected,
             traderLabel: _optionLabel(_traderOptions, quest.traderId),
             mapLabel: _optionLabel(_mapOptions, quest.mapId),
             onTap: onTap,
@@ -786,6 +816,7 @@ class _QuestListScreenState extends State<QuestListScreen> {
             layout: layout,
             status: status,
             index: index,
+            selected: selected,
             traderLabel: _optionLabel(_traderOptions, quest.traderId),
             mapLabel: _optionLabel(_mapOptions, quest.mapId),
             onTap: onTap,

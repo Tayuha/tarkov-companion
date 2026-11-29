@@ -250,12 +250,16 @@ class QuestTableRow extends StatelessWidget {
     this.traderLabel,
     this.mapLabel,
     this.index = 0,
+    this.selected = false,
     this.onTap,
   });
 
   final QuestSummary quest;
   final QuestLayout layout;
   final QuestStatus? status;
+
+  /// Whether the wide workspace is showing this quest in its detail pane.
+  final bool selected;
 
   /// Display name for [QuestSummary.traderId], when the caller supplied one.
   final String? traderLabel;
@@ -287,10 +291,18 @@ class QuestTableRow extends StatelessWidget {
           key: ValueKey('quest-row-surface-${quest.id}'),
           height: 72,
           padding: EdgeInsets.symmetric(horizontal: tokens.spaceMd),
-          decoration: BoxDecoration(
-            color: index.isEven ? tokens.surface : tokens.background,
-            border: Border(bottom: BorderSide(color: tokens.borderSoft)),
-          ),
+          decoration: selected
+              ? BoxDecoration(
+                  color: tokens.accentDeep,
+                  border: Border(
+                    left: BorderSide(color: tokens.accent, width: 3),
+                    bottom: BorderSide(color: tokens.borderSoft),
+                  ),
+                )
+              : BoxDecoration(
+                  color: index.isEven ? tokens.surface : tokens.background,
+                  border: Border(bottom: BorderSide(color: tokens.borderSoft)),
+                ),
           child: _QuestColumns(
             layout: layout,
             cells: <Widget>[
@@ -421,6 +433,7 @@ class QuestListRow extends StatelessWidget {
     this.status,
     this.traderLabel,
     this.mapLabel,
+    this.selected = false,
     this.onTap,
   });
 
@@ -428,6 +441,9 @@ class QuestListRow extends StatelessWidget {
 
   /// Derived status for the active profile, when one was supplied.
   final QuestStatus? status;
+
+  /// Whether the wide workspace is showing this quest in its detail pane.
+  final bool selected;
 
   /// Display name for [QuestSummary.traderId], when the caller supplied one.
   final String? traderLabel;
@@ -453,15 +469,23 @@ class QuestListRow extends StatelessWidget {
         onTap: onTap,
         hoverColor: tokens.accent.withValues(alpha: 0.06),
         child: Container(
-          key: const Key('quest-compact-row'),
+          key: ValueKey('quest-compact-row-${quest.id}'),
           padding: EdgeInsets.symmetric(
             horizontal: tokens.spaceLg,
             vertical: tokens.spaceMd,
           ),
-          decoration: BoxDecoration(
-            color: tokens.surface,
-            border: Border(bottom: BorderSide(color: tokens.borderSoft)),
-          ),
+          decoration: selected
+              ? BoxDecoration(
+                  color: tokens.accentDeep,
+                  border: Border(
+                    left: BorderSide(color: tokens.accent, width: 3),
+                    bottom: BorderSide(color: tokens.borderSoft),
+                  ),
+                )
+              : BoxDecoration(
+                  color: tokens.surface,
+                  border: Border(bottom: BorderSide(color: tokens.borderSoft)),
+                ),
           child: Row(
             children: [
               Expanded(
@@ -476,6 +500,7 @@ class QuestListRow extends StatelessWidget {
                       style: tokens.h2Style.copyWith(
                         fontSize: tokens.bodySize,
                         fontWeight: FontWeight.w600,
+                        color: selected ? tokens.accent : tokens.text,
                       ),
                     ),
                     SizedBox(height: tokens.spaceXs),
