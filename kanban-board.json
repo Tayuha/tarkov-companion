@@ -2531,17 +2531,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 120,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "Reported in testing: trader filter ignored in Available, completed still in Available, no Completed/Locked/Kappa/Lightkeeper filters, want a map column, want Ignore, wiki links dead. See OpenSpec section 5/6.",
+      "notes": "ExternalLink with url_launcher (xdg-open on Linux), tokenised underline/focus, Enter/Space, inline failure; quest wiki + item wiki/page. Merged 5079f7a.",
       "createdAt": 1795990032919,
-      "updatedAt": 1795990032919,
-      "archived": false,
-      "sessionID": "ses_dd6a720ddffdz9mjtiv6395IcH"
+      "updatedAt": 1795991196890,
+      "archived": false
     }
   ],
   "tagsByProject": {
