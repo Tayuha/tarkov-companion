@@ -526,9 +526,9 @@ enum MapTaskStateFilter {
 
 /// Task-pin visibility rules.
 ///
-/// `activeOnly` is the default: it keeps pins for quests recorded as in
-/// progress, which is what "active tasks" means in the quest tracker. Turning
-/// it off lets the state chip choose available, completed or failed pins too.
+/// `activeOnly` is the default: it keeps pins for quests that are available or
+/// in progress, i.e. tasks the player can act on. Completed, failed and locked
+/// pins require turning it off or choosing a state chip.
 final class MapTaskFilters {
   const MapTaskFilters({
     this.activeOnly = true,
@@ -566,7 +566,9 @@ final class MapTaskFilters {
   MapTaskFilters withSearch(String value) => copyWith(search: value);
 
   bool matches(MapTaskZone zone) {
-    if (activeOnly && zone.state != MapTaskQuestState.inProgress) {
+    if (activeOnly &&
+        zone.state != MapTaskQuestState.available &&
+        zone.state != MapTaskQuestState.inProgress) {
       return false;
     }
     final stateMatches = switch (state) {

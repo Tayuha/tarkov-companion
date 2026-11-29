@@ -159,10 +159,12 @@ void main() {
   ) async {
     await pumpMap(tester);
 
-    expect(plot(tester).pins, hasLength(2));
+    // Active means available plus in progress: two active zones and the
+    // available zone are on by default.
+    expect(plot(tester).pins, hasLength(3));
     expect(
       tester.widget<Text>(find.byKey(const Key('map-task-pin-count'))).data,
-      '2 pins',
+      '3 pins',
     );
 
     await tester.tap(find.byKey(const Key('map-task-active-only')));
