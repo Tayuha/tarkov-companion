@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tarkov_companion_data/tarkov_companion_data.dart';
 
 import '../common/app_status_strip.dart';
+import '../common/external_link.dart';
 import '../common/upstream_status.dart';
 import '../theme/app_primitives.dart';
 import '../theme/app_tokens.dart';
@@ -40,6 +41,7 @@ class ItemDetailScreen extends StatefulWidget {
     this.priceHistory,
     this.offline = false,
     this.upstreamCheck,
+    this.externalLinkLauncher,
   });
 
   final CatalogRepository repository;
@@ -65,6 +67,10 @@ class ItemDetailScreen extends StatefulWidget {
   /// Optional upstream check shown as a non-blocking strip above the detail.
   /// The saved item stays visible while the check fails.
   final UpstreamCheck? upstreamCheck;
+
+  /// Optional seam for the wiki/page links. Without it the links use
+  /// [launchExternalUrlInBrowser], which opens the system browser.
+  final ExternalUrlLauncher? externalLinkLauncher;
 
   @override
   State<ItemDetailScreen> createState() => _ItemDetailScreenState();
@@ -251,6 +257,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
       history: _history,
       historyLoading: _historyLoading,
       imageCache: widget.imageCache,
+      externalLinkLauncher: widget.externalLinkLauncher,
       onHistoryRetry: widget.priceHistory == null ? null : _reloadHistory,
     );
     final strip = _buildUpstreamStrip();
@@ -307,6 +314,7 @@ class _DetailBody extends StatelessWidget {
     required this.historyLoading,
     required this.imageCache,
     required this.onHistoryRetry,
+    this.externalLinkLauncher,
   });
 
   /// The widest the inspector grows, even on a 1920 monitor.
@@ -321,6 +329,7 @@ class _DetailBody extends StatelessWidget {
   final bool historyLoading;
   final ItemImageCache? imageCache;
   final VoidCallback? onHistoryRetry;
+  final ExternalUrlLauncher? externalLinkLauncher;
 
   @override
   Widget build(BuildContext context) {
@@ -355,19 +364,25 @@ class _DetailBody extends StatelessWidget {
               if (detail.wikiLink != null)
                 _PropertyRow(
                   label: 'Wiki',
-                  child: SelectableText(
-                    detail.wikiLink!,
+                  child: ExternalLink(
                     key: const Key('item-detail-wiki-link'),
-                    style: tokens.bodyStyle.copyWith(color: tokens.info),
+                    url: detail.wikiLink!,
+                    label: detail.wikiLink!,
+                    errorKey: const Key('item-detail-wiki-link-error'),
+                    launcher:
+                        externalLinkLauncher ?? launchExternalUrlInBrowser,
                   ),
                 ),
               if (detail.link != null)
                 _PropertyRow(
                   label: 'Page',
-                  child: SelectableText(
-                    detail.link!,
+                  child: ExternalLink(
                     key: const Key('item-detail-page-link'),
-                    style: tokens.bodyStyle.copyWith(color: tokens.info),
+                    url: detail.link!,
+                    label: detail.link!,
+                    errorKey: const Key('item-detail-page-link-error'),
+                    launcher:
+                        externalLinkLauncher ?? launchExternalUrlInBrowser,
                   ),
                 ),
             ],

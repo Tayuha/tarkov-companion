@@ -19,7 +19,24 @@ section key and interaction is shared. The embedded view has no `Scaffold` or
   keyed `quest-detail-location-panel`. The quest view never draws a map.
 
 The screen reads only the local database and makes no network request. The wiki
-link is selectable text, not an external browser launch.
+link is an `ExternalLink`: activating it (click, Enter or Space) asks the
+platform to open the URL in the default browser. Links are shared with the item
+detail through `app/packages/features/lib/src/common/external_link.dart`.
+
+## External links
+
+`ExternalLink` validates that the URL is an absolute `http`/`https` address and
+then calls an injectable `ExternalUrlLauncher`. Production uses
+`launchUrl(..., mode: LaunchMode.externalApplication)`, which on Linux hands the
+URL to `xdg-open`; the `url_launcher_linux` implementation is declared
+explicitly in `app/pubspec.yaml` so the AppImage bundles it. Tests substitute a
+fake launcher and assert the exact `Uri`.
+
+A rejected scheme or a failed platform launch never blocks the screen: the link
+keeps its row and shows a small inline message
+(`quest-detail-wiki-link-error`) below itself. The link is keyboard-focusable,
+shows the shared focus ring, underlines at rest and switches from the info to
+the accent colour on hover or focus.
 
 ## Composition
 
@@ -184,8 +201,9 @@ show the untouched counts until the player edits them.
 ## Item and quest links
 
 - Every reward, turn-in/required, offer and craft item is a link. Tapping one
-  pushes `ItemDetailScreen` with the same `CatalogRepository`; the wiki/page
-  URL launcher is still out of scope there.
+  pushes `ItemDetailScreen` with the same `CatalogRepository`. The wiki link in
+  the header opens the default browser; the item screen's wiki/page links do
+  the same through the same `ExternalLink` widget.
 - Every unlocked quest and every prerequisite present in the current dataset
   pushes another `QuestDetailScreen` with the same profile. A prerequisite
   missing from the dataset is listed with its reason but is not tappable.
@@ -221,6 +239,8 @@ map rows, catalog items and recorded progress. It covers:
   progress rail changing;
 - manual override confirmation, cancel and unchanged counts;
 - reward/turn-in item links pushing the item detail;
+- the wiki link passing its exact URL to an injected launcher and showing the
+  inline error when the launch fails;
 - prerequisite and unlock links pushing another quest detail;
 - not-found versus orphaned states;
 - two-profile isolation of states and objective counts;

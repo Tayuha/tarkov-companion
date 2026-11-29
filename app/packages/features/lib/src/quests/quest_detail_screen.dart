@@ -5,6 +5,7 @@ import 'package:tarkov_companion_data/tarkov_companion_data.dart';
 
 import '../catalog/item_detail_screen.dart';
 import '../common/app_status_strip.dart';
+import '../common/external_link.dart';
 import '../common/upstream_status.dart';
 import '../theme/app_primitives.dart';
 import '../theme/app_tokens.dart';
@@ -65,6 +66,7 @@ class QuestDetailScreen extends StatefulWidget {
     this.profileId,
     this.onBack,
     this.upstreamCheck,
+    this.externalLinkLauncher,
   });
 
   final QuestRepository repository;
@@ -85,6 +87,10 @@ class QuestDetailScreen extends StatefulWidget {
   /// The pushed route keeps its content while the check fails; retry only
   /// re-runs the check.
   final UpstreamCheck? upstreamCheck;
+
+  /// Optional seam for the wiki link. Without it the link uses
+  /// [launchExternalUrlInBrowser], which opens the system browser.
+  final ExternalUrlLauncher? externalLinkLauncher;
 
   @override
   State<QuestDetailScreen> createState() => _QuestDetailScreenState();
@@ -117,6 +123,7 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
           profileId: widget.profileId,
           onBack: widget.onBack,
           upstreamCheck: widget.upstreamCheck,
+          externalLinkLauncher: widget.externalLinkLauncher,
           onTitleChanged: (title) {
             if (mounted && title != _title) {
               setState(() => _title = title);
@@ -158,6 +165,7 @@ class QuestDetailView extends StatefulWidget {
     this.onQuestSelected,
     this.onTitleChanged,
     this.showChain = false,
+    this.externalLinkLauncher,
   });
 
   final QuestRepository repository;
@@ -193,6 +201,10 @@ class QuestDetailView extends StatefulWidget {
   /// The wide workspace enables it; the pushed detail route leaves it off so
   /// the narrow experience is unchanged.
   final bool showChain;
+
+  /// Optional seam for the wiki link in the header. Without it the link uses
+  /// [launchExternalUrlInBrowser], which opens the system browser.
+  final ExternalUrlLauncher? externalLinkLauncher;
 
   @override
   State<QuestDetailView> createState() => _QuestDetailViewState();
@@ -577,6 +589,7 @@ class _QuestDetailViewState extends State<QuestDetailView> {
         onStateSelected: _changeState,
         onRevert: _revert,
         onObjectiveCount: _setObjectiveCount,
+        externalLinkLauncher: widget.externalLinkLauncher,
       );
     } else {
       final orphan = _orphan;
@@ -654,6 +667,7 @@ class _DetailBody extends StatelessWidget {
     required this.onStateSelected,
     required this.onRevert,
     required this.onObjectiveCount,
+    this.externalLinkLauncher,
   });
 
   /// The widest the inspector grows, even on a 1920 monitor.
@@ -679,6 +693,7 @@ class _DetailBody extends StatelessWidget {
   final VoidCallback onRevert;
   final void Function(QuestObjectiveProgress progress, int count)
   onObjectiveCount;
+  final ExternalUrlLauncher? externalLinkLauncher;
 
   @override
   Widget build(BuildContext context) {
@@ -776,6 +791,7 @@ class _DetailBody extends StatelessWidget {
                     traderLabel: traderLabel,
                     mapLabel: mapLabel,
                     hasProfile: profileId != null,
+                    externalLinkLauncher: externalLinkLauncher,
                   ),
                   SizedBox(height: tokens.spaceXl),
                   content,
@@ -984,6 +1000,7 @@ class _Header extends StatelessWidget {
     required this.traderLabel,
     required this.mapLabel,
     required this.hasProfile,
+    this.externalLinkLauncher,
   });
 
   final QuestDetail detail;
@@ -991,6 +1008,7 @@ class _Header extends StatelessWidget {
   final String? traderLabel;
   final String? mapLabel;
   final bool hasProfile;
+  final ExternalUrlLauncher? externalLinkLauncher;
 
   @override
   Widget build(BuildContext context) {
@@ -1093,10 +1111,13 @@ class _Header extends StatelessWidget {
             children: [
               SizedBox(width: 56, child: const AppSectionLabel('Wiki')),
               Expanded(
-                child: SelectableText(
-                  wikiLink,
+                child: ExternalLink(
                   key: const Key('quest-detail-wiki-link'),
-                  style: tokens.bodyStyle.copyWith(color: tokens.info),
+                  url: wikiLink,
+                  label: wikiLink,
+                  errorKey: const Key('quest-detail-wiki-link-error'),
+                  launcher:
+                      externalLinkLauncher ?? launchExternalUrlInBrowser,
                 ),
               ),
             ],

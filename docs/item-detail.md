@@ -47,8 +47,11 @@ filter uses; it is the same bundle category vocabulary the header renders.
 3. **Prices** — flea low, 24 h average, 48 h direction, trader base price and
    observation time; explicit missing and zero states.
 4. **Categories** — item and handbook category labels, when the item has any.
-5. **Links** — the wiki URL and the tarkov.dev page as selectable text. The
-   app does not open an external browser yet.
+5. **Links** — the wiki URL and the tarkov.dev page as `ExternalLink`s. Each
+   opens the default browser through `url_launcher`; a rejected scheme or a
+   failed launch shows a small inline error below the link
+   (`item-detail-wiki-link-error` / `item-detail-page-link-error`) without
+   hiding the item.
 6. **Acquisition** — trader buy offers, barters offering the item, crafts
    producing it, and quests that require it or unlock an offer.
 7. **Disposition** — trader sell offers, plus barters and crafts that consume
@@ -212,7 +215,9 @@ image cache; the online history chart; and the offline-without-cache state. The
 single-column and wide two-column layouts are covered, as are loading,
 not-found with back navigation, and corrupt-payload error states. The
 network-state tests add a saved item with a failing upstream and the history
-strip's retry action.
+strip's retry action. Link tests inject a fake `ExternalUrlLauncher`, assert the
+exact wiki and page `Uri`s, and check that a failed launch renders the inline
+error without disturbing the item.
 
 `app/packages/data/test/catalog/item_detail_test.dart` checks the parser against
 the committed normalized item fixture, including prices, a missing id and a
