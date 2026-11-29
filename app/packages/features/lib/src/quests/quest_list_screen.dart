@@ -198,6 +198,9 @@ class _QuestListScreenState extends State<QuestListScreen> {
   late List<QuestFilterOption> _traderOptions;
   late List<QuestFilterOption> _mapOptions;
 
+  /// Which optional requirement filters have data behind them.
+  QuestFilterAvailability? _availability;
+
   late QuestSegment _segment = widget.segment ?? QuestSegment.catalog;
   QuestSort _availableSort = const QuestSort(QuestSortField.minPlayerLevel);
 
@@ -219,6 +222,7 @@ class _QuestListScreenState extends State<QuestListScreen> {
     _mapOptions = widget.mapOptions;
     _attachUpstream(widget.upstreamCheck);
     _fetchFilterOptions();
+    _fetchAvailability();
     _fetchFirstPage(++_requestGeneration);
   }
 
@@ -258,6 +262,7 @@ class _QuestListScreenState extends State<QuestListScreen> {
         widget.repository != oldWidget.repository ||
         widget.pageSize != oldWidget.pageSize) {
       _fetchFilterOptions();
+      _fetchAvailability();
       _reload();
     } else if (widget.reloadToken != oldWidget.reloadToken ||
         !identical(widget.statuses, oldWidget.statuses)) {
@@ -300,6 +305,24 @@ class _QuestListScreenState extends State<QuestListScreen> {
   /// Loads trader and map names for the filters when the caller did not
   /// supply them. The app shell never supplies them, so this is the production
   /// path; tests pass explicit options when they need fixed labels.
+  Future<void> _fetchAvailability() async {
+    try {
+      final availability = await widget.repository.filterAvailability();
+      if (mounted) {
+        setState(() => _availability = availability);
+      }
+    } on Object {
+      if (mounted) {
+        setState(
+          () => _availability = const QuestFilterAvailability(
+            lightkeeperRequired: false,
+            icebreakerUnlock: false,
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> _fetchFilterOptions() async {
     if (_traderOptions.isNotEmpty && _mapOptions.isNotEmpty) {
       return;
@@ -674,24 +697,6 @@ class _QuestListScreenState extends State<QuestListScreen> {
     _reload();
   }
 
-  /// The Icebreaker map option, when the loaded maps include it.
-  String? get _icebreakerMapId {
-    for (final option in _mapOptions) {
-      if (option.label.toLowerCase().contains('icebreaker')) {
-        return option.id;
-      }
-    }
-    return null;
-  }
-
-  void _setIcebreaker(bool enabled) {
-    final id = _icebreakerMapId;
-    if (id == null) {
-      return;
-    }
-    _setMap(enabled ? id : null);
-  }
-
   void _setLightkeeper(bool enabled) {
     final next = enabled ? true : null;
     if (next == _filters.lightkeeperRequired) {
@@ -837,14 +842,15 @@ class _QuestListScreenState extends State<QuestListScreen> {
                             SizedBox(height: tokens.spaceSm),
                             _RequirementFilterChips(
                               kappa: _filters.kappaRequired == true,
-                              lightkeeper: _filters.lightkeeperRequired == true,
-                              icebreaker:
-                                  _icebreakerMapId != null &&
-                                  _filters.mapId == _icebreakerMapId,
-                              showIcebreaker: _icebreakerMapId != null,
+                              lightkeeper:
+                                  _availability?.lightkeeperRequired == true &&
+                                  _filters.lightkeeperRequired == true,
+                              lightkeeperAvailable:
+                                  _availability?.lightkeeperRequired == true,
+                              icebreakerAvailable:
+                                  _availability?.icebreakerUnlock == true,
                               onKappaChanged: _setKappa,
                               onLightkeeperChanged: _setLightkeeper,
-                              onIcebreakerChanged: _setIcebreaker,
                             ),
                             SizedBox(height: tokens.spaceSm),
                             QuestFilterBar(
@@ -1140,20 +1146,18 @@ class _RequirementFilterChips extends StatelessWidget {
   const _RequirementFilterChips({
     required this.kappa,
     required this.lightkeeper,
-    required this.icebreaker,
-    required this.showIcebreaker,
+    required this.lightkeeperAvailable,
+    required this.icebreakerAvailable,
     required this.onKappaChanged,
     required this.onLightkeeperChanged,
-    required this.onIcebreakerChanged,
   });
 
   final bool kappa;
   final bool lightkeeper;
-  final bool icebreaker;
-  final bool showIcebreaker;
+  final bool lightkeeperAvailable;
+  final bool icebreakerAvailable;
   final ValueChanged<bool> onKappaChanged;
   final ValueChanged<bool> onLightkeeperChanged;
-  final ValueChanged<bool> onIcebreakerChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -1174,29 +1178,44 @@ class _RequirementFilterChips extends StatelessWidget {
             onTap: () => onKappaChanged(!kappa),
           ),
         ),
-        AppFocusRing(
-          borderRadius: BorderRadius.circular(tokens.radiusPill),
-          focusKey: const Key('quest-filter-lightkeeper-focus'),
-          ringKey: const Key('quest-filter-lightkeeper-ring'),
-          child: AppChip(
-            key: const Key('quest-filter-lightkeeper'),
-            label: 'Lightkeeper',
-            selected: lightkeeper,
-            onTap: () => onLightkeeperChanged(!lightkeeper),
+        Tooltip(
+          message: lightkeeperAvailable
+              ? 'Tasks required for the Lightkeeper storyline'
+              : 'No task in this data bundle requires Lightkeeper.',
+          child: AppFocusRing(
+            borderRadius: BorderRadius.circular(tokens.radiusPill),
+            focusKey: const Key('quest-filter-lightkeeper-focus'),
+            ringKey: const Key('quest-filter-lightkeeper-ring'),
+            child: AppChip(
+              key: const Key('quest-filter-lightkeeper'),
+              label: lightkeeperAvailable ? 'Lightkeeper' : 'Lightkeeper N/A',
+              selected: lightkeeper,
+              enabled: lightkeeperAvailable,
+              onTap: lightkeeperAvailable
+                  ? () => onLightkeeperChanged(!lightkeeper)
+                  : null,
+            ),
           ),
         ),
-        if (showIcebreaker)
-          AppFocusRing(
+        Tooltip(
+          message: icebreakerAvailable
+              ? 'Tasks that unlock Icebreaker'
+              : 'No Icebreaker unlock data in this bundle.',
+          child: AppFocusRing(
             borderRadius: BorderRadius.circular(tokens.radiusPill),
             focusKey: const Key('quest-filter-icebreaker-focus'),
             ringKey: const Key('quest-filter-icebreaker-ring'),
             child: AppChip(
               key: const Key('quest-filter-icebreaker'),
-              label: 'Icebreaker',
-              selected: icebreaker,
-              onTap: () => onIcebreakerChanged(!icebreaker),
+              label: icebreakerAvailable
+                  ? 'Icebreaker'
+                  : 'Icebreaker N/A',
+              selected: false,
+              enabled: icebreakerAvailable,
+              onTap: null,
             ),
           ),
+        ),
       ],
     );
   }

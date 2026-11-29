@@ -82,11 +82,12 @@ void main() {
     return field.focusNode?.hasFocus ?? false;
   }
 
-  /// Moves past the five segment chips, search, the Kappa and Lightkeeper
-  /// toggles, three dropdowns and five state chips: the sixteen controls that
-  /// precede the first row in the catalog view.
+  /// Moves past the five segment chips, search, the Kappa toggle, three
+  /// dropdowns and five state chips: the sixteen controls that precede the
+  /// first row in the catalog view. Lightkeeper and Icebreaker are disabled
+  /// in this fixture, so they are skipped.
   Future<void> tabToFirstRow(WidgetTester tester) async {
-    for (var index = 0; index < 17; index++) {
+    for (var index = 0; index < 16; index++) {
       await pressTab(tester);
     }
   }
@@ -119,12 +120,6 @@ void main() {
 
       await pressTab(tester);
       expect(holdsFocus(tester, const Key('quest-filter-kappa-focus')), isTrue);
-      await pressTab(tester);
-      expect(
-        holdsFocus(tester, const Key('quest-filter-lightkeeper-focus')),
-        isTrue,
-      );
-
       await pressTab(tester);
       expect(
         holdsFocus(tester, const Key('quest-trader-filter-focus')),
@@ -208,7 +203,7 @@ void main() {
       await pumpQuests(tester, upstreamCheck: failing);
       expect(checks, 1);
 
-      for (var index = 0; index < 17; index++) {
+      for (var index = 0; index < 16; index++) {
         await pressTab(tester);
       }
       expect(
@@ -239,7 +234,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Available quests'), findsOneWidget);
 
-      for (var index = 0; index < 15; index++) {
+      for (var index = 0; index < 14; index++) {
         await pressTab(tester);
       }
       expect(

@@ -186,25 +186,33 @@ class AppChip extends StatelessWidget {
     super.key,
     required this.label,
     this.selected = false,
+    this.enabled = true,
     this.onTap,
   });
 
   final String label;
   final bool selected;
+  final bool enabled;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final tokens = AppTokens.of(context);
-    final foreground = selected ? tokens.accent : tokens.muted;
+    final foreground = !enabled
+        ? tokens.dim
+        : selected
+        ? tokens.accent
+        : tokens.muted;
 
     return Semantics(
-      button: onTap != null,
+      button: enabled && onTap != null,
+      enabled: enabled,
       selected: selected,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
+          canRequestFocus: enabled && onTap != null,
           borderRadius: BorderRadius.circular(tokens.radiusPill),
           hoverColor: foreground.withValues(alpha: 0.08),
           child: Container(

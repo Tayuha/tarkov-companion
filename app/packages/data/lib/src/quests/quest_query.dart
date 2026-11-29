@@ -592,3 +592,21 @@ const Map<String, String> _diacriticFolds = {
 };
 
 bool _isBlank(String? value) => value == null || value.trim().isEmpty;
+
+
+/// Which optional requirement filters have data behind them in this bundle.
+///
+/// The UI shows a disabled chip with an explanation when a capability is
+/// absent, rather than offering a filter that can never match.
+final class QuestFilterAvailability {
+  const QuestFilterAvailability({
+    required this.lightkeeperRequired,
+    required this.icebreakerUnlock,
+  });
+
+  /// At least one task carries the upstream `lightkeeperRequired` flag.
+  final bool lightkeeperRequired;
+
+  /// The bundle exposes a flag for tasks that unlock Icebreaker.
+  final bool icebreakerUnlock;
+}
