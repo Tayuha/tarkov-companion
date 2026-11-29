@@ -178,7 +178,8 @@ final class QuestRepository {
           .customSelect(
             'SELECT tasks.id, tasks.name, tasks.traderId, tasks.mapId, '
             'tasks.minPlayerLevel, tasks.experience, tasks.kappaRequired, '
-            '${parts.progressColumn} '
+            '${parts.lightkeeperColumn}, ${parts.progressColumn}, '
+            '${parts.ignoredColumn} '
             '${parts.fromSql} ${parts.whereSql} '
             'ORDER BY ${_orderBy(query.sort)} LIMIT ? OFFSET ?',
             variables: [
@@ -392,6 +393,7 @@ final class QuestRepository {
     }
 
     final states = await _readStates(profileId);
+    final ignored = await _readIgnored(profileId);
     final counts = await _readObjectiveCounts(profileId);
     final catalog = <String>{for (final task in tasks) task.id};
     final names = <String, String>{
@@ -409,6 +411,7 @@ final class QuestRepository {
           task: task,
           playerLevel: profile.playerLevel,
           state: states[task.id] ?? QuestProgressState.notStarted,
+          ignored: ignored.contains(task.id),
           counts: counts[task.id] ?? const <String, int>{},
           objectives: objectivesByTask[task.id] ?? const <QuestObjective>[],
           view: views[task.id]!,
@@ -457,7 +460,7 @@ final class QuestRepository {
     final all = await statuses(profileId);
     final available = [
       for (final status in all)
-        if (status.isAvailable) status,
+        if (status.isAvailable && !status.ignored) status,
     ];
     available.sort(
       sort == null
@@ -526,11 +529,35 @@ final class QuestRepository {
 
       final stored = state.storedValue;
       if (stored == null) {
-        await (_database.delete(_database.questProgress)..where(
-              (row) =>
-                  row.profileId.equals(profileId) & row.questId.equals(questId),
-            ))
-            .go();
+        final existing =
+            await (_database.select(_database.questProgress)..where(
+                  (row) =>
+                      row.profileId.equals(profileId) &
+                      row.questId.equals(questId),
+                ))
+                .getSingleOrNull();
+        if (existing != null && existing.ignored) {
+          // Reverting an ignored quest keeps the ignore flag; the row stays
+          // with no recorded state instead of disappearing.
+          await (_database.update(_database.questProgress)..where(
+                (row) =>
+                    row.profileId.equals(profileId) &
+                    row.questId.equals(questId),
+              ))
+              .write(
+                QuestProgressCompanion(
+                  state: const Value('not-started'),
+                  updatedAt: Value(_now()),
+                ),
+              );
+        } else {
+          await (_database.delete(_database.questProgress)..where(
+                (row) =>
+                    row.profileId.equals(profileId) &
+                    row.questId.equals(questId),
+              ))
+              .go();
+        }
         return;
       }
 
@@ -621,7 +648,105 @@ final class QuestRepository {
                   updatedAt: now,
                 ),
               );
+        } else if (QuestProgressState.fromStoredValue(existing.state) ==
+            QuestProgressState.notStarted) {
+          // An ignored, not-started row has no recorded state yet; a positive
+          // count starts progress without clearing the ignore flag.
+          await (_database.update(_database.questProgress)..where(
+                (row) =>
+                    row.profileId.equals(profileId) &
+                    row.questId.equals(questId),
+              ))
+              .write(
+                QuestProgressCompanion(
+                  state: Value(QuestProgressState.inProgress.storedValue!),
+                  updatedAt: Value(now),
+                ),
+              );
         }
+      }
+    });
+  }
+
+  /// Sets or clears the profile's ignored flag for [questId].
+  ///
+  /// Ignoring is independent of progress: a completed quest stays completed,
+  /// its objective counts are untouched and availability is still derived the
+  /// same way. It only removes the quest from the derived segments, the trader
+  /// and map counts and the map task-state loader.
+  ///
+  /// Ignoring a quest with no progress row creates one with no recorded state
+  /// (`not-started`), so the flag can exist without inventing progress. Clearing
+  /// the flag on such a row deletes it again; a row with a recorded state keeps
+  /// it. Throws [QuestProfileNotFoundError] or [QuestNotFoundError].
+  Future<void> setQuestIgnored(String profileId, String questId, bool ignored) {
+    return _database.transaction(() async {
+      final profile = await _requireProfile(profileId);
+      final task = await _taskById(questId);
+      if (task == null || !_taskVisibleInMode(task, profile.gameMode)) {
+        throw QuestNotFoundError(questId);
+      }
+
+      final existing =
+          await (_database.select(_database.questProgress)..where(
+                (row) =>
+                    row.profileId.equals(profileId) &
+                    row.questId.equals(questId),
+              ))
+              .getSingleOrNull();
+
+      if (ignored) {
+        if (existing == null) {
+          await _database
+              .into(_database.questProgress)
+              .insert(
+                QuestProgressCompanion.insert(
+                  profileId: profileId,
+                  questId: questId,
+                  state: 'not-started',
+                  ignored: const Value(true),
+                  updatedAt: _now(),
+                ),
+              );
+        } else if (!existing.ignored) {
+          await (_database.update(_database.questProgress)..where(
+                (row) =>
+                    row.profileId.equals(profileId) &
+                    row.questId.equals(questId),
+              ))
+              .write(
+                QuestProgressCompanion(
+                  ignored: const Value(true),
+                  updatedAt: Value(_now()),
+                ),
+              );
+        }
+        return;
+      }
+
+      if (existing == null) {
+        return;
+      }
+      final hasState =
+          QuestProgressState.fromStoredValue(existing.state) !=
+          QuestProgressState.notStarted;
+      if (hasState) {
+        await (_database.update(_database.questProgress)..where(
+              (row) =>
+                  row.profileId.equals(profileId) & row.questId.equals(questId),
+            ))
+            .write(
+              QuestProgressCompanion(
+                ignored: const Value(false),
+                updatedAt: Value(_now()),
+              ),
+            );
+      } else {
+        await (_database.delete(_database.questProgress)..where(
+              (row) =>
+                  row.profileId.equals(profileId) & row.questId.equals(questId),
+            ))
+            .go();
       }
     });
   }
@@ -835,6 +960,16 @@ final class QuestRepository {
     };
   }
 
+  Future<Set<String>> _readIgnored(String profileId) async {
+    final rows = await (_database.select(
+      _database.questProgress,
+    )..where((row) => row.profileId.equals(profileId))).get();
+    return {
+      for (final row in rows)
+        if (row.ignored) row.questId,
+    };
+  }
+
   Future<Map<String, Map<String, int>>> _readObjectiveCounts(
     String profileId,
   ) async {
@@ -854,6 +989,7 @@ final class QuestRepository {
     required Task task,
     required int playerLevel,
     required QuestProgressState state,
+    required bool ignored,
     required Map<String, int> counts,
     required List<QuestObjective> objectives,
     required _QuestView view,
@@ -862,6 +998,7 @@ final class QuestRepository {
     required Map<String, QuestProgressState> states,
     required List<String>? cycle,
   }) {
+    final payload = _decodePayload(task.payload) ?? const <String, Object?>{};
     final progress = <QuestObjectiveProgress>[
       for (final objective in objectives)
         QuestObjectiveProgress(
@@ -938,13 +1075,14 @@ final class QuestRepository {
       id: task.id,
       name: task.name,
       normalizedName:
-          _string(_decodePayload(task.payload)?['normalizedName']) ??
-          task.name.toLowerCase(),
+          _string(payload['normalizedName']) ?? task.name.toLowerCase(),
       traderId: task.traderId,
       mapId: task.mapId,
       minPlayerLevel: task.minPlayerLevel,
       experience: task.experience,
       kappaRequired: task.kappaRequired,
+      lightkeeperRequired: payload['lightkeeperRequired'] == true,
+      ignored: ignored,
       availability: availability,
       recordedState: state,
       reasons: List.unmodifiable(reasons),
@@ -1249,6 +1387,9 @@ final class QuestRepository {
     final filters = query.filters;
     final profileId = _nonBlank(query.profileId);
     final where = _WhereBuilder();
+    const lightkeeperSql =
+        "json_valid(tasks.payload) AND "
+        "json_extract(tasks.payload, '\$.lightkeeperRequired') = 1";
 
     for (final token in tokens) {
       where.add('$_normalizedNameSql LIKE ?', Variable<String>('%$token%'));
@@ -1294,6 +1435,22 @@ final class QuestRepository {
       );
     }
 
+    if (filters.kappaRequired != null) {
+      where.addRaw(
+        filters.kappaRequired!
+            ? 'tasks.kappaRequired = 1'
+            : 'tasks.kappaRequired = 0',
+      );
+    }
+
+    if (filters.lightkeeperRequired != null) {
+      where.addRaw(
+        filters.lightkeeperRequired!
+            ? '($lightkeeperSql)'
+            : '(NOT ($lightkeeperSql))',
+      );
+    }
+
     final state = filters.state;
     if (state != null) {
       if (profileId == null) {
@@ -1328,6 +1485,11 @@ final class QuestRepository {
       progressColumn: profileId == null
           ? 'NULL AS progressState'
           : 'qp.state AS progressState',
+      ignoredColumn: profileId == null
+          ? '0 AS ignored'
+          : 'COALESCE(qp.ignored, 0) AS ignored',
+      lightkeeperColumn:
+          'CASE WHEN $lightkeeperSql THEN 1 ELSE 0 END AS lightkeeperRequired',
       variables: [
         if (profileId != null) Variable<String>(profileId),
         ...where.variables,
@@ -1344,6 +1506,8 @@ final class QuestRepository {
       minPlayerLevel: row.readNullable<int>('minPlayerLevel'),
       experience: row.readNullable<int>('experience'),
       kappaRequired: row.read<bool>('kappaRequired'),
+      lightkeeperRequired: row.read<bool>('lightkeeperRequired'),
+      ignored: row.read<bool>('ignored'),
       progressState: QuestProgressState.fromStoredValue(
         row.readNullable<String>('progressState'),
       ),
@@ -1403,6 +1567,8 @@ final class _QueryParts {
     required this.fromSql,
     required this.whereSql,
     required this.progressColumn,
+    required this.ignoredColumn,
+    required this.lightkeeperColumn,
     required this.variables,
   });
 
@@ -1411,6 +1577,12 @@ final class _QueryParts {
 
   /// The selected `progressState` expression, or `NULL` without a profile.
   final String progressColumn;
+
+  /// The selected `ignored` expression, `0` without a profile.
+  final String ignoredColumn;
+
+  /// The selected payload-derived `lightkeeperRequired` expression.
+  final String lightkeeperColumn;
 
   final List<Variable<Object>> variables;
 }

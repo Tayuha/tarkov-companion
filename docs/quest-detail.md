@@ -16,7 +16,10 @@ section key and interaction is shared. The embedded view has no `Scaffold` or
 - `onQuestSelected` — when supplied, prerequisite, unlock and chain links select
   the quest in place instead of pushing another detail route;
 - `locationPanel` — the map workstream's widget, rendered below the body and
-  keyed `quest-detail-location-panel`. The quest view never draws a map.
+  keyed `quest-detail-location-panel`. The quest view never draws a map;
+- `onProgressChanged` — called after a successful state, objective, revert or
+  ignore write. The workspace uses it to reload the visible list and both strip
+  counts without losing search, filters, selection or scroll.
 
 The screen reads only the local database and makes no network request. The wiki
 link is an `ExternalLink`: activating it (click, Enter or Space) asks the
@@ -51,7 +54,7 @@ the accent colour on hover or focus.
 | Quest chain | The nearest prerequisite, this quest (marked **CURRENT**) and the nearest dependent, each with a recorded/derived state dot. Embedded workspace only. |
 | Location panel | The map workstream's widget, when supplied. |
 | Notes | The description, when upstream publishes one. |
-| Status | State controls and write errors. |
+| Status | State controls, Ignore/Unignore, and write errors. |
 
 Everything is rendered with `AppPanel`, `AppSectionLabel`, `AppButton`,
 `AppStatTile` and `AppProgressBar`; the screen writes no colour literal.
@@ -71,7 +74,7 @@ columns:
 
 Below 1080 the same content is one ordered column. The pushed route keeps the
 1180 px cap. In the wide workspace the pane is capped at 1152 px, so at 1920 it
-splits into the same two columns; at 1600 the 936 px pane is one column.
+splits into the same two columns; at 1600 the 816 px pane is one column.
 
 The quest chain and location panel sit below the two-column body. The chain is
 opt-in through `QuestDetailView.showChain`, which the wide workspace enables; the
@@ -139,7 +142,8 @@ quest complete still goes through `setQuestState`.
 | Mark completed | `setQuestState(..., completed)` | Recorded state becomes `completed`; if required objectives are satisfied there is no dialog. |
 | Mark completed with unmet objectives | `setQuestState(..., completed)` after confirmation | The explicit manual override: the state is completed and every objective count is left untouched. |
 | Mark failed | `setQuestState(..., failed)` | Recorded state becomes `failed`; a non-restartable quest derives as locked with a `QuestFailed` reason. |
-| Revert | `setQuestState(..., notStarted)` or `inProgress` | Clears the state row. If any objective count is above zero the screen records `inProgress` instead, so recorded counts stay consistent with the recorded state. |
+| Revert | `setQuestState(..., notStarted)` or `inProgress` | Clears the state row. If any objective count is above zero the screen records `inProgress` instead, so recorded counts stay consistent with the recorded state. An ignored quest stays ignored. |
+| Ignore quest / Unignore | `setQuestIgnored(..., true/false)` after confirmation | Sets the profile's ignored flag without changing the recorded state or objective counts. Ignoring a not-started quest creates a state-less row; unignoring it removes that row again. Ignored quests leave Available, Completed, Locked, both strip counts and the map task-state loader, and appear only in the Ignored segment. |
 
 After every write the screen re-reads `statuses` for the active profile, so the
 badge, availability, objective hints and dependent-quest availability change
@@ -150,6 +154,10 @@ profiles.
 With no `profileId` the header, objectives, requirements and rewards still
 render, but no progress is read and the status controls are replaced by a hint
 to choose a profile.
+
+**Ignore quest** uses the same confirmation pattern as the manual override:
+a dialog explains what moves out of the derived views and that progress is
+preserved. It is disabled while another write is running.
 
 ## Objective controls
 

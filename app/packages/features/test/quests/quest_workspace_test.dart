@@ -118,14 +118,14 @@ void main() {
       );
       expect(strip.dx, lessThan(list.dx));
       expect(list.dx, lessThan(detail.dx));
-      // 1600 - 84 strip - 580 list leaves a 936 px detail.
+      // 1600 - 84 trader strip - 120 map strip - 580 list leaves 816 px.
       expect(
         tester.getSize(find.byKey(const Key('quest-workspace-detail'))).width,
-        936,
+        816,
       );
     });
 
-    testWidgets('trader strip shows initials and open-quest counts', (
+    testWidgets('trader strip shows initials and segment counts', (
       tester,
     ) async {
       await pumpWorkspace(tester, initialQuestId: wsChecking);
@@ -140,7 +140,7 @@ void main() {
               find.byKey(const ValueKey('quest-trader-count-Prapor')),
             )
             .data,
-        '2',
+        '5',
       );
       expect(
         tester
@@ -156,7 +156,7 @@ void main() {
               find.byKey(const ValueKey('quest-trader-count-Peacekeeper')),
             )
             .data,
-        '0',
+        '1',
       );
     });
 
@@ -268,6 +268,232 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Zones for $wsChecking'), findsOneWidget);
+    });
+  });
+
+  group('segments and filters', () {
+    testWidgets('trader selection applies inside the Available segment', (
+      tester,
+    ) async {
+      await pumpWorkspace(tester, initialQuestId: wsChecking);
+
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('quest-trader-$wsPrapor')),
+      );
+      await tapVisible(tester, find.byKey(const Key('quest-view-available')));
+
+      expect(find.text('2 available quests'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('quest-row-$wsChecking')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('quest-row-$wsPunisher')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('quest-row-$wsShortage')), findsNothing);
+      expect(find.byKey(const ValueKey('quest-row-$wsSanitary')), findsNothing);
+    });
+
+    testWidgets('completing a quest refreshes Available and fills Completed', (
+      tester,
+    ) async {
+      await pumpWorkspace(tester, initialQuestId: wsShortage);
+      await tapVisible(tester, find.byKey(const Key('quest-view-available')));
+      expect(
+        find.byKey(const ValueKey('quest-row-$wsShortage')),
+        findsOneWidget,
+      );
+
+      await tapVisible(
+        tester,
+        find.byKey(const Key('quest-status-mark-completed')),
+      );
+
+      expect(
+        find.byKey(const ValueKey('quest-row-$wsShortage')),
+        findsNothing,
+        reason: 'the list reloads after the detail writes progress',
+      );
+
+      await tapVisible(tester, find.byKey(const Key('quest-view-completed')));
+      expect(
+        find.byKey(const ValueKey('quest-row-$wsShortage')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('quest-row-$wsDebut')), findsOneWidget);
+    });
+
+    testWidgets('Completed, Locked and Ignored partition the profile', (
+      tester,
+    ) async {
+      await repository.setQuestIgnored(wsProfileRegular, wsSupply, true);
+      await pumpWorkspace(tester, initialQuestId: wsChecking);
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey('quest-trader-count-Therapist')),
+            )
+            .data,
+        '2',
+        reason: 'the count excludes the ignored Supply Plans',
+      );
+
+      await tapVisible(tester, find.byKey(const Key('quest-view-completed')));
+      expect(find.byKey(const ValueKey('quest-row-$wsDebut')), findsOneWidget);
+      expect(find.byKey(const ValueKey('quest-row-$wsSupply')), findsNothing);
+
+      await tapVisible(tester, find.byKey(const Key('quest-view-locked')));
+      expect(
+        find.byKey(const ValueKey('quest-row-$wsShootout')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('quest-row-$wsDebut')), findsNothing);
+
+      await tapVisible(tester, find.byKey(const Key('quest-view-ignored')));
+      expect(find.byKey(const ValueKey('quest-row-$wsSupply')), findsOneWidget);
+      expect(find.byKey(const ValueKey('quest-row-$wsShootout')), findsNothing);
+      expect(find.text('1 ignored quest'), findsOneWidget);
+    });
+
+    testWidgets('the map strip filters every segment and has an All option', (
+      tester,
+    ) async {
+      await pumpWorkspace(tester, initialQuestId: wsChecking);
+      expect(
+        tester
+            .getSize(find.byKey(const Key('quest-workspace-map-strip')))
+            .width,
+        120,
+      );
+
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('quest-map-$wsCustoms')),
+      );
+      expect(find.byKey(const ValueKey('quest-row-$wsDebut')), findsOneWidget);
+      expect(find.byKey(const ValueKey('quest-row-$wsShortage')), findsNothing);
+      expect(find.byKey(const ValueKey('quest-row-$wsFishing')), findsNothing);
+
+      await tapVisible(tester, find.byKey(const Key('quest-map-all')));
+      expect(
+        find.byKey(const ValueKey('quest-row-$wsShortage')),
+        findsOneWidget,
+      );
+
+      await tapVisible(tester, find.byKey(const Key('quest-view-available')));
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('quest-map-$wsInterchange')),
+      );
+      expect(
+        find.byKey(const ValueKey('quest-row-$wsShortage')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('quest-row-$wsChecking')), findsNothing);
+    });
+
+    testWidgets('Kappa and Lightkeeper chips filter the list', (tester) async {
+      await database.customStatement(
+        'UPDATE tasks SET kappaRequired = 1 WHERE id = ?',
+        [wsCollector],
+      );
+      await database.customStatement(
+        "UPDATE tasks SET payload = json_set(payload, '\$.lightkeeperRequired', 1) "
+        'WHERE id = ?',
+        [wsFishing],
+      );
+      await pumpWorkspace(tester, initialQuestId: wsChecking);
+
+      await tapVisible(tester, find.byKey(const Key('quest-filter-kappa')));
+      expect(
+        find.byKey(const ValueKey('quest-row-$wsCollector')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('quest-row-$wsDebut')), findsNothing);
+      expect(find.text('Showing 1 of 1 quests'), findsOneWidget);
+
+      await tapVisible(tester, find.byKey(const Key('quest-filter-kappa')));
+      await tapVisible(
+        tester,
+        find.byKey(const Key('quest-filter-lightkeeper')),
+      );
+      expect(
+        find.byKey(const ValueKey('quest-row-$wsFishing')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('quest-row-$wsCollector')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('ignore and unignore round-trip through the detail panel', (
+      tester,
+    ) async {
+      await pumpWorkspace(tester, initialQuestId: wsShortage);
+
+      await tapVisible(
+        tester,
+        find.byKey(const Key('quest-status-toggle-ignored')),
+      );
+      await tapVisible(tester, find.byKey(const Key('quest-ignore-confirm')));
+
+      await tapVisible(tester, find.byKey(const Key('quest-view-ignored')));
+      expect(
+        find.byKey(const ValueKey('quest-row-$wsShortage')),
+        findsOneWidget,
+      );
+
+      await tapVisible(
+        tester,
+        find.byKey(const Key('quest-status-toggle-ignored')),
+      );
+      await tapVisible(tester, find.byKey(const Key('quest-ignore-confirm')));
+
+      expect(find.text('0 ignored quests'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('quest-view-available')));
+      expect(
+        find.byKey(const ValueKey('quest-row-$wsShortage')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('search applies inside a derived segment', (tester) async {
+      await pumpWorkspace(tester, initialQuestId: wsChecking);
+      await tapVisible(tester, find.byKey(const Key('quest-view-available')));
+
+      await tester.enterText(
+        find.byKey(const Key('quest-search-field')),
+        'short',
+      );
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('quest-row-$wsShortage')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('quest-row-$wsChecking')), findsNothing);
+      expect(find.text('1 available quest'), findsOneWidget);
+    });
+
+    testWidgets('1920 keeps the four columns inside the concept width', (
+      tester,
+    ) async {
+      await pumpWorkspace(tester, initialQuestId: wsChecking);
+
+      expect(
+        tester
+            .getSize(find.byKey(const Key('quest-workspace-map-strip')))
+            .width,
+        120,
+      );
+      expect(
+        tester.getSize(find.byKey(const Key('quest-workspace-detail'))).width,
+        1136,
+      );
     });
   });
 

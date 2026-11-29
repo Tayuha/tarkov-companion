@@ -106,6 +106,10 @@ final class ProgressExportWriter {
             count: row.count < 0 ? 0 : row.count,
           ),
       ]),
+      ignoredQuests: List.unmodifiable([
+        for (final row in questRows)
+          if (row.ignored) row.questId,
+      ]),
     );
   }
 }

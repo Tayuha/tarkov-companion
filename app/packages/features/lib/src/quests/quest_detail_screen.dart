@@ -67,6 +67,7 @@ class QuestDetailScreen extends StatefulWidget {
     this.onBack,
     this.upstreamCheck,
     this.externalLinkLauncher,
+    this.onProgressChanged,
   });
 
   final QuestRepository repository;
@@ -91,6 +92,10 @@ class QuestDetailScreen extends StatefulWidget {
   /// Optional seam for the wiki link. Without it the link uses
   /// [launchExternalUrlInBrowser], which opens the system browser.
   final ExternalUrlLauncher? externalLinkLauncher;
+
+  /// Called after a successful progress write (state, objective count, revert
+  /// or ignore) so an embedding workspace can reload its list and counts.
+  final VoidCallback? onProgressChanged;
 
   @override
   State<QuestDetailScreen> createState() => _QuestDetailScreenState();
@@ -124,6 +129,7 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
           onBack: widget.onBack,
           upstreamCheck: widget.upstreamCheck,
           externalLinkLauncher: widget.externalLinkLauncher,
+          onProgressChanged: widget.onProgressChanged,
           onTitleChanged: (title) {
             if (mounted && title != _title) {
               setState(() => _title = title);
@@ -164,6 +170,7 @@ class QuestDetailView extends StatefulWidget {
     this.locationPanel,
     this.onQuestSelected,
     this.onTitleChanged,
+    this.onProgressChanged,
     this.showChain = false,
     this.externalLinkLauncher,
   });
@@ -184,6 +191,10 @@ class QuestDetailView extends StatefulWidget {
 
   /// Optional upstream check shown as a non-blocking strip above the detail.
   final UpstreamCheck? upstreamCheck;
+
+  /// Called after a successful progress write so the workspace reloads its
+  /// list and strip counts.
+  final VoidCallback? onProgressChanged;
 
   /// Optional location panel supplied by the map workstream.
   final Widget? locationPanel;
@@ -414,6 +425,7 @@ class _QuestDetailViewState extends State<QuestDetailView> {
     try {
       await action();
       await _refreshStatus();
+      widget.onProgressChanged?.call();
     } on Object catch (error) {
       if (mounted) {
         setState(() => _actionError = error);
@@ -485,6 +497,57 @@ class _QuestDetailViewState extends State<QuestDetailView> {
         : QuestProgressState.notStarted;
     await _perform(
       () => widget.repository.setQuestState(profileId, widget.questId, target),
+    );
+  }
+
+  /// Ignores or unignores the quest after a confirmation dialog.
+  ///
+  /// Ignoring is a presentation preference: the recorded state, objective
+  /// counts and derived availability are untouched, and the workspace simply
+  /// stops listing the quest outside the Ignored segment.
+  Future<void> _toggleIgnored() async {
+    final profileId = widget.profileId;
+    final status = _status;
+    if (profileId == null || status == null) {
+      return;
+    }
+    final ignored = status.ignored;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const Key('quest-ignore-dialog'),
+        title: Text(ignored ? 'Unignore this quest?' : 'Ignore this quest?'),
+        content: Text(
+          ignored
+              ? 'The quest returns to the catalog segments it belongs to. '
+                    'Its recorded progress and objective counts are unchanged.'
+              : 'The quest leaves Available, Completed, Locked and the map '
+                    'counts. Its recorded progress and objective counts are '
+                    'preserved, and it stays in the Ignored segment.',
+        ),
+        actions: [
+          TextButton(
+            key: const Key('quest-ignore-cancel'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const Key('quest-ignore-confirm'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(ignored ? 'Unignore' : 'Ignore'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) {
+      return;
+    }
+    await _perform(
+      () => widget.repository.setQuestIgnored(
+        profileId,
+        widget.questId,
+        !ignored,
+      ),
     );
   }
 
@@ -588,6 +651,7 @@ class _QuestDetailViewState extends State<QuestDetailView> {
         onQuestTap: _openQuest,
         onStateSelected: _changeState,
         onRevert: _revert,
+        onToggleIgnored: _toggleIgnored,
         onObjectiveCount: _setObjectiveCount,
         externalLinkLauncher: widget.externalLinkLauncher,
       );
@@ -666,6 +730,7 @@ class _DetailBody extends StatelessWidget {
     required this.onQuestTap,
     required this.onStateSelected,
     required this.onRevert,
+    required this.onToggleIgnored,
     required this.onObjectiveCount,
     this.externalLinkLauncher,
   });
@@ -691,6 +756,7 @@ class _DetailBody extends StatelessWidget {
   final ValueChanged<String> onQuestTap;
   final ValueChanged<QuestProgressState> onStateSelected;
   final VoidCallback onRevert;
+  final VoidCallback onToggleIgnored;
   final void Function(QuestObjectiveProgress progress, int count)
   onObjectiveCount;
   final ExternalUrlLauncher? externalLinkLauncher;
@@ -757,6 +823,7 @@ class _DetailBody extends StatelessWidget {
         actionError: actionError,
         onStateSelected: onStateSelected,
         onRevert: onRevert,
+        onToggleIgnored: onToggleIgnored,
       ),
     ];
 
@@ -2035,6 +2102,7 @@ class _StatusSection extends StatelessWidget {
     required this.actionError,
     required this.onStateSelected,
     required this.onRevert,
+    required this.onToggleIgnored,
   });
 
   final QuestStatus? status;
@@ -2043,6 +2111,7 @@ class _StatusSection extends StatelessWidget {
   final Object? actionError;
   final ValueChanged<QuestProgressState> onStateSelected;
   final VoidCallback onRevert;
+  final VoidCallback onToggleIgnored;
 
   @override
   Widget build(BuildContext context) {
@@ -2115,6 +2184,14 @@ class _StatusSection extends StatelessWidget {
                   ? null
                   : () => onStateSelected(QuestProgressState.failed),
             ),
+            SizedBox(height: tokens.spaceSm),
+            AppButton(
+              key: const Key('quest-status-toggle-ignored'),
+              label: (current?.ignored ?? false) ? 'Unignore' : 'Ignore quest',
+              variant: AppButtonVariant.ghost,
+              expand: true,
+              onPressed: busy ? null : onToggleIgnored,
+            ),
             if (recorded != null &&
                 recorded != QuestProgressState.notStarted) ...[
               SizedBox(height: tokens.spaceSm),
@@ -2124,6 +2201,15 @@ class _StatusSection extends StatelessWidget {
                 variant: AppButtonVariant.ghost,
                 expand: true,
                 onPressed: busy ? null : onRevert,
+              ),
+            ],
+            if (current?.ignored ?? false) ...[
+              SizedBox(height: tokens.spaceSm),
+              Text(
+                'Ignored. This quest is hidden from Available, Completed, '
+                'Locked and the map counts; its recorded progress is kept.',
+                key: const Key('quest-status-ignored-hint'),
+                style: tokens.bodyStyle.copyWith(color: tokens.muted),
               ),
             ],
             if (current != null) ...[

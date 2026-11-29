@@ -218,7 +218,7 @@ void main() {
     });
 
     test('a newer format version names the update requirement', () {
-      final newer = Map<String, Object?>.of(valid)..['formatVersion'] = 2;
+      final newer = Map<String, Object?>.of(valid)..['formatVersion'] = 3;
       final error = errorOf(jsonEncode(newer));
       expect(error.code, ProgressFormatErrorCode.newerVersion);
       expect(error.message, contains('Update the app'));

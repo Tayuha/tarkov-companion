@@ -82,10 +82,11 @@ void main() {
     return field.focusNode?.hasFocus ?? false;
   }
 
-  /// Moves past the two segment chips, search, three dropdowns and five state
-  /// chips: the eleven controls that precede the first row in the catalog view.
+  /// Moves past the five segment chips, search, the Kappa and Lightkeeper
+  /// toggles, three dropdowns and five state chips: the sixteen controls that
+  /// precede the first row in the catalog view.
   Future<void> tabToFirstRow(WidgetTester tester) async {
-    for (var index = 0; index < 12; index++) {
+    for (var index = 0; index < 17; index++) {
       await pressTab(tester);
     }
   }
@@ -103,9 +104,26 @@ void main() {
         holdsFocus(tester, const Key('quest-view-available-focus')),
         isTrue,
       );
+      await pressTab(tester);
+      expect(
+        holdsFocus(tester, const Key('quest-view-completed-focus')),
+        isTrue,
+      );
+      await pressTab(tester);
+      expect(holdsFocus(tester, const Key('quest-view-locked-focus')), isTrue);
+      await pressTab(tester);
+      expect(holdsFocus(tester, const Key('quest-view-ignored-focus')), isTrue);
 
       await pressTab(tester);
       expect(searchHasFocus(tester), isTrue);
+
+      await pressTab(tester);
+      expect(holdsFocus(tester, const Key('quest-filter-kappa-focus')), isTrue);
+      await pressTab(tester);
+      expect(
+        holdsFocus(tester, const Key('quest-filter-lightkeeper-focus')),
+        isTrue,
+      );
 
       await pressTab(tester);
       expect(
@@ -190,7 +208,7 @@ void main() {
       await pumpQuests(tester, upstreamCheck: failing);
       expect(checks, 1);
 
-      for (var index = 0; index < 12; index++) {
+      for (var index = 0; index < 17; index++) {
         await pressTab(tester);
       }
       expect(
@@ -221,7 +239,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Available quests'), findsOneWidget);
 
-      await pressTab(tester);
+      for (var index = 0; index < 15; index++) {
+        await pressTab(tester);
+      }
       expect(
         holdsFocus(tester, const Key('quest-available-order-level-focus')),
         isTrue,

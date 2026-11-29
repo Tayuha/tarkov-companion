@@ -74,12 +74,13 @@ class AppDatabase extends _$AppDatabase {
   /// [_builtInUpgrade] run. Version 2 adds `remoteManifest`; version 3 adds
   /// `gameRecords`; version 4 adds `items.priceObservedAt`; version 5 adds
   /// `items.minLevelForFlea`, `items.fleaEligible`, `itemTypes` and
-  /// `itemCategories` for catalog filtering.
-  AppDatabase(super.e, {this.targetSchemaVersion = 5, this.upgrade});
+  /// `itemCategories` for catalog filtering; version 6 adds
+  /// `questProgress.ignored`.
+  AppDatabase(super.e, {this.targetSchemaVersion = 6, this.upgrade});
 
   /// An in-memory database, for tests and short-lived tools.
   factory AppDatabase.memory({
-    int targetSchemaVersion = 5,
+    int targetSchemaVersion = 6,
     DatabaseUpgrade? upgrade,
   }) => AppDatabase(
     TarkovDatabaseConnection.inMemory(),
@@ -90,7 +91,7 @@ class AppDatabase extends _$AppDatabase {
   /// A file-backed database at [path]; parent directories are created.
   factory AppDatabase.atPath(
     String path, {
-    int targetSchemaVersion = 5,
+    int targetSchemaVersion = 6,
     DatabaseUpgrade? upgrade,
   }) => AppDatabase(
     TarkovDatabaseConnection.atPath(path),
@@ -101,7 +102,7 @@ class AppDatabase extends _$AppDatabase {
   /// A file-backed database whose I/O runs on a background isolate.
   factory AppDatabase.inBackground(
     String path, {
-    int targetSchemaVersion = 5,
+    int targetSchemaVersion = 6,
     DatabaseUpgrade? upgrade,
   }) => AppDatabase(
     TarkovDatabaseConnection.inBackground(path),
@@ -132,6 +133,7 @@ class AppDatabase extends _$AppDatabase {
     // Version 5 adds `items.minLevelForFlea`/`items.fleaEligible` and the
     // `itemTypes`/`itemCategories` filter tables; v4 rows are untouched and
     // read as "unknown" eligibility until the next `items` bundle.
+    // Version 6 adds `questProgress.ignored`; v5 rows read as not ignored.
     // Future versions add a `DatabaseUpgrade` callback from the constructor
     // (or a step in `_builtInUpgrade`) while bumping `schemaVersion`. The
     // runner in `migration_runner.dart` decides when an upgrade may run: it
@@ -181,7 +183,7 @@ class AppDatabase extends _$AppDatabase {
   /// v1 straight to the current schema), so the steps run in order inside the
   /// transaction drift already opened.
   DatabaseUpgrade? _builtInUpgrade(int from, int to) {
-    if (to > 5 || from < 1 || from >= to) {
+    if (to > 6 || from < 1 || from >= to) {
       return null;
     }
     return (migrator, fromVersion, toVersion) async {
@@ -196,6 +198,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (fromVersion < 5 && toVersion >= 5) {
         await _upgradeV4ToV5(migrator, fromVersion, 5);
+      }
+      if (fromVersion < 6 && toVersion >= 6) {
+        await _upgradeV5ToV6(migrator, fromVersion, 6);
       }
     };
   }
@@ -242,5 +247,14 @@ class AppDatabase extends _$AppDatabase {
     await migrator.createTable(itemCategories);
     await migrator.create(itemTypesType);
     await migrator.create(itemCategoriesCategory);
+  }
+
+  /// Version 6: add the per-profile ignored flag to recorded quest progress.
+  ///
+  /// The column has a `false` default, so every v5 progress row keeps its
+  /// recorded state and simply becomes "not ignored". No row is rewritten and
+  /// no game data is touched.
+  Future<void> _upgradeV5ToV6(Migrator migrator, int from, int to) async {
+    await migrator.addColumn(questProgress, questProgress.ignored);
   }
 }

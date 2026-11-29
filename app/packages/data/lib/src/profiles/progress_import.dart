@@ -392,6 +392,41 @@ final class ProgressImporter {
           questStatesWritten++;
         }
 
+        for (final questId in record.ignoredQuests) {
+          final existing =
+              await (_database.select(_database.questProgress)..where(
+                    (row) =>
+                        row.profileId.equals(profile.id) &
+                        row.questId.equals(questId),
+                  ))
+                  .getSingleOrNull();
+          if (existing == null) {
+            await _database
+                .into(_database.questProgress)
+                .insert(
+                  QuestProgressCompanion.insert(
+                    profileId: profile.id,
+                    questId: questId,
+                    state: 'not-started',
+                    ignored: const Value(true),
+                    updatedAt: now,
+                  ),
+                );
+          } else if (!existing.ignored) {
+            await (_database.update(_database.questProgress)..where(
+                  (row) =>
+                      row.profileId.equals(profile.id) &
+                      row.questId.equals(questId),
+                ))
+                .write(
+                  QuestProgressCompanion(
+                    ignored: const Value(true),
+                    updatedAt: Value(now),
+                  ),
+                );
+          }
+        }
+
         for (final objective in record.objectives) {
           final key = _objectiveKey(objective.questId, objective.objectiveId);
           final local = localCounts[key];

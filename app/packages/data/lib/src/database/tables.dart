@@ -505,8 +505,16 @@ class QuestProgress extends Table {
   TextColumn get questId => text().named('questId')();
 
   /// `in-progress`, `completed` or `failed`. Availability (locked/available) is
-  /// derived and never stored.
+  /// derived and never stored. An ignored quest with no recorded state stores
+  /// `not-started` so the ignore flag can exist without inventing progress.
   TextColumn get state => text().named('state')();
+
+  /// Whether the profile hides this quest from derived views.
+  ///
+  /// Ignoring preserves the recorded [state] and objective counts; it is a
+  /// presentation preference, not a progress state.
+  BoolColumn get ignored =>
+      boolean().named('ignored').withDefault(const Constant(false))();
 
   DateTimeColumn get updatedAt => dateTime().named('updatedAt')();
 

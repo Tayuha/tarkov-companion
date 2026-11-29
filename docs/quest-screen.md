@@ -7,13 +7,15 @@ tracker. They are presentation-only: every row, count and page comes from
 local database with no network request.
 
 `QuestWorkspace` is the Quests destination. At 1600 logical pixels and wider it
-shows a trader strip, the quest list and the selected quest detail side by side;
-below 1600 it renders the existing `QuestListScreen` and forwards a row tap to
-the shell. The list itself still has two views behind one route: the **catalog**
-(search, filters, pagination) and **Available** (quests the active profile can
-start now, with its own ordering). The data layer still owns derivation and the
-list only renders the resulting `QuestStatus`; it does not explain locked
-reasons, open a detail view, or write progress.
+shows a trader strip, a map strip, the quest list and the selected quest detail
+side by side; below 1600 it renders the existing `QuestListScreen` and forwards
+a row tap to the shell. The list has five segments behind one route: **Catalog**
+(search, filters, pagination), **Available** (available plus in progress),
+**Completed**, **Locked** and **Ignored**. Derived segments partition the same
+profile statuses in memory, so they share the catalog's search and filters
+without another query. The data layer still owns derivation and the list only
+renders the resulting `QuestStatus`; it does not explain locked reasons, open a
+detail view, or write progress.
 
 ## Wide workspace
 
@@ -22,7 +24,7 @@ reasons, open a detail view, or write progress.
 | Width | Behaviour |
 | --- | --- |
 | `< 1600` | `QuestListScreen` only. A row tap calls `onQuestSelected`; the shell keeps the pushed `QuestDetailScreen` flow. |
-| `>= 1600` | Three columns: an 84 px trader strip, a 580 px list and a detail pane up to 1152 px. The list is the same widget across selections. |
+| `>= 1600` | Four columns: an 84 px trader strip, a 120 px map strip, a 580 px list and a detail pane up to 1152 px. The list is the same widget across selections. At 1600 the detail pane is 816 px; at 1920 it is 1136 px. |
 
 The first available quest is selected on open (lowest required level first, the
 repository's recommended order); `initialQuestId` overrides it for a deep link.
@@ -33,11 +35,15 @@ rebuilt from scratch on selection. The selected row uses the accent-deep fill
 and a 3 px accent edge; the detail pane renders `QuestDetailView`, not a
 `Scaffold`, so the embedded body and the pushed route share every section key.
 
-The trader strip is drawn from initials only (no portraits): one circular
-badge per trader, its name and the count of **open** quests (available or in
-progress). Selecting a trader applies the same trader filter as the dropdown and
-selecting it again, or **All**, clears it. The strip also updates if the
-dropdown or the reset action changes the trader filter.
+The trader strip is drawn from initials only (no portraits): one circular badge
+per trader, its name and the count of quests in the active segment. The map
+strip uses the same pattern at 120 px with abbreviated map initials and an
+**All** option. Selecting either badge applies the same filter as the matching
+dropdown, and selecting it again, or the All option, clears it. Counts exclude
+ignored quests in every segment except **Ignored**; trader counts respect the
+selected map and map counts respect the selected trader, so the two strips
+always agree with the visible list. Both strips update when a dropdown or the
+reset action changes their filter.
 
 `QuestWorkspace` takes the same `QuestRepository` and optional `profileId` as the
 list, plus a `CatalogRepository` for the detail pane, `pageSize`,
@@ -51,10 +57,11 @@ list, plus a `CatalogRepository` for the detail pane, `pageSize`,
 
 | Widget | Responsibility |
 | --- | --- |
-| `QuestWorkspace` | Breakpoint, selection, trader strip and the narrow `onQuestSelected` fallback. |
-| `QuestListScreen` | Owns the query state, view segment, debounce timer, pagination and loading/error state. |
+| `QuestWorkspace` | Breakpoint, selection, trader and map strips, strip counts, reload token and the narrow `onQuestSelected` fallback. |
+| `QuestListScreen` | Owns the query state, segment, debounce timer, pagination and loading/error state; partitions cached statuses for derived segments. |
 | `QuestFilterBar` | Trader, map and level dropdowns, `AppChip` state segments and the active-filter tokens. |
-| `_QuestViewSegment` | Switches between **Catalog** and **Available** without a route change. |
+| `_QuestViewSegment` | Switches between **Catalog**, **Available**, **Completed**, **Locked** and **Ignored** without a route change. |
+| `_RequirementFilterChips` | Always-visible **Kappa** and **Lightkeeper** toggles. |
 | `_AvailableToolbar` | Level / trader / map / name ordering for the available view. |
 | `_UnavailableQuestsPanel` | Lists preserved progress for quests missing from the active dataset. |
 | `QuestListRow` | The compact card row: name, trader/level/map meta, status badge and progress. |
@@ -66,27 +73,38 @@ optional `onQuestSelected`, a `pageSize` (default 50), a `searchDebounce`
 (default 300 ms), and optional trader/map option lists. It never pushes a route;
 the app shell decides what a row tap means.
 
-## Views
+## Segments
 
-The **Catalog** / **Available** segment is shown only when a profile is active.
-It stays on the same route, so the shell's navigation contract is unchanged.
+The segment row is shown only when a profile is active and stays on the same
+route, so the shell's navigation contract is unchanged. Every segment applies
+the same search, trader, map, level, state, Kappa and Lightkeeper filters:
 
-The available view calls `QuestRepository.availableQuests(profileId, sort:)`
-and renders only `available` statuses. It hides search and the catalog filters,
-because "what can I start now" is its whole question, and offers four ordering
-criteria: **Level** (default), **Trader**, **Map** and **Name**. The result
-count reads `N available quests`. Rows reuse the same table and compact card, so
-the status badge is `AVAILABLE` and the progress fraction is still the required
-objective fraction.
+| Segment | Membership |
+| --- | --- |
+| Catalog | Every quest in the profile's dataset, including ignored quests. |
+| Available | Derived available **plus** in progress, excluding ignored. |
+| Completed | Derived completed, excluding ignored. |
+| Locked | Derived locked, excluding ignored. |
+| Ignored | The `ignored` flag, whatever the availability or recorded state. |
+
+An ignored quest never appears in Available, Completed or Locked. **Available**
+keeps its four ordering criteria (**Level** default, **Trader**, **Map**,
+**Name**); the other derived segments sort by name. The derived list is a
+single in-memory partition of the `statuses(profileId)` read the workspace
+already performed for its counts, so switching segments or filters never issues
+an unbounded per-row query.
 
 With nothing available, the view renders an explanatory empty state:
 "Nothing is available to start." plus the reason that every remaining quest is
-locked by a level, trader, or prerequisite requirement, in progress, or
-completed, with a button back to the catalog. The state is not a generic "no
-results": it names the possibilities and keeps lock reasons one tap away.
+locked, in progress, or completed, with a button back to the catalog. The other
+derived segments have their own keyed empty state. The catalog header count
+remains `Showing X of Y quests`; derived segments read `N available quests`,
+`N completed quests`, `N locked quests` or `N ignored quests` and do not
+paginate.
 
-The catalog header count remains `Showing X of Y quests`; the available view
-uses its own count and does not paginate.
+After a status, objective, revert or ignore write in the embedded detail, the
+workspace reloads the visible list and both strip counts without losing the
+search text, filters, selection or scroll position.
 
 ## Unavailable upstream panel
 
@@ -131,6 +149,11 @@ profile is active.
   completed or failed. It is a row of single-select `AppChip` segments; the
   filter still reaches the repository as `QuestFilters.state`, so it does not
   add a derived "available" filter.
+* **Kappa** filters on the ingested `tasks.kappaRequired` column. **Lightkeeper**
+  filters the bundle payload's `lightkeeperRequired` flag (read from
+  `tasks.payload`, not a separate ingested column). Both chips are always
+  visible above the list, apply to the catalog and every derived segment, and
+  toggle off when tapped again.
 * Filters combine with **AND**, with each other and with the search text.
 * Every active filter appears as a removable `AppChip` token. Removing a token
   changes only that filter. The `Reset` action clears every filter and the
@@ -170,27 +193,22 @@ objectives are tracked but never enter the denominator.
 The quest list is fully usable without a pointer. Focus order follows the visual
 order and every row is exactly one tab stop, not one per cell.
 
-**Catalog view**
+**List view (all segments)**
 
 | Order | Stop | Enter / Space |
 |---|---|---|
-| 1 | Catalog / Available segment (two chips, profile only) | Switches the view |
+| 1 | Five segment chips (profile only) | Switches the segment |
 | 2 | Search field | Applies the query (Enter) |
-| 3 | Trader filter | Opens the trader menu |
-| 4 | Map filter | Opens the map menu |
-| 5 | Level filter | Opens the level menu |
-| 6 | All states + four state chips | Selects that state |
-| 7 | Reset (only while filters are active) | Clears every filter |
-| 8 | Offline/status retry (only while a strip is shown) | Re-runs the upstream check |
-| 9 | One table or card row per quest | Opens the quest detail |
-| 10 | Load more (catalog only, while more rows match) | Appends the next page |
-
-**Available view**
-
-The segment stays first, then the four ordering chips (**Level**, **Trader**,
-**Map**, **Name**), then one stop per available row. The search field, filters
-and pagination are not present because that view derives its whole list from
-the profile.
+| 3 | Kappa and Lightkeeper toggles | Toggles the requirement filter |
+| 4 | Trader filter | Opens the trader menu |
+| 5 | Map filter | Opens the map menu |
+| 6 | Level filter | Opens the level menu |
+| 7 | All states + four state chips | Selects that state |
+| 8 | Reset (only while filters are active) | Clears every filter |
+| 9 | Ordering chips (Available only) | Changes the available order |
+| 10 | Offline/status retry (only while a strip is shown) | Re-runs the upstream check |
+| 11 | One table or card row per quest | Opens the quest detail |
+| 12 | Load more (catalog only, while more rows match) | Appends the next page |
 
 * `Tab` and `Shift+Tab` move through the active view's order and wrap at the
   ends of the screen. The focused row is scrolled into view, even inside the
@@ -198,10 +216,9 @@ the profile.
 * Rows, chips, buttons, dropdowns and the retry action use `AppFocusRing`: a
   2 px accent outline painted as an overlay, so focus never shifts layout.
   Search inputs use the matching two-pixel accent `focusedBorder`.
-* `/` focuses the catalog search field and selects existing text. `Escape`
-  clears a non-empty search and returns focus to the screen, so the next `Tab`
-  starts from the top again. Both shortcuts are inactive in the available view
-  where no search field exists.
+* `/` focuses the search field and selects existing text. `Escape` clears a
+  non-empty search and returns focus to the screen, so the next `Tab` starts
+  from the top again. Both shortcuts work in every segment.
 * The list is vertical only; there is no horizontal scrollable for Tab to stop
   on.
 

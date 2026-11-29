@@ -1,4 +1,4 @@
--- AppDatabase schema snapshot (schemaVersion 5).
+-- AppDatabase schema snapshot (schemaVersion 6).
 -- Regenerate: (cd app/packages/data && UPDATE_GOLDENS=1 dart test)
 -- FTS5 shadow tables (items_fts_data, _idx, _docsize,
 -- _config) are omitted; items_fts and its triggers are part
@@ -105,7 +105,7 @@ table profiles
 CREATE TABLE "profiles" ("id" TEXT NOT NULL, "gameMode" TEXT NOT NULL UNIQUE, "playerLevel" INTEGER NOT NULL DEFAULT 1, "createdAt" INTEGER NOT NULL, "updatedAt" INTEGER NOT NULL, PRIMARY KEY ("id"));
 
 table questProgress
-CREATE TABLE "questProgress" ("profileId" TEXT NOT NULL REFERENCES profiles (id) ON DELETE CASCADE, "questId" TEXT NOT NULL, "state" TEXT NOT NULL, "updatedAt" INTEGER NOT NULL, PRIMARY KEY ("profileId", "questId"));
+CREATE TABLE "questProgress" ("profileId" TEXT NOT NULL REFERENCES profiles (id) ON DELETE CASCADE, "questId" TEXT NOT NULL, "state" TEXT NOT NULL, "ignored" INTEGER NOT NULL DEFAULT 0 CHECK ("ignored" IN (0, 1)), "updatedAt" INTEGER NOT NULL, PRIMARY KEY ("profileId", "questId"));
 
 table remoteManifest
 CREATE TABLE "remoteManifest" ("mode" TEXT NOT NULL, "etag" TEXT NULL, "lastModified" TEXT NULL, "manifestJson" TEXT NOT NULL, "manifestGeneratedAt" TEXT NULL, "lastCheckedAt" INTEGER NOT NULL, "lastChangedAt" INTEGER NULL, "contentHash" TEXT NOT NULL, PRIMARY KEY ("mode"));

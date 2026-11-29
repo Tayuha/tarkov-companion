@@ -40,6 +40,7 @@ Future<void> _seedItemAndProgress(AppDatabase db) async {
 
 /// Removes the v5 additions that `onCreate` built, leaving a genuine v4 file.
 Future<void> _dropV5(AppDatabase db) async {
+  await db.customStatement('ALTER TABLE "questProgress" DROP COLUMN "ignored"');
   await db.customStatement('DROP TABLE "itemCategories"');
   await db.customStatement('DROP TABLE "itemTypes"');
   await db.customStatement('ALTER TABLE "items" DROP COLUMN "fleaEligible"');
@@ -76,8 +77,8 @@ Future<Set<String>> _tableNames(AppDatabase db) async {
 }
 
 void main() {
-  test('v4 -> v5 adds the flea columns and filter tables, keeps every row, and '
-      'backs up the v4 file', () async {
+  test('v4 -> current adds the flea columns, filter tables and ignored flag, '
+      'keeps every row, and backs up the v4 file', () async {
     final directory = createTemporaryDirectory(addTearDown);
     final path = '${directory.path}/tarkov_companion.sqlite';
     await _seedV4(path);
@@ -88,10 +89,10 @@ void main() {
     addTearDown(opened.close);
 
     expect(opened.fromVersion, 4);
-    expect(opened.toVersion, 5);
+    expect(opened.toVersion, 6);
     expect(opened.backup, isNotNull);
     expect(opened.backup!.existsSync(), isTrue);
-    expect(await readPragma(opened.database, 'PRAGMA user_version'), 5);
+    expect(await readPragma(opened.database, 'PRAGMA user_version'), 6);
 
     expect(
       await _itemColumns(opened.database),
@@ -205,7 +206,7 @@ void main() {
     expect(backup.select('SELECT name FROM items').single['name'], 'Colt M4A1');
   });
 
-  test('v1 -> v5 runs every built-in step in one transaction', () async {
+  test('v1 -> current runs every built-in step in one transaction', () async {
     final directory = createTemporaryDirectory(addTearDown);
     final path = '${directory.path}/tarkov_companion.sqlite';
     await _seedV1(path);
@@ -214,9 +215,9 @@ void main() {
     addTearDown(result.close);
 
     expect(result.fromVersion, 1);
-    expect(result.toVersion, 5);
+    expect(result.toVersion, 6);
     expect(result.backup, isNotNull);
-    expect(await readPragma(result.database, 'PRAGMA user_version'), 5);
+    expect(await readPragma(result.database, 'PRAGMA user_version'), 6);
 
     expect(
       await _tableNames(result.database),
