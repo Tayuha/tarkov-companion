@@ -2546,18 +2546,17 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 140,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change ending-tracker, source tarkovproject.app/en/storyline. Session ses_dd66be3c3ffe5Rb00yL4Yr9o61.",
+      "notes": "Merged from feat-ending-tracker (b96f1d8). 4 endings, 165 steps, schema v7, per-profile progress.",
       "createdAt": 1795993914632,
-      "updatedAt": 1795993914632,
-      "archived": false,
-      "sessionID": "ses_dd66be3c3ffe5Rb00yL4Yr9o61"
+      "updatedAt": 1795994693562,
+      "archived": false
     },
     {
       "id": "task_et_1_2",
@@ -2568,18 +2567,17 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 140,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change ending-tracker, source tarkovproject.app/en/storyline. Session ses_dd66be3c3ffe5Rb00yL4Yr9o61.",
+      "notes": "Merged from feat-ending-tracker (b96f1d8). 4 endings, 165 steps, schema v7, per-profile progress.",
       "createdAt": 1795993914632,
-      "updatedAt": 1795993914632,
-      "archived": false,
-      "sessionID": "ses_dd66be3c3ffe5Rb00yL4Yr9o61"
+      "updatedAt": 1795994693562,
+      "archived": false
     },
     {
       "id": "task_et_1_3",
@@ -2590,18 +2588,17 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 140,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change ending-tracker, source tarkovproject.app/en/storyline. Session ses_dd66be3c3ffe5Rb00yL4Yr9o61.",
+      "notes": "Merged from feat-ending-tracker (b96f1d8). 4 endings, 165 steps, schema v7, per-profile progress.",
       "createdAt": 1795993914632,
-      "updatedAt": 1795993914632,
-      "archived": false,
-      "sessionID": "ses_dd66be3c3ffe5Rb00yL4Yr9o61"
+      "updatedAt": 1795994693562,
+      "archived": false
     },
     {
       "id": "task_et_2_1",
@@ -2612,18 +2609,17 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 140,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change ending-tracker, source tarkovproject.app/en/storyline. Session ses_dd66be3c3ffe5Rb00yL4Yr9o61.",
+      "notes": "Merged from feat-ending-tracker (b96f1d8). 4 endings, 165 steps, schema v7, per-profile progress.",
       "createdAt": 1795993914632,
-      "updatedAt": 1795993914632,
-      "archived": false,
-      "sessionID": "ses_dd66be3c3ffe5Rb00yL4Yr9o61"
+      "updatedAt": 1795994693562,
+      "archived": false
     },
     {
       "id": "task_et_2_2",
@@ -2634,18 +2630,17 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 140,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change ending-tracker, source tarkovproject.app/en/storyline. Session ses_dd66be3c3ffe5Rb00yL4Yr9o61.",
+      "notes": "Merged from feat-ending-tracker (b96f1d8). 4 endings, 165 steps, schema v7, per-profile progress.",
       "createdAt": 1795993914632,
-      "updatedAt": 1795993914632,
-      "archived": false,
-      "sessionID": "ses_dd66be3c3ffe5Rb00yL4Yr9o61"
+      "updatedAt": 1795994693562,
+      "archived": false
     },
     {
       "id": "task_et_3_1",
@@ -2656,18 +2651,17 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 140,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change ending-tracker, source tarkovproject.app/en/storyline. Session ses_dd66be3c3ffe5Rb00yL4Yr9o61.",
+      "notes": "Merged from feat-ending-tracker (b96f1d8). 4 endings, 165 steps, schema v7, per-profile progress.",
       "createdAt": 1795993914632,
-      "updatedAt": 1795993914632,
-      "archived": false,
-      "sessionID": "ses_dd66be3c3ffe5Rb00yL4Yr9o61"
+      "updatedAt": 1795994693562,
+      "archived": false
     },
     {
       "id": "task_et_3_2",
@@ -2678,18 +2672,17 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 140,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change ending-tracker, source tarkovproject.app/en/storyline. Session ses_dd66be3c3ffe5Rb00yL4Yr9o61.",
+      "notes": "Merged from feat-ending-tracker (b96f1d8). 4 endings, 165 steps, schema v7, per-profile progress.",
       "createdAt": 1795993914632,
-      "updatedAt": 1795993914632,
-      "archived": false,
-      "sessionID": "ses_dd66be3c3ffe5Rb00yL4Yr9o61"
+      "updatedAt": 1795994693562,
+      "archived": false
     },
     {
       "id": "task_et_3_3",
@@ -2700,18 +2693,17 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 140,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change ending-tracker, source tarkovproject.app/en/storyline. Session ses_dd66be3c3ffe5Rb00yL4Yr9o61.",
+      "notes": "Merged from feat-ending-tracker (b96f1d8). 4 endings, 165 steps, schema v7, per-profile progress.",
       "createdAt": 1795993914632,
-      "updatedAt": 1795993914632,
-      "archived": false,
-      "sessionID": "ses_dd66be3c3ffe5Rb00yL4Yr9o61"
+      "updatedAt": 1795994693562,
+      "archived": false
     },
     {
       "id": "task_et_3_4",
@@ -2722,18 +2714,17 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 140,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change ending-tracker, source tarkovproject.app/en/storyline. Session ses_dd66be3c3ffe5Rb00yL4Yr9o61.",
+      "notes": "Merged from feat-ending-tracker (b96f1d8). 4 endings, 165 steps, schema v7, per-profile progress.",
       "createdAt": 1795993914632,
-      "updatedAt": 1795993914632,
-      "archived": false,
-      "sessionID": "ses_dd66be3c3ffe5Rb00yL4Yr9o61"
+      "updatedAt": 1795994693562,
+      "archived": false
     },
     {
       "id": "task_et_4_1",
@@ -2744,16 +2735,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 0,
+      "categoryID": "done",
+      "position": 140,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change ending-tracker, source tarkovproject.app/en/storyline. Session ses_dd66be3c3ffe5Rb00yL4Yr9o61.",
+      "notes": "Merged from feat-ending-tracker (b96f1d8). 4 endings, 165 steps, schema v7, per-profile progress.",
       "createdAt": 1795993914632,
-      "updatedAt": 1795993914632,
+      "updatedAt": 1795994693562,
       "archived": false
     },
     {
@@ -2765,16 +2756,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 0,
+      "categoryID": "done",
+      "position": 140,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change ending-tracker, source tarkovproject.app/en/storyline. Session ses_dd66be3c3ffe5Rb00yL4Yr9o61.",
+      "notes": "Merged from feat-ending-tracker (b96f1d8). 4 endings, 165 steps, schema v7, per-profile progress.",
       "createdAt": 1795993914632,
-      "updatedAt": 1795993914632,
+      "updatedAt": 1795994693562,
       "archived": false
     },
     {
@@ -2786,16 +2777,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 0,
+      "categoryID": "done",
+      "position": 140,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change ending-tracker, source tarkovproject.app/en/storyline. Session ses_dd66be3c3ffe5Rb00yL4Yr9o61.",
+      "notes": "Merged from feat-ending-tracker (b96f1d8). 4 endings, 165 steps, schema v7, per-profile progress.",
       "createdAt": 1795993914632,
-      "updatedAt": 1795993914632,
+      "updatedAt": 1795994693562,
       "archived": false
     }
   ],
