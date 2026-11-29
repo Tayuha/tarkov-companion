@@ -2375,6 +2375,27 @@
       "createdAt": 1795987735050,
       "updatedAt": 1795988345535,
       "archived": false
+    },
+    {
+      "id": "task_qm_2_9",
+      "title": "Q2.9 Draw tarkov.dev basemap tiles under pins",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app",
+        "tag_data"
+      ],
+      "notes": "Runtime tiles from assets.tarkov.dev with the official CRS transform, disk cache, SVG fallback for Streets/Lighthouse/Terminal. Session ses_dd6b14b57ffeVbNZu6NKrWR3k7.",
+      "createdAt": 1795989364876,
+      "updatedAt": 1795989364876,
+      "archived": false
     }
   ],
   "tagsByProject": {
