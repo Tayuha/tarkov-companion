@@ -2364,18 +2364,17 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 101,
       "tagIDs": [
         "tag_decision",
         "tag_design",
         "tag_legal"
       ],
-      "notes": "OFL 1.1 distribution from 1001fonts (Jovanny Lemonad) is embeddable. Bundling Regular/Bold/Black, keeping DejaVu mono, regenerating goldens and attribution.",
+      "notes": "Bender Regular/Bold/Black bundled under OFL 1.1 from the foundry 1001fonts distribution. UI/display family switched, mono kept, sizes retuned (31/20/15/11.5), goldens regenerated, NOTICE/README updated. Merged 538f56c.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795988001368,
-      "archived": false,
-      "sessionID": "ses_dd6c60ed1ffeSaY37gd2VKLxB3"
+      "updatedAt": 1795988345535,
+      "archived": false
     }
   ],
   "tagsByProject": {
