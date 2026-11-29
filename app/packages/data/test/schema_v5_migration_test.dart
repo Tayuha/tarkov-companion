@@ -41,6 +41,7 @@ Future<void> _seedItemAndProgress(AppDatabase db) async {
 /// Removes the v5 additions that `onCreate` built, leaving a genuine v4 file.
 Future<void> _dropV5(AppDatabase db) async {
   await db.customStatement('ALTER TABLE "questProgress" DROP COLUMN "ignored"');
+  await db.customStatement('DROP TABLE "endingProgress"');
   await db.customStatement('DROP TABLE "itemCategories"');
   await db.customStatement('DROP TABLE "itemTypes"');
   await db.customStatement('ALTER TABLE "items" DROP COLUMN "fleaEligible"');
@@ -89,10 +90,10 @@ void main() {
     addTearDown(opened.close);
 
     expect(opened.fromVersion, 4);
-    expect(opened.toVersion, 6);
+    expect(opened.toVersion, 7);
     expect(opened.backup, isNotNull);
     expect(opened.backup!.existsSync(), isTrue);
-    expect(await readPragma(opened.database, 'PRAGMA user_version'), 6);
+    expect(await readPragma(opened.database, 'PRAGMA user_version'), 7);
 
     expect(
       await _itemColumns(opened.database),
@@ -215,9 +216,9 @@ void main() {
     addTearDown(result.close);
 
     expect(result.fromVersion, 1);
-    expect(result.toVersion, 6);
+    expect(result.toVersion, 7);
     expect(result.backup, isNotNull);
-    expect(await readPragma(result.database, 'PRAGMA user_version'), 6);
+    expect(await readPragma(result.database, 'PRAGMA user_version'), 7);
 
     expect(
       await _tableNames(result.database),

@@ -29,6 +29,7 @@ const expectedTables = <String>{
   'profiles',
   'questProgress',
   'objectiveProgress',
+  'endingProgress',
   'appSettings',
   // Item search (FTS5 external content).
   'items_fts',
@@ -129,7 +130,7 @@ void main() {
     test(
       'records the schema version and enables the expected pragmas',
       () async {
-        expect(await readPragma(db, 'PRAGMA user_version'), 6);
+        expect(await readPragma(db, 'PRAGMA user_version'), 7);
         expect(await readPragma(db, 'PRAGMA foreign_keys'), 1);
         expect(await readPragma(db, 'PRAGMA synchronous'), 1); // NORMAL
       },

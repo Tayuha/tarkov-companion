@@ -234,6 +234,8 @@ class _AppRootState extends State<AppRoot> {
       imageCache: session.imageCache,
       maps: session.maps,
       mapTaskZones: session.mapTaskZones,
+      endings: session.endings,
+      endingProgress: session.endingProgress,
     );
   }
 

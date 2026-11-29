@@ -549,6 +549,39 @@ class ObjectiveProgress extends Table {
   Set<Column<Object>> get primaryKey => {profileId, questId, objectiveId};
 }
 
+/// Manually completed steps of a Tarkov ending path, scoped to a profile.
+///
+/// Only completed steps are stored: turning a step off deletes its row. The
+/// composite primary key makes a toggle idempotent for one profile and also
+/// scopes every query to a profile without a separate index. The foreign key
+/// to [Profiles] cascades because both sides are player data; `endingId` and
+/// `stepId` deliberately have no foreign key onto any bundled asset.
+@DataClassName('EndingProgressEntry')
+class EndingProgress extends Table {
+  @override
+  String get tableName => 'endingProgress';
+
+  TextColumn get profileId => text()
+      .named('profileId')
+      .references(Profiles, #id, onDelete: KeyAction.cascade)();
+
+  /// Stable ending id from `app/assets/endings.json`.
+  TextColumn get endingId => text().named('endingId')();
+
+  /// Stable step id from `app/assets/endings.json`.
+  TextColumn get stepId => text().named('stepId')();
+
+  /// Always `true` today; kept so a future state can distinguish a recorded
+  /// step without deleting the row.
+  BoolColumn get done =>
+      boolean().named('done').withDefault(const Constant(true))();
+
+  DateTimeColumn get updatedAt => dateTime().named('updatedAt')();
+
+  @override
+  Set<Column<Object>> get primaryKey => {profileId, endingId, stepId};
+}
+
 /// Key/value store for app preferences (active profile, auto-update, metered
 /// behavior, freshness threshold). Values are strings so a preference keeps its
 /// meaning across schema versions.

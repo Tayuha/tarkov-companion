@@ -32,6 +32,17 @@ Basemap tiles and SVGs are the work of their respective authors and are fetched 
 local display. If you redistribute this application, keep this attribution and review the
 upstream terms for the map artwork.
 
+### Ending guide content
+
+The Endings destination summarizes the four finale paths published by the community
+[TarkovProject](https://www.tarkovproject.app/en/storyline) storyline guide. The bundled
+`app/assets/endings.json` is a concise English translation of the public table of contents
+(phase and step titles plus short summaries); it does not copy the guide's prose, images or
+maps. Each ending links back to its source page and is opened only when the user clicks.
+
+TarkovProject is an independent community project. This application is not affiliated with,
+endorsed by, or sponsored by TarkovProject.
+
 ## Trademarks
 
 Escape from Tarkov and Battlestate Games are trademarks or registered trademarks of Battlestate Games

@@ -62,6 +62,7 @@ Future<void> _seedV1(String path) async {
 }
 
 Future<void> _dropLaterSchema(AppDatabase db) async {
+  await db.customStatement('DROP TABLE "endingProgress"');
   await db.customStatement('DROP TABLE "itemCategories"');
   await db.customStatement('DROP TABLE "itemTypes"');
   await db.customStatement('ALTER TABLE "items" DROP COLUMN "fleaEligible"');

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:tarkov_companion_data/tarkov_companion_data.dart';
 import 'package:tarkov_companion_features/tarkov_companion_features.dart';
 
@@ -34,6 +35,8 @@ final class AppSessionReady extends AppSession {
     this.imageCache,
     this.maps,
     this.mapTaskZones,
+    this.endings,
+    this.endingProgress,
     required super.close,
   });
 
@@ -93,6 +96,13 @@ final class AppSessionReady extends AppSession {
   /// Optional so shell tests can build a session without map data.
   final MapRepository? maps;
   final MapTaskZoneRepository? mapTaskZones;
+
+  /// Bundled ending definitions and the profile-scoped progress store.
+  ///
+  /// Optional for the same reason as [maps]; production provides both, which
+  /// adds the Endings destination between Maps and Profiles.
+  final EndingRepository? endings;
+  final EndingProgressRepository? endingProgress;
 }
 
 /// The database could not be opened and is available read-only.
@@ -259,6 +269,10 @@ Future<AppSession> openAppSession({
       imageCache: imageCache,
       maps: MapRepository(database),
       mapTaskZones: MapTaskZoneRepository(database),
+      endings: EndingRepository(
+        loadSource: () => rootBundle.loadString('assets/endings.json'),
+      ),
+      endingProgress: EndingProgressRepository(database),
       close: () async {
         await updates.dispose();
         client.close();

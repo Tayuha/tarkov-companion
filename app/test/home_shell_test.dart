@@ -100,6 +100,8 @@ void main() {
   late QuestRepository quests;
   late MapRepository maps;
   late MapTaskZoneRepository mapTaskZones;
+  late EndingRepository endings;
+  late EndingProgressRepository endingProgress;
 
   setUp(() async {
     database = await _openFixtureDatabase();
@@ -107,6 +109,10 @@ void main() {
     quests = QuestRepository(database);
     maps = MapRepository(database);
     mapTaskZones = MapTaskZoneRepository(database);
+    endings = EndingRepository(
+      loadSource: () async => File('assets/endings.json').readAsStringSync(),
+    );
+    endingProgress = EndingProgressRepository(database);
   });
 
   tearDown(() => database.close());
@@ -119,6 +125,8 @@ void main() {
     DataBundleStatus? dataBundle,
     UpstreamCheck? upstreamCheck,
     ItemImageCache? imageCache,
+    EndingRepository? endings,
+    EndingProgressRepository? endingProgress,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -138,6 +146,8 @@ void main() {
           dataBundle: dataBundle,
           upstreamCheck: upstreamCheck,
           imageCache: imageCache,
+          endings: endings,
+          endingProgress: endingProgress,
         ),
       ),
     );
@@ -188,6 +198,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(QuestListScreen), findsOneWidget);
     expect(find.text('Checking'), findsOneWidget);
+  });
+
+  testWidgets('the Endings destination sits between Maps and Profiles', (
+    tester,
+  ) async {
+    await pumpShell(tester, endings: endings, endingProgress: endingProgress);
+
+    expect(find.byKey(const Key('home-rail-endings-label')), findsOneWidget);
+    final destinations = tester
+        .widget<NavigationRail>(find.byKey(const Key('home-navigation-rail')))
+        .destinations
+        .map((destination) => (destination.label as Text).data)
+        .toList();
+    expect(destinations, ['Items', 'Quests', 'Maps', 'Endings']);
+
+    await tester.tap(find.byKey(const Key('home-rail-endings-label')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EndingsScreen), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('home-tab-title'))).data,
+      'Endings',
+    );
+    expect(find.byKey(const Key('endings-detail-name')), findsOneWidget);
+    expect(find.text('Survivor'), findsWidgets);
+  });
+
+  testWidgets('the narrow bar includes Endings and opens the checklist', (
+    tester,
+  ) async {
+    await pumpShell(
+      tester,
+      size: const Size(600, 900),
+      endings: endings,
+      endingProgress: endingProgress,
+    );
+
+    expect(find.byKey(const Key('home-bottom-navigation')), findsOneWidget);
+    expect(find.byKey(const Key('home-bar-endings')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('home-bar-endings')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EndingsScreen), findsOneWidget);
+    expect(find.byKey(const Key('endings-detail')), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('home-tab-title'))).data,
+      'Endings',
+    );
   });
 
   testWidgets(
