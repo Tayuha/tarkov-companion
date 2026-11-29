@@ -43,7 +43,9 @@ layout follows the same design system.
 Implemented in the Linux preview:
 
 - **Item catalog** — local search, category and trader filters, sorting, and a detail view with
-  type-specific stats, trader and flea prices, price history, and quest use.
+  type-specific stats, trader and flea prices, acquisition/disposition links, and quest use.
+  (The 7-day price-history chart is implemented behind a source seam; the public bundle has no
+  history endpoint yet, so it is not shown.)
 - **Quest tracker** — quest list, Catalog/Available views, requirements and rewards, per-objective
   progress, and completed/locked/available state derived from the active profile.
 - **Local profiles** — one profile per game mode, activation, reset, deletion, and versioned JSON

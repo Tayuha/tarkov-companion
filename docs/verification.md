@@ -60,7 +60,7 @@ Record the exact window title, any status strip text, and the result for each ro
 | O2 | Items tab. | Saved rows render. Search, category filter, and sorting still work against SQLite. | ☐ pass ☐ fail |
 | O3 | Items tab status. | Non-blocking strip titled **Offline** with “Showing saved data. The update check could not reach the network; retry when a connection is available.” Saved rows stay visible. | ☐ pass ☐ fail |
 | O4 | Open an item detail. | Header, type-specific stats, trader/flea prices, and quest use render from the database. Placeholder artwork is acceptable in this preview. | ☐ pass ☐ fail |
-| O5 | Item detail price history. | Either cached points render with “Showing cached history; the source could not be refreshed.”, or the panel says “Price history unavailable offline. No cached history exists for this item; it will load on the next online visit.” | ☐ pass ☐ fail |
+| O5 | Item detail price history. | **N/A in this build.** The published bundle has no history endpoint, so the production session supplies no `PriceHistoryRepository` and the section is omitted; there is no expected “unavailable” panel to see. The chart, cached, stale and offline-no-cache states are covered by widget tests with a fake source. | N/A |
 | O6 | Quests tab. | Saved quest list and the Catalog/Available views render without a blank screen. | ☐ pass ☐ fail |
 | O7 | Quests tab with no saved view results. | Empty state says “No quests are saved yet.” or “No saved quests and the update failed.” with **Retry update**; the rest of the tab remains usable. | ☐ pass ☐ fail |
 | O8 | Open a quest detail and complete an objective. | Detail renders from the database; the objective toggle changes state and survives a tab switch. | ☐ pass ☐ fail |
@@ -225,7 +225,7 @@ result of each step.
 
 | Gap | Evidence |
 |---|---|
-| Price history has no production source. | The published bundle has no history endpoint. `PriceHistoryRepository` is injectable and tested; the detail screen shows the documented unavailable state until a history source is allowlisted. |
+| Price history has no production source. | The published bundle has no history endpoint. `PriceHistoryRepository` is injectable and tested, but production passes none, so the detail screen omits the section (the design's omission rule) instead of showing a placeholder. It appears once a history endpoint is allowlisted and wired. |
 | `host_allowlist.dart` still says GitHub hosts an app-update release page. | The client has no URL launcher and no self-updater; this document corrects the claim, but the code comment is out of scope for this change. |
 
 ## Sign-off

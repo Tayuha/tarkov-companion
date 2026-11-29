@@ -223,5 +223,6 @@ corrupt payload. `item_relations_test.dart`, `price_history_test.dart` and
 
 Deep-link routing by game id (task 5.8) is separate. The image cache is wired
 by the production session. The price-history source stays injectable but
-unwired because the published bundle has no history endpoint; the screen
-renders the documented unavailable state instead.
+unwired because the published bundle has no history endpoint; with no
+repository supplied, the screen omits the history section rather than
+rendering a permanent placeholder.
