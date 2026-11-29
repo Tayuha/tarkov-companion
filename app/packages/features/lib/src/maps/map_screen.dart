@@ -535,12 +535,19 @@ class _MapScreenState extends State<MapScreen> {
                   style: tokens.h2Style,
                 ),
               ),
-              if (detail != null)
-                Text(
-                  _mapMeta(detail),
-                  key: const Key('map-meta'),
-                  style: tokens.labelStyle,
+              if (detail != null) ...[
+                SizedBox(width: tokens.spaceMd),
+                Flexible(
+                  child: Text(
+                    _mapMeta(detail),
+                    key: const Key('map-meta'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: tokens.labelStyle,
+                  ),
                 ),
+              ],
             ],
           ),
         ),

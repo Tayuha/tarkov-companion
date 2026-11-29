@@ -32,6 +32,8 @@ final class AppSessionReady extends AppSession {
     this.updates,
     this.dataBundle,
     this.imageCache,
+    this.maps,
+    this.mapTaskZones,
     required super.close,
   });
 
@@ -85,6 +87,12 @@ final class AppSessionReady extends AppSession {
   /// Optional so shell tests can build a session without a cache; production
   /// always provides it.
   final ItemImageCache? imageCache;
+
+  /// Read access to the applied maps and the task zones plotted on them.
+  ///
+  /// Optional so shell tests can build a session without map data.
+  final MapRepository? maps;
+  final MapTaskZoneRepository? mapTaskZones;
 }
 
 /// The database could not be opened and is available read-only.
@@ -249,6 +257,8 @@ Future<AppSession> openAppSession({
       updates: updates,
       dataBundle: dataBundle,
       imageCache: imageCache,
+      maps: MapRepository(database),
+      mapTaskZones: MapTaskZoneRepository(database),
       close: () async {
         await updates.dispose();
         client.close();

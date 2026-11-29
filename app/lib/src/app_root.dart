@@ -228,6 +228,8 @@ class _AppRootState extends State<AppRoot> {
       progressFilePicker: widget.progressFilePicker,
       upstreamCheck: _upstreamCheck(session),
       imageCache: session.imageCache,
+      maps: session.maps,
+      mapTaskZones: session.mapTaskZones,
     );
   }
 
