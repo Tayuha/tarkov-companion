@@ -2,16 +2,16 @@
 
 ## 1. Quest workspace parity
 
-- [ ] 1.1 Extract `QuestDetailView` from `QuestDetailScreen` so the body can render inside a pane and
+- [x] 1.1 Extract `QuestDetailView` from `QuestDetailScreen` so the body can render inside a pane and
   inside the pushed route, verified by the existing detail tests plus an embedded-mode test
-- [ ] 1.2 Add `QuestWorkspace`: trader strip with initials and counts, list, embedded detail, selection
+- [x] 1.2 Add `QuestWorkspace`: trader strip with initials and counts, list, embedded detail, selection
   state and Escape-to-clear at >= 1600 px; keep the pushed flow below, verified by widget tests at 1440
   and 1920
-- [ ] 1.3 Derive prerequisite/dependent quests from `taskRequirements` and render the chain in the
+- [x] 1.3 Derive prerequisite/dependent quests from `taskRequirements` and render the chain in the
   detail pane, verified by data and widget tests including the empty case
-- [ ] 1.4 Wire the workspace into the Quests destination and add a keyed empty state, verified by a
+- [x] 1.4 Wire the workspace into the Quests destination and add a keyed empty state, verified by a
   shell test
-- [ ] 1.5 Regenerate the wide quest golden and document the workspace in `docs/quest-screen.md`
+- [x] 1.5 Regenerate the wide quest golden and document the workspace in `docs/quest-screen.md`
 
 ## 2. Map view
 
@@ -32,9 +32,9 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Pass `flutter analyze`, all package tests, architecture check, Linux debug build and
+- [x] 3.1 Pass `flutter analyze`, all package tests, architecture check, Linux debug build and
   `openspec validate quests-and-maps --strict`
-- [ ] 3.2 Add goldens for the map plot at 1440 and 1920 with a fixed fixture, and confirm the existing
+- [x] 3.2 Add goldens for the map plot at 1440 and 1920 with a fixed fixture, and confirm the existing
   quest/item goldens only change where intended
 
 ## 4. Deferred

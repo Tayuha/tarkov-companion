@@ -2060,16 +2060,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 110,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "Merged from feat-quest-workspace; shell wiring and badge dedupe in b620360. Golden regenerated with Bender.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
+      "updatedAt": 1795989109266,
       "archived": false
     },
     {
@@ -2081,16 +2081,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 1,
+      "categoryID": "done",
+      "position": 111,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "Merged from feat-quest-workspace; shell wiring and badge dedupe in b620360. Golden regenerated with Bender.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
+      "updatedAt": 1795989109266,
       "archived": false
     },
     {
@@ -2102,15 +2102,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 2,
+      "categoryID": "done",
+      "position": 112,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "Merged from feat-quest-workspace; shell wiring and badge dedupe in b620360. Golden regenerated with Bender.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
+      "updatedAt": 1795989109266,
       "archived": false
     },
     {
@@ -2122,15 +2122,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 3,
+      "categoryID": "done",
+      "position": 113,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "Merged from feat-quest-workspace; shell wiring and badge dedupe in b620360. Golden regenerated with Bender.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
+      "updatedAt": 1795989109266,
       "archived": false
     },
     {
@@ -2142,15 +2142,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 4,
+      "categoryID": "done",
+      "position": 114,
       "tagIDs": [
         "tag_implementation",
         "tag_design"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "Merged from feat-quest-workspace; shell wiring and badge dedupe in b620360. Golden regenerated with Bender.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
+      "updatedAt": 1795989109266,
       "archived": false
     },
     {
@@ -2290,9 +2290,9 @@
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "Next: embed the map plot in the quest detail as the location panel, after the workspace merge.",
+      "notes": "Next: use QuestWorkspace.locationPanelBuilder to embed the map plot for the selected quest zones.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795988647215,
+      "updatedAt": 1795989109266,
       "archived": false
     },
     {
@@ -2324,15 +2324,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 13,
+      "categoryID": "done",
+      "position": 115,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "Merged from feat-quest-workspace; shell wiring and badge dedupe in b620360. Golden regenerated with Bender.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
+      "updatedAt": 1795989109266,
       "archived": false
     },
     {
@@ -2344,15 +2344,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 14,
+      "categoryID": "done",
+      "position": 116,
       "tagIDs": [
         "tag_implementation",
         "tag_design"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "Merged from feat-quest-workspace; shell wiring and badge dedupe in b620360. Golden regenerated with Bender.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
+      "updatedAt": 1795989109266,
       "archived": false
     },
     {
