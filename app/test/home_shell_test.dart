@@ -71,6 +71,26 @@ Future<AppDatabase> _openFixtureDatabase() async {
     );
   }
 
+  await database.customStatement(
+    'INSERT INTO maps (id, name, normalizedName, payload) VALUES (?, ?, ?, ?)',
+    [
+      'map-shell',
+      'Shell Map',
+      'shell-map',
+      jsonEncode({
+        'kind': 'map',
+        'coordinateToCardinalRotation': 90,
+        'extracts': [
+          {
+            'id': 'shell-extract',
+            'name': 'Shell Gate',
+            'position': {'x': 0, 'y': 0, 'z': 0},
+          },
+        ],
+      }),
+    ],
+  );
+
   return database;
 }
 
@@ -78,11 +98,15 @@ void main() {
   late AppDatabase database;
   late CatalogRepository catalog;
   late QuestRepository quests;
+  late MapRepository maps;
+  late MapTaskZoneRepository mapTaskZones;
 
   setUp(() async {
     database = await _openFixtureDatabase();
     catalog = CatalogRepository(database);
     quests = QuestRepository(database);
+    maps = MapRepository(database);
+    mapTaskZones = MapTaskZoneRepository(database);
   });
 
   tearDown(() => database.close());
@@ -106,6 +130,8 @@ void main() {
         home: HomeShell(
           catalog: catalog,
           quests: quests,
+          maps: maps,
+          mapTaskZones: mapTaskZones,
           activeProfileId: 'profile-regular',
           onQuestSelected: onQuestSelected,
           updates: updates,
@@ -118,7 +144,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('wide windows show the rail with Items and Quests', (
+  testWidgets('wide windows show the rail with Items, Quests and Maps', (
     tester,
   ) async {
     await pumpShell(tester);
@@ -127,12 +153,41 @@ void main() {
     expect(find.byKey(const Key('home-bottom-navigation')), findsNothing);
     expect(find.byKey(const Key('home-rail-items-label')), findsOneWidget);
     expect(find.byKey(const Key('home-rail-quests-label')), findsOneWidget);
+    expect(find.byKey(const Key('home-rail-maps-label')), findsOneWidget);
     expect(find.byType(CatalogScreen), findsOneWidget);
     expect(find.byType(QuestListScreen), findsNothing);
+    expect(find.byType(MapScreen), findsNothing);
     expect(
       tester.widget<Text>(find.byKey(const Key('home-tab-title'))).data,
       'Items',
     );
+  });
+
+  testWidgets('the Maps destination opens the map screen between Quests', (
+    tester,
+  ) async {
+    await pumpShell(tester);
+
+    await tester.tap(find.byKey(const Key('home-rail-maps-label')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MapScreen), findsOneWidget);
+    expect(find.byType(QuestListScreen), findsNothing);
+    expect(find.byType(CatalogScreen), findsNothing);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('home-tab-title'))).data,
+      'Maps',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('map-title'))).data,
+      'Shell Map',
+    );
+
+    // Quests is unchanged and still reachable on either side of Maps.
+    await tester.tap(find.byKey(const Key('home-rail-quests-label')));
+    await tester.pumpAndSettle();
+    expect(find.byType(QuestListScreen), findsOneWidget);
+    expect(find.text('Checking'), findsOneWidget);
   });
 
   testWidgets(
@@ -183,6 +238,7 @@ void main() {
 
     expect(find.byKey(const Key('home-bottom-navigation')), findsOneWidget);
     expect(find.byKey(const Key('home-navigation-rail')), findsNothing);
+    expect(find.byKey(const Key('home-bar-maps')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('home-bar-quests')));
     await tester.pumpAndSettle();
@@ -192,6 +248,14 @@ void main() {
     expect(
       tester.widget<Text>(find.byKey(const Key('home-tab-title'))).data,
       'Quests',
+    );
+
+    await tester.tap(find.byKey(const Key('home-bar-maps')));
+    await tester.pumpAndSettle();
+    expect(find.byType(MapScreen), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('home-tab-title'))).data,
+      'Maps',
     );
   });
 
@@ -270,22 +334,23 @@ void main() {
     );
   });
 
-  testWidgets('an offline upstream surfaces the status strip over cached rows', (
-    tester,
-  ) async {
-    await pumpShell(
-      tester,
-      upstreamCheck: () async => UpstreamStatus.offline(
-        message: 'no connection',
-        checkedAt: DateTime.utc(2026, 11, 27),
-      ),
-    );
+  testWidgets(
+    'an offline upstream surfaces the status strip over cached rows',
+    (tester) async {
+      await pumpShell(
+        tester,
+        upstreamCheck: () async => UpstreamStatus.offline(
+          message: 'no connection',
+          checkedAt: DateTime.utc(2026, 11, 27),
+        ),
+      );
 
-    expect(find.text('OFFLINE'), findsWidgets);
-    expect(find.byKey(const Key('app-status-retry')), findsWidgets);
-    // Cached rows stay visible instead of being replaced by the error state.
-    expect(find.text('Colt M4A1 5.56x45 assault rifle'), findsWidgets);
-  });
+      expect(find.text('OFFLINE'), findsWidgets);
+      expect(find.byKey(const Key('app-status-retry')), findsWidgets);
+      // Cached rows stay visible instead of being replaced by the error state.
+      expect(find.text('Colt M4A1 5.56x45 assault rifle'), findsWidgets);
+    },
+  );
 
   testWidgets('the shell shares the image cache with the catalog', (
     tester,
