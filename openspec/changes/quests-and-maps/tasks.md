@@ -15,20 +15,20 @@
 
 ## 2. Map view
 
-- [ ] 2.1 Add `MapRepository` decoding map payload geometry (extracts, locks, transits, spawns, loot
+- [x] 2.1 Add `MapRepository` decoding map payload geometry (extracts, locks, transits, spawns, loot
   containers, loose loot, bosses) with bounds, verified by data tests against the applied fixture
-- [ ] 2.2 Add `MapTaskZoneRepository` reading task objective zones for one map and joining trader and
+- [x] 2.2 Add `MapTaskZoneRepository` reading task objective zones for one map and joining trader and
   quest state, verified by data tests for visit/plant/mark/shoot objectives and unknown maps
-- [ ] 2.3 Add the Maps destination and map picker, verified by a shell test
-- [ ] 2.4 Draw the schematic plot with pan, zoom, reset, grid, north rotation and empty state,
+- [x] 2.3 Add the Maps destination and map picker, verified by a shell test
+- [x] 2.4 Draw the schematic plot with pan, zoom, reset, grid, north rotation and empty state,
   verified by widget tests for bounds, clamping and empty geometry
-- [ ] 2.5 Add grouped marker filters with counts (Loot, Enemies, Locations), verified by tests that
+- [x] 2.5 Add grouped marker filters with counts (Loot, Enemies, Locations), verified by tests that
   toggling a group removes only its markers
-- [ ] 2.6 Add task pins with active/state/trader/search filters and a pin card that opens the quest,
+- [x] 2.6 Add task pins with active/state/trader/search filters and a pin card that opens the quest,
   verified by widget tests for each filter and the open action
 - [ ] 2.7 Reuse the plot as the quest detail location panel for the selected quest's zones, verified by
   a widget test that the panel lists the objective map and centers on its zone
-- [ ] 2.8 Document the data contract, filters and no-bundled-art rule in `docs/maps.md`
+- [x] 2.8 Document the data contract, filters and no-bundled-art rule in `docs/maps.md`
 
 ## 3. Verification
 
