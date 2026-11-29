@@ -39,6 +39,7 @@ export 'src/profiles/progress_format.dart';
 export 'src/profiles/progress_import.dart';
 export 'src/profiles/recovery_export.dart';
 export 'src/quests/quest_availability.dart';
+export 'src/quests/quest_chain.dart';
 export 'src/quests/quest_detail.dart';
 export 'src/quests/quest_labels.dart';
 export 'src/quests/quest_query.dart';

@@ -1,0 +1,309 @@
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tarkov_companion_data/tarkov_companion_data.dart';
+import 'package:tarkov_companion_features/tarkov_companion_features.dart';
+
+import '../support/quest_workspace_fixture.dart';
+import '../theme/support/load_fonts.dart';
+
+/// Counts real route pushes, so the split layout can prove it swaps the detail
+/// instead of opening the pushed screen.
+final class _PushObserver extends NavigatorObserver {
+  int pushes = 0;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (previousRoute != null) {
+      pushes++;
+    }
+    super.didPush(route, previousRoute);
+  }
+}
+
+void main() {
+  late AppDatabase database;
+  late QuestRepository repository;
+  late CatalogRepository catalog;
+
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await loadDesignFonts();
+  });
+
+  setUp(() async {
+    database = await openQuestWorkspaceFixtureDatabase();
+    repository = QuestRepository(database);
+    catalog = CatalogRepository(database);
+  });
+
+  tearDown(() => database.close());
+
+  Future<_PushObserver> pumpWorkspace(
+    WidgetTester tester, {
+    Size size = const Size(1920, 1080),
+    String? profileId = wsProfileRegular,
+    String? initialQuestId,
+    ValueChanged<String>? onQuestSelected,
+    QuestLocationPanelBuilder? locationPanelBuilder,
+  }) async {
+    final observer = _PushObserver();
+    await tester.binding.setSurfaceSize(size);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.binding.setSurfaceSize(null);
+      tester.view.reset();
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        navigatorObservers: [observer],
+        home: QuestWorkspace(
+          repository: repository,
+          catalog: catalog,
+          profileId: profileId,
+          initialQuestId: initialQuestId,
+          onQuestSelected: onQuestSelected,
+          locationPanelBuilder: locationPanelBuilder,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return observer;
+  }
+
+  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  String? detailName(WidgetTester tester) {
+    final finder = find.byKey(const Key('quest-detail-name'));
+    if (finder.evaluate().isEmpty) {
+      return null;
+    }
+    return tester.widget<Text>(finder).data;
+  }
+
+  group('split workspace', () {
+    testWidgets('1600 shows the trader strip, list and detail side by side', (
+      tester,
+    ) async {
+      await pumpWorkspace(
+        tester,
+        size: const Size(1600, 1080),
+        initialQuestId: wsChecking,
+      );
+
+      expect(
+        find.byKey(const Key('quest-workspace-trader-strip')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('quest-workspace-list')), findsOneWidget);
+      expect(find.byKey(const Key('quest-workspace-detail')), findsOneWidget);
+      expect(find.byType(QuestDetailView), findsOneWidget);
+      expect(find.byType(QuestDetailScreen), findsNothing);
+      expect(detailName(tester), 'Checking');
+
+      final strip = tester.getTopLeft(
+        find.byKey(const Key('quest-workspace-trader-strip')),
+      );
+      final list = tester.getTopLeft(
+        find.byKey(const Key('quest-workspace-list')),
+      );
+      final detail = tester.getTopLeft(
+        find.byKey(const Key('quest-workspace-detail')),
+      );
+      expect(strip.dx, lessThan(list.dx));
+      expect(list.dx, lessThan(detail.dx));
+      // 1600 - 84 strip - 580 list leaves a 936 px detail.
+      expect(
+        tester.getSize(find.byKey(const Key('quest-workspace-detail'))).width,
+        936,
+      );
+    });
+
+    testWidgets('trader strip shows initials and open-quest counts', (
+      tester,
+    ) async {
+      await pumpWorkspace(tester, initialQuestId: wsChecking);
+
+      expect(
+        find.byKey(const ValueKey('quest-trader-initials-Prapor')),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey('quest-trader-count-Prapor')),
+            )
+            .data,
+        '2',
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey('quest-trader-count-Therapist')),
+            )
+            .data,
+        '3',
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey('quest-trader-count-Peacekeeper')),
+            )
+            .data,
+        '0',
+      );
+    });
+
+    testWidgets('tapping a row swaps the detail without a push', (
+      tester,
+    ) async {
+      final observer = await pumpWorkspace(tester, initialQuestId: wsChecking);
+
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('quest-row-$wsShortage')),
+      );
+
+      expect(detailName(tester), 'Shortage');
+      expect(find.byType(QuestDetailScreen), findsNothing);
+      expect(observer.pushes, 0);
+      expect(
+        find.byKey(const ValueKey('quest-compact-row-$wsShortage')),
+        findsOneWidget,
+      );
+      final surface = tester.widget<Container>(
+        find.byKey(ValueKey('quest-compact-row-$wsShortage')),
+      );
+      final decoration = surface.decoration! as BoxDecoration;
+      expect(
+        decoration.color,
+        AppTokens.of(tester.element(find.byKey(const Key('quest-workspace'))))
+            .accentDeep,
+      );
+    });
+
+    testWidgets('search and scroll state survive a selection change', (
+      tester,
+    ) async {
+      await pumpWorkspace(tester, initialQuestId: wsChecking);
+
+      await tester.enterText(
+        find.byKey(const Key('quest-search-field')),
+        'short',
+      );
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+      expect(find.text('Showing 1 of 1 quests'), findsOneWidget);
+
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('quest-row-$wsShortage')),
+      );
+      expect(detailName(tester), 'Shortage');
+
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('quest-search-field')),
+      );
+      expect(field.controller?.text, 'short');
+      expect(find.text('Showing 1 of 1 quests'), findsOneWidget);
+    });
+
+    testWidgets('Escape clears the detail to the keyed empty state', (
+      tester,
+    ) async {
+      await pumpWorkspace(tester, initialQuestId: wsChecking);
+      expect(find.byKey(const Key('quest-detail-name')), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('quest-workspace-empty')), findsOneWidget);
+      expect(find.byKey(const Key('quest-detail-name')), findsNothing);
+      expect(find.text('No quest selected'), findsOneWidget);
+    });
+
+    testWidgets('selecting a trader filters the list, All clears it', (
+      tester,
+    ) async {
+      await pumpWorkspace(tester, initialQuestId: wsChecking);
+      expect(find.text('Showing 12 of 12 quests'), findsOneWidget);
+
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('quest-trader-$wsTherapist')),
+      );
+      expect(find.text('Showing 3 of 3 quests'), findsOneWidget);
+      expect(detailName(tester), 'Checking');
+
+      await tapVisible(tester, find.byKey(const Key('quest-trader-all')));
+      expect(find.text('Showing 12 of 12 quests'), findsOneWidget);
+    });
+
+    testWidgets('first available quest is selected on open', (tester) async {
+      await pumpWorkspace(tester);
+
+      // Sanitary Standards is the lowest-level startable quest (level 5).
+      expect(detailName(tester), 'Sanitary Standards');
+      expect(find.byKey(const Key('quest-detail-view')), findsOneWidget);
+    });
+
+    testWidgets('the location-panel seam renders for the selected quest', (
+      tester,
+    ) async {
+      await pumpWorkspace(
+        tester,
+        initialQuestId: wsChecking,
+        locationPanelBuilder: (questId) =>
+            Text('Zones for $questId', key: const Key('test-location-panel')),
+      );
+
+      expect(
+        find.byKey(const Key('quest-detail-location-panel')),
+        findsOneWidget,
+      );
+      expect(find.text('Zones for $wsChecking'), findsOneWidget);
+    });
+  });
+
+  group('narrow fallback', () {
+    testWidgets('1440 renders the list and forwards a row tap', (tester) async {
+      final selected = <String>[];
+      await pumpWorkspace(
+        tester,
+        size: const Size(1440, 1080),
+        onQuestSelected: selected.add,
+      );
+
+      expect(find.byType(QuestListScreen), findsOneWidget);
+      expect(
+        find.byKey(const Key('quest-workspace-trader-strip')),
+        findsNothing,
+      );
+      expect(find.byKey(const Key('quest-workspace-detail')), findsNothing);
+      expect(find.byType(QuestDetailView), findsNothing);
+
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('quest-row-$wsChecking')),
+      );
+      expect(selected, [wsChecking]);
+    });
+  });
+
+  group('golden', () {
+    testWidgets('quest workspace at 1920', (tester) async {
+      await pumpWorkspace(tester, initialQuestId: wsChecking);
+
+      await expectLater(
+        find.byType(QuestWorkspace),
+        matchesGoldenFile('goldens/quest_workspace_1920.png'),
+      );
+    });
+  });
+}

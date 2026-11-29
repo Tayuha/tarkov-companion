@@ -17,6 +17,7 @@ export 'src/profiles/profiles_screen.dart';
 export 'src/profiles/progress_file_picker.dart';
 export 'src/quests/quest_detail_screen.dart';
 export 'src/quests/quest_list_screen.dart';
+export 'src/quests/quest_workspace.dart';
 export 'src/section_header.dart';
 export 'src/sync/sync_status_bar.dart';
 export 'src/theme/theme.dart';
