@@ -370,13 +370,15 @@ class _HomeShellState extends State<HomeShell> {
 
   Widget _buildQuestsTab() {
     final quests = widget.quests;
-    if (quests == null) {
+    final catalog = widget.catalog;
+    if (quests == null || catalog == null) {
       return const _TabUnavailable(
         message: 'The quest catalog is not available in this session.',
       );
     }
-    return QuestListScreen(
+    return QuestWorkspace(
       repository: quests,
+      catalog: catalog,
       profileId: _activeProfileId,
       onQuestSelected: widget.onQuestSelected ?? _openQuest,
       upstreamCheck: widget.upstreamCheck,

@@ -158,7 +158,7 @@ void main() {
     expect(find.textContaining('not enforced locally'), findsOneWidget);
   });
 
-  testWidgets('status change persists and updates the badge and availability', (
+  testWidgets('status change persists and updates the badge', (
     tester,
   ) async {
     await pumpDetail(tester, questId: qdAvailableQuest);
@@ -170,7 +170,8 @@ void main() {
       find.byKey(const Key('quest-status-mark-in-progress')),
     );
     expect(stateBadge('IN PROGRESS'), findsOneWidget);
-    expect(availabilityBadge('IN PROGRESS'), findsOneWidget);
+    // The derived availability is identical, so only one badge is shown.
+    expect(availabilityBadge('IN PROGRESS'), findsNothing);
     expect(
       (await repository.status(
         qdProfileRegular,
@@ -199,7 +200,7 @@ void main() {
       find.byKey(const Key('quest-status-mark-completed')),
     );
     expect(stateBadge('COMPLETED'), findsOneWidget);
-    expect(availabilityBadge('COMPLETED'), findsOneWidget);
+    expect(availabilityBadge('COMPLETED'), findsNothing);
   });
 
   testWidgets('objective controls persist, change the hint and accept text', (

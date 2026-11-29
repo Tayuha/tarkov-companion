@@ -59,6 +59,15 @@ AppStatus questAvailabilityAppStatus(QuestAvailability availability) =>
       QuestAvailability.completed => AppStatus.completed,
     };
 
+/// Human-readable label for a derived availability value.
+String questAvailabilityLabel(QuestAvailability availability) =>
+    switch (availability) {
+      QuestAvailability.locked => 'Locked',
+      QuestAvailability.available => 'Available',
+      QuestAvailability.inProgress => 'In progress',
+      QuestAvailability.completed => 'Completed',
+    };
+
 /// The status shown in the quest list.
 ///
 /// With a profile, the derived availability is authoritative and adds the

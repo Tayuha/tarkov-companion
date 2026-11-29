@@ -13,6 +13,7 @@ import 'quest_list_row.dart'
         QuestAvailabilityBadge,
         QuestStateBadge,
         questAvailabilityAppStatus,
+        questAvailabilityLabel,
         questStateAppStatus,
         questStateLabel;
 
@@ -1018,7 +1019,13 @@ class _Header extends StatelessWidget {
                 key: const Key('quest-detail-state'),
                 state: recordedState,
               ),
-            if (availability != null)
+            // Show the derived availability only when it adds information.
+            // An in-progress quest that is also available would otherwise
+            // render the same badge twice.
+            if (availability != null &&
+                (recordedState == null ||
+                    questAvailabilityLabel(availability).toLowerCase() !=
+                        questStateLabel(recordedState).toLowerCase()))
               QuestAvailabilityBadge(
                 key: const Key('quest-detail-availability'),
                 availability: availability,
