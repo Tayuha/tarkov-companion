@@ -5969,6 +5969,21 @@ class $QuestProgressTable extends QuestProgress
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _ignoredMeta = const VerificationMeta(
+    'ignored',
+  );
+  @override
+  late final GeneratedColumn<bool> ignored = GeneratedColumn<bool>(
+    'ignored',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("ignored" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -5981,7 +5996,13 @@ class $QuestProgressTable extends QuestProgress
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [profileId, questId, state, updatedAt];
+  List<GeneratedColumn> get $columns => [
+    profileId,
+    questId,
+    state,
+    ignored,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -6018,6 +6039,12 @@ class $QuestProgressTable extends QuestProgress
     } else if (isInserting) {
       context.missing(_stateMeta);
     }
+    if (data.containsKey('ignored')) {
+      context.handle(
+        _ignoredMeta,
+        ignored.isAcceptableOrUnknown(data['ignored']!, _ignoredMeta),
+      );
+    }
     if (data.containsKey('updatedAt')) {
       context.handle(
         _updatedAtMeta,
@@ -6047,6 +6074,10 @@ class $QuestProgressTable extends QuestProgress
         DriftSqlType.string,
         data['${effectivePrefix}state'],
       )!,
+      ignored: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}ignored'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updatedAt'],
@@ -6068,13 +6099,21 @@ class QuestProgressEntry extends DataClass
   final String questId;
 
   /// `in-progress`, `completed` or `failed`. Availability (locked/available) is
-  /// derived and never stored.
+  /// derived and never stored. An ignored quest with no recorded state stores
+  /// `not-started` so the ignore flag can exist without inventing progress.
   final String state;
+
+  /// Whether the profile hides this quest from derived views.
+  ///
+  /// Ignoring preserves the recorded [state] and objective counts; it is a
+  /// presentation preference, not a progress state.
+  final bool ignored;
   final DateTime updatedAt;
   const QuestProgressEntry({
     required this.profileId,
     required this.questId,
     required this.state,
+    required this.ignored,
     required this.updatedAt,
   });
   @override
@@ -6083,6 +6122,7 @@ class QuestProgressEntry extends DataClass
     map['profileId'] = Variable<String>(profileId);
     map['questId'] = Variable<String>(questId);
     map['state'] = Variable<String>(state);
+    map['ignored'] = Variable<bool>(ignored);
     map['updatedAt'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -6092,6 +6132,7 @@ class QuestProgressEntry extends DataClass
       profileId: Value(profileId),
       questId: Value(questId),
       state: Value(state),
+      ignored: Value(ignored),
       updatedAt: Value(updatedAt),
     );
   }
@@ -6105,6 +6146,7 @@ class QuestProgressEntry extends DataClass
       profileId: serializer.fromJson<String>(json['profileId']),
       questId: serializer.fromJson<String>(json['questId']),
       state: serializer.fromJson<String>(json['state']),
+      ignored: serializer.fromJson<bool>(json['ignored']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -6115,6 +6157,7 @@ class QuestProgressEntry extends DataClass
       'profileId': serializer.toJson<String>(profileId),
       'questId': serializer.toJson<String>(questId),
       'state': serializer.toJson<String>(state),
+      'ignored': serializer.toJson<bool>(ignored),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -6123,11 +6166,13 @@ class QuestProgressEntry extends DataClass
     String? profileId,
     String? questId,
     String? state,
+    bool? ignored,
     DateTime? updatedAt,
   }) => QuestProgressEntry(
     profileId: profileId ?? this.profileId,
     questId: questId ?? this.questId,
     state: state ?? this.state,
+    ignored: ignored ?? this.ignored,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   QuestProgressEntry copyWithCompanion(QuestProgressCompanion data) {
@@ -6135,6 +6180,7 @@ class QuestProgressEntry extends DataClass
       profileId: data.profileId.present ? data.profileId.value : this.profileId,
       questId: data.questId.present ? data.questId.value : this.questId,
       state: data.state.present ? data.state.value : this.state,
+      ignored: data.ignored.present ? data.ignored.value : this.ignored,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -6145,13 +6191,15 @@ class QuestProgressEntry extends DataClass
           ..write('profileId: $profileId, ')
           ..write('questId: $questId, ')
           ..write('state: $state, ')
+          ..write('ignored: $ignored, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(profileId, questId, state, updatedAt);
+  int get hashCode =>
+      Object.hash(profileId, questId, state, ignored, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6159,6 +6207,7 @@ class QuestProgressEntry extends DataClass
           other.profileId == this.profileId &&
           other.questId == this.questId &&
           other.state == this.state &&
+          other.ignored == this.ignored &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -6166,12 +6215,14 @@ class QuestProgressCompanion extends UpdateCompanion<QuestProgressEntry> {
   final Value<String> profileId;
   final Value<String> questId;
   final Value<String> state;
+  final Value<bool> ignored;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const QuestProgressCompanion({
     this.profileId = const Value.absent(),
     this.questId = const Value.absent(),
     this.state = const Value.absent(),
+    this.ignored = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -6179,6 +6230,7 @@ class QuestProgressCompanion extends UpdateCompanion<QuestProgressEntry> {
     required String profileId,
     required String questId,
     required String state,
+    this.ignored = const Value.absent(),
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
   }) : profileId = Value(profileId),
@@ -6189,6 +6241,7 @@ class QuestProgressCompanion extends UpdateCompanion<QuestProgressEntry> {
     Expression<String>? profileId,
     Expression<String>? questId,
     Expression<String>? state,
+    Expression<bool>? ignored,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -6196,6 +6249,7 @@ class QuestProgressCompanion extends UpdateCompanion<QuestProgressEntry> {
       if (profileId != null) 'profileId': profileId,
       if (questId != null) 'questId': questId,
       if (state != null) 'state': state,
+      if (ignored != null) 'ignored': ignored,
       if (updatedAt != null) 'updatedAt': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -6205,6 +6259,7 @@ class QuestProgressCompanion extends UpdateCompanion<QuestProgressEntry> {
     Value<String>? profileId,
     Value<String>? questId,
     Value<String>? state,
+    Value<bool>? ignored,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -6212,6 +6267,7 @@ class QuestProgressCompanion extends UpdateCompanion<QuestProgressEntry> {
       profileId: profileId ?? this.profileId,
       questId: questId ?? this.questId,
       state: state ?? this.state,
+      ignored: ignored ?? this.ignored,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -6229,6 +6285,9 @@ class QuestProgressCompanion extends UpdateCompanion<QuestProgressEntry> {
     if (state.present) {
       map['state'] = Variable<String>(state.value);
     }
+    if (ignored.present) {
+      map['ignored'] = Variable<bool>(ignored.value);
+    }
     if (updatedAt.present) {
       map['updatedAt'] = Variable<DateTime>(updatedAt.value);
     }
@@ -6244,6 +6303,7 @@ class QuestProgressCompanion extends UpdateCompanion<QuestProgressEntry> {
           ..write('profileId: $profileId, ')
           ..write('questId: $questId, ')
           ..write('state: $state, ')
+          ..write('ignored: $ignored, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -11069,6 +11129,7 @@ typedef $$QuestProgressTableCreateCompanionBuilder =
       required String profileId,
       required String questId,
       required String state,
+      Value<bool> ignored,
       required DateTime updatedAt,
       Value<int> rowid,
     });
@@ -11077,6 +11138,7 @@ typedef $$QuestProgressTableUpdateCompanionBuilder =
       Value<String> profileId,
       Value<String> questId,
       Value<String> state,
+      Value<bool> ignored,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -11124,6 +11186,11 @@ class $$QuestProgressTableFilterComposer
 
   ColumnFilters<String> get state => $composableBuilder(
     column: $table.state,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get ignored => $composableBuilder(
+    column: $table.ignored,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11175,6 +11242,11 @@ class $$QuestProgressTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get ignored => $composableBuilder(
+    column: $table.ignored,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -11218,6 +11290,9 @@ class $$QuestProgressTableAnnotationComposer
 
   GeneratedColumn<String> get state =>
       $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<bool> get ignored =>
+      $composableBuilder(column: $table.ignored, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -11277,12 +11352,14 @@ class $$QuestProgressTableTableManager
                 Value<String> profileId = const Value.absent(),
                 Value<String> questId = const Value.absent(),
                 Value<String> state = const Value.absent(),
+                Value<bool> ignored = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuestProgressCompanion(
                 profileId: profileId,
                 questId: questId,
                 state: state,
+                ignored: ignored,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -11291,12 +11368,14 @@ class $$QuestProgressTableTableManager
                 required String profileId,
                 required String questId,
                 required String state,
+                Value<bool> ignored = const Value.absent(),
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => QuestProgressCompanion.insert(
                 profileId: profileId,
                 questId: questId,
                 state: state,
+                ignored: ignored,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),

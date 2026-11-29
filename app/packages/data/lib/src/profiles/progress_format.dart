@@ -12,7 +12,10 @@ import '../quests/quest_query.dart';
 const String progressFormat = 'tarkov-companion-progress';
 
 /// The format version this client writes.
-const int progressFormatVersion = 1;
+///
+/// Version 2 adds the per-profile `ignoredQuests` id list. Version 1 files
+/// remain readable: the list is simply empty for them.
+const int progressFormatVersion = 2;
 
 /// The oldest format version this client can still read.
 const int progressFormatMinVersion = 1;
@@ -133,6 +136,7 @@ final class ProgressProfileRecord {
     required this.playerLevel,
     this.quests = const [],
     this.objectives = const [],
+    this.ignoredQuests = const [],
   });
 
   final GameMode gameMode;
@@ -140,11 +144,16 @@ final class ProgressProfileRecord {
   final List<ProgressQuestEntry> quests;
   final List<ProgressObjectiveEntry> objectives;
 
+  /// Quest ids the profile ignores. Ignoring is independent of [quests], so a
+  /// quest may be both completed and ignored.
+  final List<String> ignoredQuests;
+
   Map<String, Object?> toJson() => {
     'gameMode': gameMode.wireValue,
     'playerLevel': playerLevel,
     'quests': [for (final quest in quests) quest.toJson()],
     'objectives': [for (final objective in objectives) objective.toJson()],
+    'ignoredQuests': ignoredQuests,
   };
 }
 
@@ -302,6 +311,7 @@ final class ProgressExportDocument {
       appVersion: appVersion,
       exportedAt: exportedAt,
       profiles: List.unmodifiable(records),
+      formatVersion: rawVersion,
     );
   }
 
@@ -557,10 +567,50 @@ ProgressProfileRecord _parseProfile(Object? raw, int index) {
     );
   }
 
+  final rawIgnored = raw['ignoredQuests'];
+  final ignoredQuests = <String>[];
+  if (rawIgnored != null) {
+    if (rawIgnored is! List) {
+      throw ProgressFormatException(
+        ProgressFormatErrorCode.invalidValue,
+        'The file is not a valid progress export: ignoredQuests must be an '
+        'array.',
+        path: '$path.ignoredQuests',
+      );
+    }
+    final seenIgnored = <String>{};
+    for (
+      var ignoredIndex = 0;
+      ignoredIndex < rawIgnored.length;
+      ignoredIndex++
+    ) {
+      final ignoredPath = '$path.ignoredQuests[$ignoredIndex]';
+      final questId = rawIgnored[ignoredIndex];
+      if (questId is! String || questId.trim().isEmpty) {
+        throw ProgressFormatException(
+          ProgressFormatErrorCode.invalidValue,
+          'The file is not a valid progress export: each ignored quest must be '
+          'a non-empty id string.',
+          path: ignoredPath,
+        );
+      }
+      if (!seenIgnored.add(questId)) {
+        throw ProgressFormatException(
+          ProgressFormatErrorCode.invalidValue,
+          'The file is not a valid progress export: duplicate ignored quest '
+          '"$questId".',
+          path: ignoredPath,
+        );
+      }
+      ignoredQuests.add(questId);
+    }
+  }
+
   return ProgressProfileRecord(
     gameMode: mode.value,
     playerLevel: level,
     quests: List.unmodifiable(quests),
     objectives: List.unmodifiable(objectives),
+    ignoredQuests: List.unmodifiable(ignoredQuests),
   );
 }

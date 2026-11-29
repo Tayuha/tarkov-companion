@@ -1,12 +1,13 @@
 {
   "appVersion": "0.1.0",
-  "checksum": "sha256:2759126c0a4035b826347cca1c6389834427705c70102bd83db4f0358942f326",
+  "checksum": "sha256:e8623fb838f1e38a205ce06dafc943483b40dcba8ee0d93100741a9d15b65ee3",
   "exportedAt": "2026-11-27T12:00:00.000Z",
   "format": "tarkov-companion-progress",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "profiles": [
     {
       "gameMode": "regular",
+      "ignoredQuests": [],
       "objectives": [
         {
           "count": 3,

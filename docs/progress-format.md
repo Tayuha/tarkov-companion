@@ -10,6 +10,37 @@ The file never contains a device id, an absolute path, a hostname, an account
 name or a profile id. A profile is identified by its game mode, so the same
 document can be imported on Windows, Linux or Android.
 
+## Version 2
+
+Version 2 is the current writer version. It keeps every version 1 field and adds
+one optional per-profile array, `ignoredQuests`, holding the ids of quests the
+player ignores:
+
+```json
+{
+  "format": "tarkov-companion-progress",
+  "formatVersion": 2,
+  "appVersion": "0.1.0",
+  "exportedAt": "2026-11-29T12:00:00.000Z",
+  "profiles": [
+    {
+      "gameMode": "regular",
+      "playerLevel": 22,
+      "quests": [
+        { "questId": "quest-debut", "state": "completed" }
+      ],
+      "objectives": [],
+      "ignoredQuests": ["quest-collector"]
+    }
+  ],
+  "checksum": "sha256:..."
+}
+```
+
+Ignoring is independent of progress: a quest may be both completed and ignored,
+and a not-started quest can be ignored without appearing in `quests`. Version 2
+imports version 1 files unchanged; their `ignoredQuests` list is empty.
+
 ## Version 1
 
 ```json
@@ -54,7 +85,7 @@ import tests open it directly.
 | Field | Type | Rules |
 |---|---|---|
 | `format` | string | Exactly `tarkov-companion-progress`. |
-| `formatVersion` | integer | `1` for this document. A newer value is refused. |
+| `formatVersion` | integer | `1` or `2`; `2` is written now. A newer value is refused. |
 | `appVersion` | string | Non-empty; the app that wrote the file. Informational. |
 | `exportedAt` | string | ISO-8601 timestamp, written in UTC. Informational. |
 | `profiles` | array | 1 to 3 entries, at most one per game mode. |
@@ -67,6 +98,7 @@ import tests open it directly.
 | `objectives[].questId` | string | Non-empty. |
 | `objectives[].objectiveId` | string | Non-empty; unique for the quest within the profile. |
 | `objectives[].count` | integer | `0`–`1000000`. |
+| `profiles[].ignoredQuests` | array | Optional from version 2. Non-empty, unique quest ids; absent or empty means no ignored quests. |
 | `checksum` | string | `sha256:` plus 64 lowercase hex characters. |
 
 There is no `not-started` state: a quest with no entry is not started. There is
@@ -103,7 +135,8 @@ checksum.
 `ProgressExportWriter.build(appVersion: ..., allProfiles: false)` exports the
 active profile; `allProfiles: true` exports every profile in one document,
 ordered by `gameMode` wire value. A profile with no progress exports an empty
-`quests` and `objectives` array. `ProgressExport.writeTo(path)` writes the
+`quests`, `objectives` and `ignoredQuests` array. A quest that is ignored and
+has no recorded state still contributes its id to `ignoredQuests`. `ProgressExport.writeTo(path)` writes the
 pretty-printed canonical JSON with a trailing newline.
 
 The app's Profiles screen asks for a destination through
@@ -167,7 +200,7 @@ The file is validated as a whole before any write:
 
 1. JSON parses and the top level is an object;
 2. `format` is the expected marker;
-3. `formatVersion` is supported (newer files are refused with an
+3. `formatVersion` is supported (`1` or `2`; newer files are refused with an
    "update the app" message);
 4. the checksum matches;
 5. every field obeys the ranges in the table above, and duplicate modes,
@@ -184,7 +217,7 @@ opening its transaction.
 | Truncated or invalid JSON | `malformedJson` | `The file is not a valid progress export: the JSON could not be parsed.` |
 | Top level not an object | `malformedJson` | `The file is not a valid progress export: the top level must be a JSON object.` |
 | Wrong `format` | `wrongFormat` | `The file is not a valid progress export: the format marker is missing or unknown.` |
-| Newer version | `newerVersion` | `This progress file uses format version N, but this app supports up to 1. Update the app to import it.` |
+| Newer version | `newerVersion` | `This progress file uses format version N, but this app supports up to 2. Update the app to import it.` |
 | Old/unsupported version | `unsupportedVersion` | `This progress file uses unsupported format version N.` |
 | Missing/malformed checksum | `badChecksum` | `The file is not a valid progress export: the checksum is missing or malformed.` |
 | Checksum mismatch | `badChecksum` | `The file is not a valid progress export: the checksum does not match its contents.` |
@@ -206,11 +239,14 @@ Import is never applied automatically:
 * **Merge** is the default and non-destructive. Missing quest states are added.
   A conflicting quest state keeps the stored value unless the user picks
   "use file" for that quest. Objective counts merge to the higher value and are
-  never lowered. The player level becomes the higher of the stored and imported
+  never lowered. Imported `ignoredQuests` add the ignore flag and never clear an
+  existing one. The player level becomes the higher of the stored and imported
   levels.
 * **Replace** discards the target profile's progress and writes exactly the
-  file's rows, inside the same transaction. The UI asks for a second
-  confirmation before this destructive mode runs.
+  file's rows, inside the same transaction. Its `ignoredQuests` list becomes the
+  profile's complete ignored set, so a quest ignored locally but absent from the
+  file is no longer ignored. The UI asks for a second confirmation before this
+  destructive mode runs.
 
 The target is always the profile of the same game mode. A mode with no stored
 profile is created. Other modes are not touched.

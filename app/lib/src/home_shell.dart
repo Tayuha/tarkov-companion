@@ -420,7 +420,8 @@ class _HomeShellState extends State<HomeShell> {
     return () async {
       final statuses = await quests.statuses(profileId);
       return {
-        for (final status in statuses) status.id: mapTaskQuestStateOf(status),
+        for (final status in statuses)
+          if (!status.ignored) status.id: mapTaskQuestStateOf(status),
       };
     };
   }

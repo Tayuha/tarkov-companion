@@ -96,7 +96,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Available quests'), findsOneWidget);
-    expect(find.text('6 available quests'), findsOneWidget);
+    expect(find.text('8 available quests'), findsOneWidget);
     expect(find.text('Café Crème'), findsOneWidget);
     expect(find.byKey(const Key('quest-upstream-status')), findsOneWidget);
   });

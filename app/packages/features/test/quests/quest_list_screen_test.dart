@@ -287,7 +287,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Available quests'), findsOneWidget);
-    expect(find.text('6 available quests'), findsOneWidget);
+    expect(find.text('8 available quests'), findsOneWidget);
     expect(badgeIn('quest-cafe', 'AVAILABLE'), findsOneWidget);
     expect(find.text('Café Crème'), findsOneWidget);
     expect(find.text('Shortage'), findsOneWidget);
@@ -314,6 +314,7 @@ void main() {
     tester,
   ) async {
     await database.customStatement('UPDATE tasks SET minPlayerLevel = 99');
+    await database.delete(database.questProgress).go();
     await pumpQuests(tester);
 
     await tester.tap(find.byKey(const Key('quest-view-available')));

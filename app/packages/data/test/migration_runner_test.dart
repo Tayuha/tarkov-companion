@@ -268,10 +268,10 @@ void main() {
       addTearDown(result.close);
 
       expect(result.fromVersion, 0);
-      expect(result.toVersion, 5);
+      expect(result.toVersion, 6);
       expect(result.backup, isNull);
       expect(backupDirectoryFor(path).existsSync(), isFalse);
-      expect(await readPragma(result.database, 'PRAGMA user_version'), 5);
+      expect(await readPragma(result.database, 'PRAGMA user_version'), 6);
     });
 
     test(

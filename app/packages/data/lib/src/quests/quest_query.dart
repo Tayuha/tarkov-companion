@@ -123,6 +123,8 @@ final class QuestFilters {
     this.minPlayerLevel,
     this.maxPlayerLevel,
     this.state,
+    this.kappaRequired,
+    this.lightkeeperRequired,
   });
 
   final String? text;
@@ -138,6 +140,15 @@ final class QuestFilters {
   /// Recorded progress state for `QuestQuery.profileId`.
   final QuestProgressState? state;
 
+  /// When `true`, only quests required for the Kappa container match.
+  /// `false` filters to quests outside Kappa; `null` is no constraint.
+  final bool? kappaRequired;
+
+  /// When `true`, only quests whose bundle payload marks
+  /// `lightkeeperRequired` match. `false` filters them out; `null` is no
+  /// constraint.
+  final bool? lightkeeperRequired;
+
   /// Whether no filter is active.
   bool get isEmpty =>
       _isBlank(text) &&
@@ -145,7 +156,9 @@ final class QuestFilters {
       _isBlank(mapId) &&
       minPlayerLevel == null &&
       maxPlayerLevel == null &&
-      state == null;
+      state == null &&
+      kappaRequired == null &&
+      lightkeeperRequired == null;
 
   /// Whether at least one filter is active.
   bool get isNotEmpty => !isEmpty;
@@ -158,6 +171,8 @@ final class QuestFilters {
     minPlayerLevel: minPlayerLevel,
     maxPlayerLevel: maxPlayerLevel,
     state: state,
+    kappaRequired: kappaRequired,
+    lightkeeperRequired: lightkeeperRequired,
   );
 
   /// Replaces the trader filter; `null` (or blank) clears it.
@@ -168,6 +183,8 @@ final class QuestFilters {
     minPlayerLevel: minPlayerLevel,
     maxPlayerLevel: maxPlayerLevel,
     state: state,
+    kappaRequired: kappaRequired,
+    lightkeeperRequired: lightkeeperRequired,
   );
 
   /// Replaces the map filter; `null` (or blank) clears it.
@@ -178,6 +195,8 @@ final class QuestFilters {
     minPlayerLevel: minPlayerLevel,
     maxPlayerLevel: maxPlayerLevel,
     state: state,
+    kappaRequired: kappaRequired,
+    lightkeeperRequired: lightkeeperRequired,
   );
 
   /// Replaces the exact required-level filter; `null` clears it.
@@ -188,6 +207,8 @@ final class QuestFilters {
     minPlayerLevel: level,
     maxPlayerLevel: maxPlayerLevel,
     state: state,
+    kappaRequired: kappaRequired,
+    lightkeeperRequired: lightkeeperRequired,
   );
 
   /// Replaces the at-or-below required-level filter; `null` clears it.
@@ -198,6 +219,8 @@ final class QuestFilters {
     minPlayerLevel: minPlayerLevel,
     maxPlayerLevel: level,
     state: state,
+    kappaRequired: kappaRequired,
+    lightkeeperRequired: lightkeeperRequired,
   );
 
   /// Replaces the progress-state filter; `null` clears it.
@@ -208,6 +231,32 @@ final class QuestFilters {
     minPlayerLevel: minPlayerLevel,
     maxPlayerLevel: maxPlayerLevel,
     state: value,
+    kappaRequired: kappaRequired,
+    lightkeeperRequired: lightkeeperRequired,
+  );
+
+  /// Replaces the Kappa requirement filter; `null` clears it.
+  QuestFilters withKappa(bool? value) => QuestFilters(
+    text: text,
+    traderId: traderId,
+    mapId: mapId,
+    minPlayerLevel: minPlayerLevel,
+    maxPlayerLevel: maxPlayerLevel,
+    state: state,
+    kappaRequired: value,
+    lightkeeperRequired: lightkeeperRequired,
+  );
+
+  /// Replaces the Lightkeeper requirement filter; `null` clears it.
+  QuestFilters withLightkeeper(bool? value) => QuestFilters(
+    text: text,
+    traderId: traderId,
+    mapId: mapId,
+    minPlayerLevel: minPlayerLevel,
+    maxPlayerLevel: maxPlayerLevel,
+    state: state,
+    kappaRequired: kappaRequired,
+    lightkeeperRequired: value,
   );
 
   /// Clears every filter.
@@ -217,7 +266,8 @@ final class QuestFilters {
   String toString() =>
       'QuestFilters(text: $text, traderId: $traderId, mapId: $mapId, '
       'minPlayerLevel: $minPlayerLevel, maxPlayerLevel: $maxPlayerLevel, '
-      'state: ${state?.name})';
+      'state: ${state?.name}, kappaRequired: $kappaRequired, '
+      'lightkeeperRequired: $lightkeeperRequired)';
 }
 
 /// A complete quest query: filters, an optional sort, a page window and the
@@ -332,6 +382,8 @@ final class QuestSummary {
     required this.experience,
     required this.kappaRequired,
     required this.progressState,
+    this.lightkeeperRequired = false,
+    this.ignored = false,
   });
 
   final String id;
@@ -351,6 +403,13 @@ final class QuestSummary {
 
   /// Whether the quest counts towards the Kappa container.
   final bool kappaRequired;
+
+  /// Whether the bundle payload marks the quest as Lightkeeper-required.
+  final bool lightkeeperRequired;
+
+  /// Whether the profile ignores the quest in derived views. Ignoring never
+  /// changes [progressState].
+  final bool ignored;
 
   /// The profile's recorded state, or [QuestProgressState.notStarted] when no
   /// row exists or no profile was supplied.

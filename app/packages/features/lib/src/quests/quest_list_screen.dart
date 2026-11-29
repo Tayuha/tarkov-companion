@@ -29,13 +29,27 @@ export 'quest_list_row.dart'
         questStateAppStatus,
         questStateLabel;
 
-/// The two views the quest screen switches between.
-enum _QuestViewMode {
+/// The five segments the quest screen switches between.
+///
+/// Derived segments partition the same profile statuses in memory: a quest
+/// appears in exactly one of Available, Completed, Locked or Ignored, and
+/// Ignored always wins so an ignored quest never leaks into another segment.
+enum QuestSegment {
   /// Every quest in the active dataset, with search, filters and pagination.
   catalog,
 
-  /// Only quests the active profile can start now, with its own ordering.
+  /// Quests that can start now plus those already in progress, with its own
+  /// ordering control.
   available,
+
+  /// Quests whose availability is completed.
+  completed,
+
+  /// Quests whose availability is locked.
+  locked,
+
+  /// Quests the profile ignores, regardless of availability or recorded state.
+  ignored,
 }
 
 /// The searchable, filterable quest catalog plus the available-quests view.
@@ -84,6 +98,12 @@ class QuestListScreen extends StatefulWidget {
     this.selectedQuestId,
     this.traderId,
     this.onTraderChanged,
+    this.mapId,
+    this.onMapChanged,
+    this.segment,
+    this.onSegmentChanged,
+    this.statuses,
+    this.reloadToken = 0,
   });
 
   /// The widest the quest chrome and table may grow.
@@ -128,6 +148,31 @@ class QuestListScreen extends StatefulWidget {
   /// action changes it, so the outer strip can keep its selection in sync.
   final ValueChanged<String?>? onTraderChanged;
 
+  /// A map filter controlled by an outer widget (the workspace map strip).
+  final String? mapId;
+
+  /// Reports the effective map filter after the dropdown or the reset action
+  /// changes it, so the outer strip can keep its selection in sync.
+  final ValueChanged<String?>? onMapChanged;
+
+  /// A segment controlled by the workspace, so the strips and the list agree
+  /// on which quests the counts describe. `null` lets the screen own it.
+  final QuestSegment? segment;
+
+  /// Reports a segment change made by the segment chips.
+  final ValueChanged<QuestSegment>? onSegmentChanged;
+
+  /// The profile statuses already loaded by the workspace.
+  ///
+  /// Supplying this avoids a second `statuses(profileId)` read per reload; the
+  /// list partitions and filters the same list in memory for every derived
+  /// segment. `null` makes the list load them itself (narrow standalone use).
+  final List<QuestStatus>? statuses;
+
+  /// Bumped by the workspace after a progress write so the visible list and
+  /// badges reload without losing filters, selection or scroll position.
+  final int reloadToken;
+
   @override
   State<QuestListScreen> createState() => _QuestListScreenState();
 }
@@ -153,7 +198,7 @@ class _QuestListScreenState extends State<QuestListScreen> {
   late List<QuestFilterOption> _traderOptions;
   late List<QuestFilterOption> _mapOptions;
 
-  _QuestViewMode _view = _QuestViewMode.catalog;
+  late QuestSegment _segment = widget.segment ?? QuestSegment.catalog;
   QuestSort _availableSort = const QuestSort(QuestSortField.minPlayerLevel);
 
   /// Owns the optional upstream check; `null` when the shell supplied none.
@@ -166,7 +211,10 @@ class _QuestListScreenState extends State<QuestListScreen> {
   @override
   void initState() {
     super.initState();
-    _filters = QuestFilters(traderId: _nonBlank(widget.traderId));
+    _filters = QuestFilters(
+      traderId: _nonBlank(widget.traderId),
+      mapId: _nonBlank(widget.mapId),
+    );
     _traderOptions = widget.traderOptions;
     _mapOptions = widget.mapOptions;
     _attachUpstream(widget.upstreamCheck);
@@ -193,10 +241,28 @@ class _QuestListScreenState extends State<QuestListScreen> {
         _reload();
       }
     }
+    if (oldWidget.mapId != widget.mapId) {
+      final next = _nonBlank(widget.mapId);
+      if (next != _filters.mapId) {
+        _filters = _filters.withMap(next);
+        _reload();
+      }
+    }
+    if (widget.segment != null && widget.segment != oldWidget.segment) {
+      if (widget.segment != _segment) {
+        _segment = widget.segment!;
+        _reload();
+      }
+    }
     if (widget.profileId != oldWidget.profileId ||
         widget.repository != oldWidget.repository ||
         widget.pageSize != oldWidget.pageSize) {
       _fetchFilterOptions();
+      _reload();
+    } else if (widget.reloadToken != oldWidget.reloadToken ||
+        !identical(widget.statuses, oldWidget.statuses)) {
+      // A progress write or the workspace's new status cache: re-partition the
+      // same data, keeping search, filters and scroll position.
       _reload();
     }
   }
@@ -264,21 +330,131 @@ class _QuestListScreenState extends State<QuestListScreen> {
   }
 
   /// Reads the derived status for every quest so rows can show availability
-  /// and an objective fraction. Without a profile there is nothing to derive;
-  /// a profile that no longer exists also falls back to the recorded state.
-  Future<Map<String, QuestStatus>> _loadStatuses() async {
+  /// and an objective fraction.
+  ///
+  /// The workspace supplies the same list it used for its strip counts, so a
+  /// reload makes one `statuses(profileId)` read in total. With no profile
+  /// there is nothing to derive; a profile that no longer exists also falls
+  /// back to the recorded state.
+  Future<List<QuestStatus>> _loadStatusList() async {
+    final supplied = widget.statuses;
+    if (supplied != null) {
+      return supplied;
+    }
     final profileId = widget.profileId;
     if (profileId == null) {
-      return const <String, QuestStatus>{};
+      return const <QuestStatus>[];
     }
     try {
-      final statuses = await widget.repository.statuses(profileId);
-      return <String, QuestStatus>{
-        for (final status in statuses) status.id: status,
-      };
+      return await widget.repository.statuses(profileId);
     } on Object {
-      return const <String, QuestStatus>{};
+      return const <QuestStatus>[];
     }
+  }
+
+  Map<String, QuestStatus> _statusMap(List<QuestStatus> statuses) => {
+    for (final status in statuses) status.id: status,
+  };
+
+  /// Whether [status] belongs to the active segment.
+  ///
+  /// Ignored always wins: an ignored quest never appears in Available,
+  /// Completed or Locked, whatever its recorded state.
+  bool _inSegment(QuestStatus status) {
+    if (_segment == QuestSegment.ignored) {
+      return status.ignored;
+    }
+    if (status.ignored) {
+      return false;
+    }
+    return switch (_segment) {
+      QuestSegment.catalog => true,
+      QuestSegment.available => status.isAvailable || status.isInProgress,
+      QuestSegment.completed => status.isCompleted,
+      QuestSegment.locked => status.isLocked,
+      QuestSegment.ignored => false,
+    };
+  }
+
+  /// Applies the catalog's search, trader, map, level, state, Kappa and
+  /// Lightkeeper filters to [statuses] in memory.
+  List<QuestStatus> _filterDerived(List<QuestStatus> statuses) {
+    final tokens = questSearchTokens(_filters.text);
+    final text = _filters.text?.trim();
+    final hasText = text != null && text.isNotEmpty;
+    final traderId = _nonBlank(_filters.traderId);
+    final mapId = _nonBlank(_filters.mapId);
+    final maxLevel = _filters.maxPlayerLevel;
+    final state = _filters.state;
+    final kappa = _filters.kappaRequired;
+    final lightkeeper = _filters.lightkeeperRequired;
+
+    final filtered = <QuestStatus>[
+      for (final status in statuses)
+        if (_inSegment(status) &&
+            (!hasText ||
+                (tokens.isNotEmpty &&
+                    tokens.every(
+                      (token) => status.normalizedName.contains(token),
+                    ))) &&
+            (traderId == null || status.traderId == traderId) &&
+            (mapId == null || status.mapId == mapId) &&
+            (maxLevel == null ||
+                (status.minPlayerLevel != null &&
+                    status.minPlayerLevel! <= maxLevel)) &&
+            (state == null || status.recordedState == state) &&
+            (kappa == null || status.kappaRequired == kappa) &&
+            (lightkeeper == null || status.lightkeeperRequired == lightkeeper))
+          status,
+    ];
+
+    if (_segment == QuestSegment.available) {
+      filtered.sort((left, right) => _compareAvailable(left, right));
+    } else {
+      filtered.sort((left, right) {
+        final byName = left.normalizedName.compareTo(right.normalizedName);
+        return byName != 0 ? byName : left.id.compareTo(right.id);
+      });
+    }
+    return filtered;
+  }
+
+  /// The available view's ordering control, mirrored from the repository's
+  /// comparator so the in-memory partition sorts exactly like the old query.
+  int _compareAvailable(QuestStatus left, QuestStatus right) {
+    int byNullableString(String? a, String? b) {
+      if (a == null && b == null) return 0;
+      if (a == null) return 1;
+      if (b == null) return -1;
+      return a.compareTo(b);
+    }
+
+    int byNullableInt(int? a, int? b) {
+      if (a == null && b == null) return 0;
+      if (a == null) return 1;
+      if (b == null) return -1;
+      return a.compareTo(b);
+    }
+
+    final primary = switch (_availableSort.field) {
+      QuestSortField.name => left.normalizedName.compareTo(
+        right.normalizedName,
+      ),
+      QuestSortField.minPlayerLevel => byNullableInt(
+        left.minPlayerLevel,
+        right.minPlayerLevel,
+      ),
+      QuestSortField.traderId => byNullableString(
+        left.traderId,
+        right.traderId,
+      ),
+      QuestSortField.mapId => byNullableString(left.mapId, right.mapId),
+    };
+    if (primary != 0) {
+      return _availableSort.descending ? -primary : primary;
+    }
+    final byName = left.normalizedName.compareTo(right.normalizedName);
+    return byName != 0 ? byName : left.id.compareTo(right.id);
   }
 
   bool get _hasMore => _quests.length < _total;
@@ -308,28 +484,21 @@ class _QuestListScreenState extends State<QuestListScreen> {
 
   Future<void> _fetchFirstPage(int generation) async {
     try {
-      if (_view == _QuestViewMode.available) {
-        final profileId = widget.profileId;
-        final availableFuture = profileId == null
-            ? Future<List<QuestStatus>>.value(const <QuestStatus>[])
-            : widget.repository.availableQuests(
-                profileId,
-                sort: _availableSort,
-              );
+      if (_segment != QuestSegment.catalog) {
+        final statusesFuture = _loadStatusList();
         final orphanFuture = _loadOrphans();
-        final available = await availableFuture;
+        final statuses = await statusesFuture;
         final orphans = await orphanFuture;
         if (!mounted || generation != _requestGeneration) {
           return;
         }
+        final filtered = _filterDerived(statuses);
         setState(() {
           _quests
             ..clear()
-            ..addAll(available.map((status) => status.toSummary()));
-          _statusById = <String, QuestStatus>{
-            for (final status in available) status.id: status,
-          };
-          _total = available.length;
+            ..addAll(filtered.map((status) => status.toSummary()));
+          _statusById = _statusMap(statuses);
+          _total = filtered.length;
           _orphans = orphans;
           _loading = false;
           _loadingMore = false;
@@ -339,10 +508,10 @@ class _QuestListScreenState extends State<QuestListScreen> {
       }
 
       final pageFuture = widget.repository.query(_queryForOffset(0));
-      final statusFuture = _loadStatuses();
+      final statusFuture = _loadStatusList();
       final orphanFuture = _loadOrphans();
       final page = await pageFuture;
-      final statusById = await statusFuture;
+      final statuses = await statusFuture;
       final orphans = await orphanFuture;
       if (!mounted || generation != _requestGeneration) {
         return;
@@ -352,7 +521,7 @@ class _QuestListScreenState extends State<QuestListScreen> {
           ..clear()
           ..addAll(page.quests);
         _total = page.total;
-        _statusById = statusById;
+        _statusById = _statusMap(statuses);
         _orphans = orphans;
         _loading = false;
         _loadingMore = false;
@@ -381,7 +550,7 @@ class _QuestListScreenState extends State<QuestListScreen> {
   }
 
   Future<void> _loadMore() async {
-    if (_view != _QuestViewMode.catalog ||
+    if (_segment != QuestSegment.catalog ||
         _loading ||
         _loadingMore ||
         !_hasMore) {
@@ -449,10 +618,14 @@ class _QuestListScreenState extends State<QuestListScreen> {
       return;
     }
     final hadTrader = _filters.traderId != null;
+    final hadMap = _filters.mapId != null;
     _filters = const QuestFilters();
     _reload();
     if (hadTrader) {
       widget.onTraderChanged?.call(null);
+    }
+    if (hadMap) {
+      widget.onMapChanged?.call(null);
     }
   }
 
@@ -473,6 +646,7 @@ class _QuestListScreenState extends State<QuestListScreen> {
     }
     _filters = _filters.withMap(next);
     _reload();
+    widget.onMapChanged?.call(next);
   }
 
   void _setLevel(int? level) {
@@ -491,17 +665,36 @@ class _QuestListScreenState extends State<QuestListScreen> {
     _reload();
   }
 
-  void _setView(_QuestViewMode view) {
-    if (view == _view) {
+  void _setKappa(bool enabled) {
+    final next = enabled ? true : null;
+    if (next == _filters.kappaRequired) {
+      return;
+    }
+    _filters = _filters.withKappa(next);
+    _reload();
+  }
+
+  void _setLightkeeper(bool enabled) {
+    final next = enabled ? true : null;
+    if (next == _filters.lightkeeperRequired) {
+      return;
+    }
+    _filters = _filters.withLightkeeper(next);
+    _reload();
+  }
+
+  void _setSegment(QuestSegment segment) {
+    if (segment == _segment) {
       return;
     }
     _searchTimer?.cancel();
     _searchFocus.unfocus();
-    setState(() => _view = view);
+    setState(() => _segment = segment);
+    widget.onSegmentChanged?.call(segment);
     _reload();
   }
 
-  /// `/` moves focus into the catalog search field and selects existing text.
+  /// `/` moves focus into the search field and selects existing text.
   void _focusSearch() {
     _searchFocus.requestFocus();
     final text = _searchController.text;
@@ -543,8 +736,7 @@ class _QuestListScreenState extends State<QuestListScreen> {
       child: Actions(
         actions: <Type, Action<Intent>>{
           FocusSearchIntent: GuardedCallbackAction<FocusSearchIntent>(
-            enabled: () =>
-                _view == _QuestViewMode.catalog && !_searchFocus.hasFocus,
+            enabled: () => !_searchFocus.hasFocus,
             onInvoke: _focusSearch,
           ),
           DismissListFocusIntent: GuardedCallbackAction<DismissListFocusIntent>(
@@ -578,76 +770,81 @@ class _QuestListScreenState extends State<QuestListScreen> {
                           children: [
                             if (widget.profileId != null) ...[
                               _QuestViewSegment(
-                                view: _view,
-                                onChanged: _setView,
+                                segment: _segment,
+                                onChanged: _setSegment,
                               ),
                               SizedBox(height: tokens.spaceMd),
                             ],
-                            if (_view == _QuestViewMode.catalog) ...[
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: TextField(
-                                      key: const Key('quest-search-field'),
-                                      controller: _searchController,
-                                      focusNode: _searchFocus,
-                                      textInputAction: TextInputAction.search,
-                                      style: tokens.bodyStyle,
-                                      decoration: InputDecoration(
-                                        hintText: 'Search quests',
-                                        prefixIcon: const Icon(Icons.search),
-                                        suffixIcon:
-                                            _searchController.text.isEmpty
-                                            ? null
-                                            : AppFocusRing(
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                      tokens.radiusPill,
-                                                    ),
-                                                focusKey: const Key(
-                                                  'quest-clear-search-focus',
-                                                ),
-                                                ringKey: const Key(
-                                                  'quest-clear-search-ring',
-                                                ),
-                                                child: IconButton(
-                                                  key: const Key(
-                                                    'quest-clear-search',
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: TextField(
+                                    key: const Key('quest-search-field'),
+                                    controller: _searchController,
+                                    focusNode: _searchFocus,
+                                    textInputAction: TextInputAction.search,
+                                    style: tokens.bodyStyle,
+                                    decoration: InputDecoration(
+                                      hintText: 'Search quests',
+                                      prefixIcon: const Icon(Icons.search),
+                                      suffixIcon: _searchController.text.isEmpty
+                                          ? null
+                                          : AppFocusRing(
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                    tokens.radiusPill,
                                                   ),
-                                                  tooltip: 'Clear search',
-                                                  onPressed: _clearSearch,
-                                                  icon: const Icon(Icons.close),
-                                                ),
+                                              focusKey: const Key(
+                                                'quest-clear-search-focus',
                                               ),
-                                      ),
-                                      onChanged: _onSearchChanged,
-                                      onSubmitted: _onSearchSubmitted,
+                                              ringKey: const Key(
+                                                'quest-clear-search-ring',
+                                              ),
+                                              child: IconButton(
+                                                key: const Key(
+                                                  'quest-clear-search',
+                                                ),
+                                                tooltip: 'Clear search',
+                                                onPressed: _clearSearch,
+                                                icon: const Icon(Icons.close),
+                                              ),
+                                            ),
                                     ),
+                                    onChanged: _onSearchChanged,
+                                    onSubmitted: _onSearchSubmitted,
                                   ),
-                                ],
-                              ),
-                              SizedBox(height: tokens.spaceMd),
-                              QuestFilterBar(
-                                filters: _filters,
-                                traderOptions: _traderOptions,
-                                mapOptions: _mapOptions,
-                                onTraderSelected: _setTrader,
-                                onMapSelected: _setMap,
-                                onLevelSelected: _setLevel,
-                                onStateSelected: _setState,
-                                onRemoveText: _clearSearch,
-                                onReset: _resetFilters,
-                              ),
-                            ] else
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: tokens.spaceSm),
+                            _RequirementFilterChips(
+                              kappa: _filters.kappaRequired == true,
+                              lightkeeper: _filters.lightkeeperRequired == true,
+                              onKappaChanged: _setKappa,
+                              onLightkeeperChanged: _setLightkeeper,
+                            ),
+                            SizedBox(height: tokens.spaceSm),
+                            QuestFilterBar(
+                              filters: _filters,
+                              traderOptions: _traderOptions,
+                              mapOptions: _mapOptions,
+                              onTraderSelected: _setTrader,
+                              onMapSelected: _setMap,
+                              onLevelSelected: _setLevel,
+                              onStateSelected: _setState,
+                              onRemoveText: _clearSearch,
+                              onReset: _resetFilters,
+                            ),
+                            if (_segment == QuestSegment.available) ...[
+                              SizedBox(height: tokens.spaceSm),
                               _AvailableToolbar(
                                 sort: _availableSort,
                                 onSortSelected: _setAvailableSort,
                               ),
+                            ],
                             SizedBox(height: tokens.spaceLg),
                             _QuestHeading(
-                              title: _view == _QuestViewMode.available
-                                  ? 'Available quests'
-                                  : 'Quest catalog',
+                              title: _segment.title,
                               resultCount: _resultCountLabel,
                             ),
                             SizedBox(height: tokens.spaceSm),
@@ -701,9 +898,10 @@ class _QuestListScreenState extends State<QuestListScreen> {
     if (_loading && _quests.isEmpty) {
       return 'Loading quests…';
     }
-    if (_view == _QuestViewMode.available) {
+    if (_segment != QuestSegment.catalog) {
       final count = _quests.length;
-      return '$count available ${count == 1 ? 'quest' : 'quests'}';
+      final noun = count == 1 ? 'quest' : 'quests';
+      return '$count ${_segment.countNoun} $noun';
     }
     return 'Showing ${_quests.length} of $_total quests';
   }
@@ -718,7 +916,7 @@ class _QuestListScreenState extends State<QuestListScreen> {
         _quests.isNotEmpty) {
       return false;
     }
-    return _view == _QuestViewMode.available || _filters.isEmpty;
+    return _segment != QuestSegment.catalog || _filters.isEmpty;
   }
 
   Widget? _buildUpstreamStrip() {
@@ -759,12 +957,12 @@ class _QuestListScreenState extends State<QuestListScreen> {
       }
       if (_showsOfflineEmpty) {
         final controller = _upstream!;
-        if (_view == _QuestViewMode.available) {
+        if (_segment == QuestSegment.available) {
           return _AvailableOfflineEmptyState(
             status: controller.status!,
             checking: controller.isChecking,
             onRetry: controller.isChecking ? null : controller.refresh,
-            onOpenCatalog: () => _setView(_QuestViewMode.catalog),
+            onOpenCatalog: () => _setSegment(QuestSegment.catalog),
           );
         }
         return _QuestOfflineEmptyState(
@@ -773,9 +971,18 @@ class _QuestListScreenState extends State<QuestListScreen> {
           onRetry: controller.isChecking ? null : controller.refresh,
         );
       }
-      if (_view == _QuestViewMode.available) {
+      if (_segment == QuestSegment.available) {
         return _AvailableEmptyState(
-          onOpenCatalog: () => _setView(_QuestViewMode.catalog),
+          onOpenCatalog: () => _setSegment(QuestSegment.catalog),
+        );
+      }
+      if (_filters.isNotEmpty) {
+        return _QuestEmptyState(filters: _filters, onReset: _resetFilters);
+      }
+      if (_segment != QuestSegment.catalog) {
+        return _SegmentEmptyState(
+          segment: _segment,
+          onOpenCatalog: () => _setSegment(QuestSegment.catalog),
         );
       }
       return _QuestEmptyState(filters: _filters, onReset: _resetFilters);
@@ -846,40 +1053,107 @@ class _QuestListScreenState extends State<QuestListScreen> {
   }
 }
 
-/// Switches the screen between the full catalog and the available-quests view.
-class _QuestViewSegment extends StatelessWidget {
-  const _QuestViewSegment({required this.view, required this.onChanged});
+/// Segment labels and count nouns, shared by the chips and headings.
+extension QuestSegmentLabels on QuestSegment {
+  String get label => switch (this) {
+    QuestSegment.catalog => 'Catalog',
+    QuestSegment.available => 'Available',
+    QuestSegment.completed => 'Completed',
+    QuestSegment.locked => 'Locked',
+    QuestSegment.ignored => 'Ignored',
+  };
 
-  final _QuestViewMode view;
-  final ValueChanged<_QuestViewMode> onChanged;
+  String get title => switch (this) {
+    QuestSegment.catalog => 'Quest catalog',
+    QuestSegment.available => 'Available quests',
+    QuestSegment.completed => 'Completed quests',
+    QuestSegment.locked => 'Locked quests',
+    QuestSegment.ignored => 'Ignored quests',
+  };
+
+  String get countNoun => switch (this) {
+    QuestSegment.available => 'available',
+    QuestSegment.completed => 'completed',
+    QuestSegment.locked => 'locked',
+    QuestSegment.ignored => 'ignored',
+    QuestSegment.catalog => 'catalog',
+  };
+}
+
+/// Switches the screen between the catalog and the four derived segments.
+class _QuestViewSegment extends StatelessWidget {
+  const _QuestViewSegment({required this.segment, required this.onChanged});
+
+  final QuestSegment segment;
+  final ValueChanged<QuestSegment> onChanged;
 
   @override
   Widget build(BuildContext context) {
+    final tokens = AppTokens.of(context);
     return Wrap(
       key: const Key('quest-view-segment'),
-      spacing: AppTokens.of(context).spaceSm,
-      runSpacing: AppTokens.of(context).spaceXs,
+      spacing: tokens.spaceSm,
+      runSpacing: tokens.spaceXs,
+      children: [
+        for (final value in QuestSegment.values)
+          AppFocusRing(
+            borderRadius: BorderRadius.circular(tokens.radiusPill),
+            focusKey: Key('quest-view-${value.name}-focus'),
+            ringKey: Key('quest-view-${value.name}-ring'),
+            child: AppChip(
+              key: Key('quest-view-${value.name}'),
+              label: value.label,
+              selected: segment == value,
+              onTap: () => onChanged(value),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The always-visible Kappa and Lightkeeper requirement toggles.
+class _RequirementFilterChips extends StatelessWidget {
+  const _RequirementFilterChips({
+    required this.kappa,
+    required this.lightkeeper,
+    required this.onKappaChanged,
+    required this.onLightkeeperChanged,
+  });
+
+  final bool kappa;
+  final bool lightkeeper;
+  final ValueChanged<bool> onKappaChanged;
+  final ValueChanged<bool> onLightkeeperChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = AppTokens.of(context);
+    return Wrap(
+      key: const Key('quest-requirement-filters'),
+      spacing: tokens.spaceSm,
+      runSpacing: tokens.spaceXs,
       children: [
         AppFocusRing(
-          borderRadius: BorderRadius.circular(AppTokens.of(context).radiusPill),
-          focusKey: const Key('quest-view-catalog-focus'),
-          ringKey: const Key('quest-view-catalog-ring'),
+          borderRadius: BorderRadius.circular(tokens.radiusPill),
+          focusKey: const Key('quest-filter-kappa-focus'),
+          ringKey: const Key('quest-filter-kappa-ring'),
           child: AppChip(
-            key: const Key('quest-view-catalog'),
-            label: 'Catalog',
-            selected: view == _QuestViewMode.catalog,
-            onTap: () => onChanged(_QuestViewMode.catalog),
+            key: const Key('quest-filter-kappa'),
+            label: 'Kappa',
+            selected: kappa,
+            onTap: () => onKappaChanged(!kappa),
           ),
         ),
         AppFocusRing(
-          borderRadius: BorderRadius.circular(AppTokens.of(context).radiusPill),
-          focusKey: const Key('quest-view-available-focus'),
-          ringKey: const Key('quest-view-available-ring'),
+          borderRadius: BorderRadius.circular(tokens.radiusPill),
+          focusKey: const Key('quest-filter-lightkeeper-focus'),
+          ringKey: const Key('quest-filter-lightkeeper-ring'),
           child: AppChip(
-            key: const Key('quest-view-available'),
-            label: 'Available',
-            selected: view == _QuestViewMode.available,
-            onTap: () => onChanged(_QuestViewMode.available),
+            key: const Key('quest-filter-lightkeeper'),
+            label: 'Lightkeeper',
+            selected: lightkeeper,
+            onTap: () => onLightkeeperChanged(!lightkeeper),
           ),
         ),
       ],
@@ -1283,6 +1557,78 @@ class _LoadMoreFooter extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// An empty derived segment.
+class _SegmentEmptyState extends StatelessWidget {
+  const _SegmentEmptyState({
+    required this.segment,
+    required this.onOpenCatalog,
+  });
+
+  final QuestSegment segment;
+  final VoidCallback onOpenCatalog;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = AppTokens.of(context);
+    final (headline, detail) = switch (segment) {
+      QuestSegment.completed => (
+        'Nothing is completed yet.',
+        'Mark a quest completed from its detail pane and it moves here.',
+      ),
+      QuestSegment.locked => (
+        'Nothing is locked.',
+        'Every quest is available, in progress or completed.',
+      ),
+      QuestSegment.ignored => (
+        'No quests are ignored.',
+        'Ignoring a quest hides it from the other derived segments and the '
+            'map counts while keeping its recorded progress.',
+      ),
+      _ => (
+        'No quests in this segment.',
+        'Choose another segment or open the catalog.',
+      ),
+    };
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: Column(
+          key: Key('quest-${segment.name}-empty'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.filter_alt_off_outlined, size: 48, color: tokens.dim),
+            SizedBox(height: tokens.spaceMd),
+            Text(
+              headline,
+              key: Key('quest-${segment.name}-empty-title'),
+              textAlign: TextAlign.center,
+              style: tokens.h2Style,
+            ),
+            SizedBox(height: tokens.spaceXs),
+            Text(
+              detail,
+              textAlign: TextAlign.center,
+              style: tokens.bodyStyle.copyWith(color: tokens.muted),
+            ),
+            SizedBox(height: tokens.spaceLg),
+            AppFocusRing(
+              borderRadius: BorderRadius.circular(tokens.radiusSm),
+              focusKey: Key('quest-${segment.name}-open-catalog-focus'),
+              ringKey: Key('quest-${segment.name}-open-catalog-ring'),
+              child: AppButton(
+                key: Key('quest-${segment.name}-open-catalog'),
+                label: 'Open catalog',
+                variant: AppButtonVariant.secondary,
+                onPressed: onOpenCatalog,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

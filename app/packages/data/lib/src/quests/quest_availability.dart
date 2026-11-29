@@ -226,6 +226,8 @@ final class QuestStatus {
     required this.minPlayerLevel,
     required this.experience,
     required this.kappaRequired,
+    required this.lightkeeperRequired,
+    required this.ignored,
     required this.availability,
     required this.recordedState,
     required this.reasons,
@@ -248,6 +250,18 @@ final class QuestStatus {
 
   /// Whether the quest counts towards the Kappa container.
   final bool kappaRequired;
+
+  /// Whether the bundle payload marks the quest as Lightkeeper-required.
+  ///
+  /// Read from `tasks.payload`, not a dedicated ingested column, because the
+  /// availability engine already decodes that record.
+  final bool lightkeeperRequired;
+
+  /// Whether the profile ignores the quest in derived views.
+  ///
+  /// Ignoring never changes [recordedState], [availability] or objective
+  /// counts; it only removes the quest from the derived segments and counts.
+  final bool ignored;
 
   final QuestAvailability availability;
 
@@ -307,6 +321,8 @@ final class QuestStatus {
     minPlayerLevel: minPlayerLevel,
     experience: experience,
     kappaRequired: kappaRequired,
+    lightkeeperRequired: lightkeeperRequired,
+    ignored: ignored,
     progressState: recordedState,
   );
 
