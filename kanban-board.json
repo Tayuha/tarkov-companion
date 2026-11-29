@@ -2162,15 +2162,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 5,
+      "categoryID": "done",
+      "position": 102,
       "tagIDs": [
         "tag_implementation",
         "tag_data"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "Merged from feat-map-view; production wiring added in 7df6edf. See docs/maps.md.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
+      "updatedAt": 1795988647215,
       "archived": false
     },
     {
@@ -2182,15 +2182,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 6,
+      "categoryID": "done",
+      "position": 103,
       "tagIDs": [
         "tag_implementation",
         "tag_data"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "Merged from feat-map-view; production wiring added in 7df6edf. See docs/maps.md.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
+      "updatedAt": 1795988647215,
       "archived": false
     },
     {
@@ -2202,15 +2202,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 7,
+      "categoryID": "done",
+      "position": 104,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "Merged from feat-map-view; production wiring added in 7df6edf. See docs/maps.md.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
+      "updatedAt": 1795988647215,
       "archived": false
     },
     {
@@ -2222,16 +2222,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 8,
+      "categoryID": "done",
+      "position": 105,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "Merged from feat-map-view; production wiring added in 7df6edf. See docs/maps.md.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
+      "updatedAt": 1795988647215,
       "archived": false
     },
     {
@@ -2243,16 +2243,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 9,
+      "categoryID": "done",
+      "position": 106,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "Merged from feat-map-view; production wiring added in 7df6edf. See docs/maps.md.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
+      "updatedAt": 1795988647215,
       "archived": false
     },
     {
@@ -2264,15 +2264,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 10,
+      "categoryID": "done",
+      "position": 107,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "Merged from feat-map-view; production wiring added in 7df6edf. See docs/maps.md.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
+      "updatedAt": 1795988647215,
       "archived": false
     },
     {
@@ -2290,9 +2290,9 @@
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "Next: embed the map plot in the quest detail as the location panel, after the workspace merge.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
+      "updatedAt": 1795988647215,
       "archived": false
     },
     {
@@ -2304,15 +2304,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 12,
+      "categoryID": "done",
+      "position": 108,
       "tagIDs": [
         "tag_implementation",
         "tag_data"
       ],
-      "notes": "OpenSpec change quests-and-maps. See openspec/changes/quests-and-maps/{tasks,design}.md.",
+      "notes": "Merged from feat-map-view; production wiring added in 7df6edf. See docs/maps.md.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795987735050,
+      "updatedAt": 1795988647215,
       "archived": false
     },
     {
