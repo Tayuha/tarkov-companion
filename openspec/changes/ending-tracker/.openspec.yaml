@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-29
+goal: Add an Endings tab with the tasks and activities for Survivor, Savior,
+  Fallen and Debtor, persisted per profile
