@@ -57,6 +57,7 @@
 
 ## Font
 
-Bender ships under a commercial MyFonts licence that forbids embedding it in software products. It
-cannot be bundled in this MIT app without a separate licence. The design keeps Fira Sans Condensed
-until an OFL substitute is chosen; see the handoff note.
+Bender is distributed by the foundry on 1001fonts under the **SIL Open Font License 1.1**, which
+permits embedding and bundling with software provided the licence accompanies the font. The app
+bundles Bender Regular/Bold/Black for UI and display type and keeps DejaVu Sans Mono for data. The
+MyFonts listing is a separate commercial distribution and is not used.

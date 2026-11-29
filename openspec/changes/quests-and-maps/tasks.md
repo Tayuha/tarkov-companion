@@ -39,5 +39,5 @@
 
 ## 4. Deferred
 
-- [ ] 4.1 Font: choose an embeddable substitute or buy an app licence for Bender; blocked on a licence
-  decision, so no font files are added yet
+- [ ] 4.1 Bundle Bender Regular/Bold/Black under the OFL 1.1 distribution, update the theme family,
+  licence notices and goldens, verified by font-loading tests and overflow checks
