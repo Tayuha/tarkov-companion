@@ -41,6 +41,6 @@ These statements match `NOTICE` and the data-bundle contract in
 
 `app/packages/features/test/about/about_screen_test.dart` checks the rendered
 values for a complete bundle and for a session with no applied data, then
-compares a golden at 900×1400 with the bundled Fira Sans Condensed and DejaVu
+compares a golden at 900×1400 with the bundled Bender and DejaVu
 Sans Mono fonts and Material Icons loaded by
 `test/theme/support/load_fonts.dart`.

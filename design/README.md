@@ -109,7 +109,7 @@ adds data columns and increases the Inspector rather than enlarging every row.
 
 ### Type
 
-- **UI/display:** Fira Sans Condensed (Bold, SemiBold, Regular).
+- **UI/display:** Bender (Black, Bold, Regular) — OFL 1.1, bundled in the app.
 - **Data:** DejaVu Sans Mono (prices, levels, counts, deltas, labels).
 - Labels are 7–9 px mono, uppercase, ~1.2 tracking.
 - Numbers always carry their sign or currency; never colour alone.
