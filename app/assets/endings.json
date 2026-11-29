@@ -1,0 +1,836 @@
+{
+  "source": "https://www.tarkovproject.app/en/storyline",
+  "sourceName": "TarkovProject",
+  "attribution": "Ending summaries adapted from the public TarkovProject storyline guide.",
+  "endings": [
+    {
+      "id": "survivor",
+      "name": "Survivor",
+      "tagline": "Take the money and leave through the Terminal.",
+      "allies": [
+        "Prapor"
+      ],
+      "summary": "Keep or hand over the case, pay Prapor, and unlock the Terminal route.",
+      "sourceUrl": "https://www.tarkovproject.app/en/storyline/survivor",
+      "phases": [
+        {
+          "id": "prep",
+          "name": "Preparation and case",
+          "steps": [
+            {
+              "id": "survivor-prep-1",
+              "title": "Start with The Ticket"
+            },
+            {
+              "id": "survivor-prep-2",
+              "title": "Build Intelligence and contact Kerman"
+            },
+            {
+              "id": "survivor-prep-3",
+              "title": "Await contact and talk to Prapor"
+            },
+            {
+              "id": "survivor-prep-4",
+              "title": "Find compromising material on Prapor"
+            },
+            {
+              "id": "survivor-prep-5",
+              "title": "Unlock access to Lightkeeper"
+            },
+            {
+              "id": "survivor-prep-6",
+              "title": "Talk to Lightkeeper"
+            },
+            {
+              "id": "survivor-prep-7",
+              "title": "Fire a yellow flare in front of ULTRA"
+            },
+            {
+              "id": "survivor-prep-8",
+              "title": "Eliminate 15 targets without dying"
+            },
+            {
+              "id": "survivor-prep-9",
+              "title": "Recover the case from Lightkeeper"
+            },
+            {
+              "id": "survivor-prep-10",
+              "title": "Prepare to open the case"
+            },
+            {
+              "id": "survivor-prep-11",
+              "title": "Craft the case opening · 25h"
+            },
+            {
+              "id": "survivor-prep-12",
+              "title": "Open the case and take the card and manual"
+            }
+          ]
+        },
+        {
+          "id": "keycard",
+          "name": "Keycard and decisions",
+          "steps": [
+            {
+              "id": "survivor-keycard-1",
+              "title": "Decline Kerman's partnership"
+            }
+          ]
+        },
+        {
+          "id": "req",
+          "name": "Ending requirements",
+          "steps": [
+            {
+              "id": "survivor-req-1",
+              "title": "Go to the port entrance on Shoreline"
+            },
+            {
+              "id": "survivor-req-2",
+              "title": "Ask Prapor for help after the card fails"
+            },
+            {
+              "id": "survivor-req-3",
+              "title": "Hand 300 million roubles to Prapor"
+            },
+            {
+              "id": "survivor-req-4",
+              "title": "Receive Prapor's letter"
+            },
+            {
+              "id": "survivor-req-5",
+              "title": "Unlock Easy Way"
+            }
+          ]
+        },
+        {
+          "id": "escape",
+          "name": "Escape attempt",
+          "steps": [
+            {
+              "id": "survivor-escape-1",
+              "title": "Start the Terminal escape · 21:00–6:00"
+            },
+            {
+              "id": "survivor-escape-2",
+              "title": "Authorised port access"
+            },
+            {
+              "id": "survivor-escape-3",
+              "title": "Security search"
+            },
+            {
+              "id": "survivor-escape-4",
+              "title": "Find the armory and recover your gear"
+            },
+            {
+              "id": "survivor-escape-5",
+              "title": "Black Division card at the service passage"
+            },
+            {
+              "id": "survivor-escape-6",
+              "title": "Cross the administrative building"
+            },
+            {
+              "id": "survivor-escape-7",
+              "title": "Open the fuel depot gate"
+            },
+            {
+              "id": "survivor-escape-8",
+              "title": "Restore power at the pumping station"
+            },
+            {
+              "id": "survivor-escape-9",
+              "title": "Pier key and path choice"
+            },
+            {
+              "id": "survivor-escape-10",
+              "title": "Extract on the Zubr Boat within three minutes"
+            }
+          ]
+        },
+        {
+          "id": "final",
+          "name": "Ending and rewards",
+          "steps": [
+            {
+              "id": "survivor-final-1",
+              "title": "Escape as Survivor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "savior",
+      "name": "Savior",
+      "tagline": "Gather the evidence and expose TerraGroup.",
+      "allies": [
+        "Mr. Kerman",
+        "Fence"
+      ],
+      "summary": "Work with Kerman, pay 40 BTC, deliver 8 of 9 major evidence items, and reach 4.0 Fence reputation.",
+      "sourceUrl": "https://www.tarkovproject.app/en/storyline/savior",
+      "phases": [
+        {
+          "id": "prep",
+          "name": "Preparation and case",
+          "steps": [
+            {
+              "id": "savior-prep-1",
+              "title": "Start with The Ticket"
+            },
+            {
+              "id": "savior-prep-2",
+              "title": "Build Intelligence and contact Kerman"
+            },
+            {
+              "id": "savior-prep-3",
+              "title": "Await contact and talk to Prapor"
+            },
+            {
+              "id": "savior-prep-4",
+              "title": "Find compromising material on Prapor"
+            },
+            {
+              "id": "savior-prep-5",
+              "title": "Unlock access to Lightkeeper"
+            },
+            {
+              "id": "savior-prep-6",
+              "title": "Talk to Lightkeeper"
+            },
+            {
+              "id": "savior-prep-7",
+              "title": "Fire a yellow flare in front of ULTRA"
+            },
+            {
+              "id": "savior-prep-8",
+              "title": "Eliminate 15 targets without dying"
+            },
+            {
+              "id": "savior-prep-9",
+              "title": "Recover the case from Lightkeeper"
+            },
+            {
+              "id": "savior-prep-10",
+              "title": "Prepare to open the case"
+            },
+            {
+              "id": "savior-prep-11",
+              "title": "Craft the case opening · 25h"
+            },
+            {
+              "id": "savior-prep-12",
+              "title": "Open the case and take the card and manual"
+            }
+          ]
+        },
+        {
+          "id": "keycard",
+          "name": "Keycard and decisions",
+          "steps": [
+            {
+              "id": "savior-keycard-1",
+              "title": "Work with Kerman"
+            },
+            {
+              "id": "savior-keycard-2",
+              "title": "Find the Masterkeycard and RFID device"
+            },
+            {
+              "id": "savior-keycard-3",
+              "title": "Stay 30 cumulative minutes in the Lab"
+            },
+            {
+              "id": "savior-keycard-4",
+              "title": "Talk to Mechanic about the RFID device"
+            },
+            {
+              "id": "savior-keycard-5",
+              "title": "Wait for Mechanic · 6–12h"
+            },
+            {
+              "id": "savior-keycard-6",
+              "title": "Pay 40 Bitcoins to Mechanic"
+            },
+            {
+              "id": "savior-keycard-7",
+              "title": "Visit Elektronik's apartment"
+            },
+            {
+              "id": "savior-keycard-8",
+              "title": "Activate the case's RFID card"
+            },
+            {
+              "id": "savior-keycard-9",
+              "title": "Process the RFID card · 23h30"
+            },
+            {
+              "id": "savior-keycard-10",
+              "title": "Go to the port entrance on Shoreline"
+            }
+          ]
+        },
+        {
+          "id": "req",
+          "name": "Ending requirements",
+          "steps": [
+            {
+              "id": "savior-req-1",
+              "title": "Help Kerman gather all the evidence"
+            },
+            {
+              "id": "savior-req-2",
+              "title": "Listen to the recordings and read the notes"
+            },
+            {
+              "id": "savior-req-3",
+              "title": "Hand over 8 of the 9 major evidence items"
+            },
+            {
+              "id": "savior-req-4",
+              "title": "Confirm the evidence with Kerman"
+            },
+            {
+              "id": "savior-req-5",
+              "title": "Wait for Fence · 12–24h"
+            },
+            {
+              "id": "savior-req-6",
+              "title": "Receive Fence's contact"
+            },
+            {
+              "id": "savior-req-7",
+              "title": "Reach 4.0 reputation with Fence"
+            },
+            {
+              "id": "savior-req-8",
+              "title": "Use the co-op extraction with a Scav"
+            },
+            {
+              "id": "savior-req-9",
+              "title": "Reach 0.4 reputation with the BTR driver"
+            },
+            {
+              "id": "savior-req-10",
+              "title": "Report to Fence and receive the codes"
+            },
+            {
+              "id": "savior-req-11",
+              "title": "Build Solar Power"
+            },
+            {
+              "id": "savior-req-12",
+              "title": "Finish Solar Power"
+            },
+            {
+              "id": "savior-req-13",
+              "title": "Craft the final Terminal card"
+            }
+          ]
+        },
+        {
+          "id": "escape",
+          "name": "Escape attempt",
+          "steps": [
+            {
+              "id": "savior-escape-1",
+              "title": "Start the Terminal escape · 21:00–6:00"
+            },
+            {
+              "id": "savior-escape-2",
+              "title": "Authorised port access"
+            },
+            {
+              "id": "savior-escape-3",
+              "title": "Security search"
+            },
+            {
+              "id": "savior-escape-4",
+              "title": "Find the armory and recover your gear"
+            },
+            {
+              "id": "savior-escape-5",
+              "title": "Black Division card at the service passage"
+            },
+            {
+              "id": "savior-escape-6",
+              "title": "Cross the administrative building"
+            },
+            {
+              "id": "savior-escape-7",
+              "title": "Open the fuel depot gate"
+            },
+            {
+              "id": "savior-escape-8",
+              "title": "Restore power at the pumping station"
+            },
+            {
+              "id": "savior-escape-9",
+              "title": "Pier key and path choice"
+            },
+            {
+              "id": "savior-escape-10",
+              "title": "Extract on the Zubr Boat within three minutes"
+            }
+          ]
+        },
+        {
+          "id": "final",
+          "name": "Ending and rewards",
+          "steps": [
+            {
+              "id": "savior-final-1",
+              "title": "Escape as Savior"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fallen",
+      "name": "Fallen",
+      "tagline": "Break with Kerman and pay Prapor for a way out.",
+      "allies": [
+        "Prapor"
+      ],
+      "summary": "Work with Kerman, then refuse or fail to finish helping him, and pay Prapor 1 million USD.",
+      "sourceUrl": "https://www.tarkovproject.app/en/storyline/fallen",
+      "phases": [
+        {
+          "id": "prep",
+          "name": "Preparation and case",
+          "steps": [
+            {
+              "id": "fallen-prep-1",
+              "title": "Start with The Ticket"
+            },
+            {
+              "id": "fallen-prep-2",
+              "title": "Build Intelligence and contact Kerman"
+            },
+            {
+              "id": "fallen-prep-3",
+              "title": "Await contact and talk to Prapor"
+            },
+            {
+              "id": "fallen-prep-4",
+              "title": "Find compromising material on Prapor"
+            },
+            {
+              "id": "fallen-prep-5",
+              "title": "Unlock access to Lightkeeper"
+            },
+            {
+              "id": "fallen-prep-6",
+              "title": "Talk to Lightkeeper"
+            },
+            {
+              "id": "fallen-prep-7",
+              "title": "Fire a yellow flare in front of ULTRA"
+            },
+            {
+              "id": "fallen-prep-8",
+              "title": "Eliminate 15 targets without dying"
+            },
+            {
+              "id": "fallen-prep-9",
+              "title": "Recover the case from Lightkeeper"
+            },
+            {
+              "id": "fallen-prep-10",
+              "title": "Prepare to open the case"
+            },
+            {
+              "id": "fallen-prep-11",
+              "title": "Craft the case opening · 25h"
+            },
+            {
+              "id": "fallen-prep-12",
+              "title": "Open the case and take the card and manual"
+            }
+          ]
+        },
+        {
+          "id": "keycard",
+          "name": "Keycard and decisions",
+          "steps": [
+            {
+              "id": "fallen-keycard-1",
+              "title": "Work with Kerman"
+            },
+            {
+              "id": "fallen-keycard-2",
+              "title": "Find the Masterkeycard and RFID device"
+            },
+            {
+              "id": "fallen-keycard-3",
+              "title": "Stay 30 cumulative minutes in the Lab"
+            },
+            {
+              "id": "fallen-keycard-4",
+              "title": "Talk to Mechanic about the RFID device"
+            },
+            {
+              "id": "fallen-keycard-5",
+              "title": "Wait for Mechanic · 6–12h"
+            },
+            {
+              "id": "fallen-keycard-6",
+              "title": "Pay 40 Bitcoins to Mechanic"
+            },
+            {
+              "id": "fallen-keycard-7",
+              "title": "Visit Elektronik's apartment"
+            },
+            {
+              "id": "fallen-keycard-8",
+              "title": "Activate the case's RFID card"
+            },
+            {
+              "id": "fallen-keycard-9",
+              "title": "Process the RFID card · 23h30"
+            },
+            {
+              "id": "fallen-keycard-10",
+              "title": "Go to the port entrance on Shoreline"
+            }
+          ]
+        },
+        {
+          "id": "req",
+          "name": "Ending requirements",
+          "steps": [
+            {
+              "id": "fallen-req-1",
+              "title": "Decline to continue the evidence search"
+            },
+            {
+              "id": "fallen-req-2",
+              "title": "Unlock Enough of your Games!"
+            },
+            {
+              "id": "fallen-req-3",
+              "title": "Talk to Prapor"
+            },
+            {
+              "id": "fallen-req-4",
+              "title": "Continue after recovering the case from Lightkeeper"
+            },
+            {
+              "id": "fallen-req-5",
+              "title": "Retrieve the dangerous cargo on Reserve · RB-PKPTS"
+            },
+            {
+              "id": "fallen-req-6",
+              "title": "Hand 1 million dollars to Prapor"
+            },
+            {
+              "id": "fallen-req-7",
+              "title": "Unlock Will it Blow?"
+            },
+            {
+              "id": "fallen-req-8",
+              "title": "Wait for Prapor · 18–24h"
+            },
+            {
+              "id": "fallen-req-9",
+              "title": "Receive the pendrive with Prapor's hash code"
+            },
+            {
+              "id": "fallen-req-10",
+              "title": "Build Solar Power"
+            },
+            {
+              "id": "fallen-req-11",
+              "title": "Finish Solar Power"
+            },
+            {
+              "id": "fallen-req-12",
+              "title": "Craft the final Terminal card"
+            }
+          ]
+        },
+        {
+          "id": "escape",
+          "name": "Escape attempt",
+          "steps": [
+            {
+              "id": "fallen-escape-1",
+              "title": "Start the Terminal escape · 21:00–6:00"
+            },
+            {
+              "id": "fallen-escape-2",
+              "title": "Authorised port access"
+            },
+            {
+              "id": "fallen-escape-3",
+              "title": "Security search"
+            },
+            {
+              "id": "fallen-escape-4",
+              "title": "Find the armory and recover your gear"
+            },
+            {
+              "id": "fallen-escape-5",
+              "title": "Black Division card at the service passage"
+            },
+            {
+              "id": "fallen-escape-6",
+              "title": "Cross the administrative building"
+            },
+            {
+              "id": "fallen-escape-7",
+              "title": "Open the fuel depot gate"
+            },
+            {
+              "id": "fallen-escape-8",
+              "title": "Restore power at the pumping station"
+            },
+            {
+              "id": "fallen-escape-9",
+              "title": "Pier key and path choice"
+            },
+            {
+              "id": "fallen-escape-10",
+              "title": "Extract on the Zubr Boat within three minutes"
+            }
+          ]
+        },
+        {
+          "id": "final",
+          "name": "Ending and rewards",
+          "steps": [
+            {
+              "id": "fallen-final-1",
+              "title": "Escape as Fallen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "debtor",
+      "name": "Debtor",
+      "tagline": "Hand over part of the evidence and settle your debt with Lightkeeper.",
+      "allies": [
+        "Lightkeeper"
+      ],
+      "summary": "Work with Kerman, hand over 2 major evidence items, then complete Lightkeeper's tasks for the Terminal card.",
+      "sourceUrl": "https://www.tarkovproject.app/en/storyline/debtor",
+      "phases": [
+        {
+          "id": "prep",
+          "name": "Preparation and case",
+          "steps": [
+            {
+              "id": "debtor-prep-1",
+              "title": "Start with The Ticket"
+            },
+            {
+              "id": "debtor-prep-2",
+              "title": "Build Intelligence and contact Kerman"
+            },
+            {
+              "id": "debtor-prep-3",
+              "title": "Await contact and talk to Prapor"
+            },
+            {
+              "id": "debtor-prep-4",
+              "title": "Find compromising material on Prapor"
+            },
+            {
+              "id": "debtor-prep-5",
+              "title": "Unlock access to Lightkeeper"
+            },
+            {
+              "id": "debtor-prep-6",
+              "title": "Talk to Lightkeeper"
+            },
+            {
+              "id": "debtor-prep-7",
+              "title": "Fire a yellow flare in front of ULTRA"
+            },
+            {
+              "id": "debtor-prep-8",
+              "title": "Eliminate 15 targets without dying"
+            },
+            {
+              "id": "debtor-prep-9",
+              "title": "Recover the case from Lightkeeper"
+            },
+            {
+              "id": "debtor-prep-10",
+              "title": "Prepare to open the case"
+            },
+            {
+              "id": "debtor-prep-11",
+              "title": "Craft the case opening · 25h"
+            },
+            {
+              "id": "debtor-prep-12",
+              "title": "Open the case and take the card and manual"
+            }
+          ]
+        },
+        {
+          "id": "keycard",
+          "name": "Keycard and decisions",
+          "steps": [
+            {
+              "id": "debtor-keycard-1",
+              "title": "Work with Kerman"
+            },
+            {
+              "id": "debtor-keycard-2",
+              "title": "Find the Masterkeycard and RFID device"
+            },
+            {
+              "id": "debtor-keycard-3",
+              "title": "Stay 30 cumulative minutes in the Lab"
+            },
+            {
+              "id": "debtor-keycard-4",
+              "title": "Talk to Mechanic about the RFID device"
+            },
+            {
+              "id": "debtor-keycard-5",
+              "title": "Wait for Mechanic · 6–12h"
+            },
+            {
+              "id": "debtor-keycard-6",
+              "title": "Pay 40 Bitcoins to Mechanic"
+            },
+            {
+              "id": "debtor-keycard-7",
+              "title": "Visit Elektronik's apartment"
+            },
+            {
+              "id": "debtor-keycard-8",
+              "title": "Activate the case's RFID card"
+            },
+            {
+              "id": "debtor-keycard-9",
+              "title": "Process the RFID card · 23h30"
+            },
+            {
+              "id": "debtor-keycard-10",
+              "title": "Go to the port entrance on Shoreline"
+            }
+          ]
+        },
+        {
+          "id": "req",
+          "name": "Ending requirements",
+          "steps": [
+            {
+              "id": "debtor-req-1",
+              "title": "Help Kerman partially"
+            },
+            {
+              "id": "debtor-req-2",
+              "title": "Hand 2 major evidence items to Kerman"
+            },
+            {
+              "id": "debtor-req-3",
+              "title": "Unlock U Turn"
+            },
+            {
+              "id": "debtor-req-4",
+              "title": "Talk to Lightkeeper"
+            },
+            {
+              "id": "debtor-req-5",
+              "title": "Find 5 topographic recommendations"
+            },
+            {
+              "id": "debtor-req-6",
+              "title": "Process the maps · 6h"
+            },
+            {
+              "id": "debtor-req-7",
+              "title": "Bring the special pendrive with the Hashmail"
+            },
+            {
+              "id": "debtor-req-8",
+              "title": "Eliminate 30 PMCs on Woods"
+            },
+            {
+              "id": "debtor-req-9",
+              "title": "Hand over 100 PMC dogtags"
+            },
+            {
+              "id": "debtor-req-10",
+              "title": "Collect the marked-room amulets"
+            },
+            {
+              "id": "debtor-req-11",
+              "title": "Deposit the amulets in the Shared Bedroom"
+            },
+            {
+              "id": "debtor-req-12",
+              "title": "Receive Lightkeeper's Terminal card"
+            }
+          ]
+        },
+        {
+          "id": "escape",
+          "name": "Escape attempt",
+          "steps": [
+            {
+              "id": "debtor-escape-1",
+              "title": "Start the Terminal escape · 21:00–6:00"
+            },
+            {
+              "id": "debtor-escape-2",
+              "title": "Authorised port access"
+            },
+            {
+              "id": "debtor-escape-3",
+              "title": "Security search"
+            },
+            {
+              "id": "debtor-escape-4",
+              "title": "Find the armory and recover your gear"
+            },
+            {
+              "id": "debtor-escape-5",
+              "title": "Black Division card at the service passage"
+            },
+            {
+              "id": "debtor-escape-6",
+              "title": "Cross the administrative building"
+            },
+            {
+              "id": "debtor-escape-7",
+              "title": "Open the fuel depot gate"
+            },
+            {
+              "id": "debtor-escape-8",
+              "title": "Restore power at the pumping station"
+            },
+            {
+              "id": "debtor-escape-9",
+              "title": "Pier key and path choice"
+            },
+            {
+              "id": "debtor-escape-10",
+              "title": "Extract on the Zubr Boat within three minutes"
+            }
+          ]
+        },
+        {
+          "id": "final",
+          "name": "Ending and rewards",
+          "steps": [
+            {
+              "id": "debtor-final-1",
+              "title": "Escape as Debtor"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

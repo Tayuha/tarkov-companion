@@ -6687,6 +6687,381 @@ class ObjectiveProgressCompanion
   }
 }
 
+class $EndingProgressTable extends EndingProgress
+    with TableInfo<$EndingProgressTable, EndingProgressEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EndingProgressTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profileId',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES profiles (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _endingIdMeta = const VerificationMeta(
+    'endingId',
+  );
+  @override
+  late final GeneratedColumn<String> endingId = GeneratedColumn<String>(
+    'endingId',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stepIdMeta = const VerificationMeta('stepId');
+  @override
+  late final GeneratedColumn<String> stepId = GeneratedColumn<String>(
+    'stepId',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _doneMeta = const VerificationMeta('done');
+  @override
+  late final GeneratedColumn<bool> done = GeneratedColumn<bool>(
+    'done',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("done" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updatedAt',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    profileId,
+    endingId,
+    stepId,
+    done,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'endingProgress';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EndingProgressEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profileId')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profileId']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('endingId')) {
+      context.handle(
+        _endingIdMeta,
+        endingId.isAcceptableOrUnknown(data['endingId']!, _endingIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endingIdMeta);
+    }
+    if (data.containsKey('stepId')) {
+      context.handle(
+        _stepIdMeta,
+        stepId.isAcceptableOrUnknown(data['stepId']!, _stepIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stepIdMeta);
+    }
+    if (data.containsKey('done')) {
+      context.handle(
+        _doneMeta,
+        done.isAcceptableOrUnknown(data['done']!, _doneMeta),
+      );
+    }
+    if (data.containsKey('updatedAt')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updatedAt']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {profileId, endingId, stepId};
+  @override
+  EndingProgressEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EndingProgressEntry(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profileId'],
+      )!,
+      endingId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}endingId'],
+      )!,
+      stepId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stepId'],
+      )!,
+      done: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}done'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updatedAt'],
+      )!,
+    );
+  }
+
+  @override
+  $EndingProgressTable createAlias(String alias) {
+    return $EndingProgressTable(attachedDatabase, alias);
+  }
+}
+
+class EndingProgressEntry extends DataClass
+    implements Insertable<EndingProgressEntry> {
+  final String profileId;
+
+  /// Stable ending id from `app/assets/endings.json`.
+  final String endingId;
+
+  /// Stable step id from `app/assets/endings.json`.
+  final String stepId;
+
+  /// Always `true` today; kept so a future state can distinguish a recorded
+  /// step without deleting the row.
+  final bool done;
+  final DateTime updatedAt;
+  const EndingProgressEntry({
+    required this.profileId,
+    required this.endingId,
+    required this.stepId,
+    required this.done,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profileId'] = Variable<String>(profileId);
+    map['endingId'] = Variable<String>(endingId);
+    map['stepId'] = Variable<String>(stepId);
+    map['done'] = Variable<bool>(done);
+    map['updatedAt'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  EndingProgressCompanion toCompanion(bool nullToAbsent) {
+    return EndingProgressCompanion(
+      profileId: Value(profileId),
+      endingId: Value(endingId),
+      stepId: Value(stepId),
+      done: Value(done),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory EndingProgressEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EndingProgressEntry(
+      profileId: serializer.fromJson<String>(json['profileId']),
+      endingId: serializer.fromJson<String>(json['endingId']),
+      stepId: serializer.fromJson<String>(json['stepId']),
+      done: serializer.fromJson<bool>(json['done']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
+      'endingId': serializer.toJson<String>(endingId),
+      'stepId': serializer.toJson<String>(stepId),
+      'done': serializer.toJson<bool>(done),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  EndingProgressEntry copyWith({
+    String? profileId,
+    String? endingId,
+    String? stepId,
+    bool? done,
+    DateTime? updatedAt,
+  }) => EndingProgressEntry(
+    profileId: profileId ?? this.profileId,
+    endingId: endingId ?? this.endingId,
+    stepId: stepId ?? this.stepId,
+    done: done ?? this.done,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  EndingProgressEntry copyWithCompanion(EndingProgressCompanion data) {
+    return EndingProgressEntry(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      endingId: data.endingId.present ? data.endingId.value : this.endingId,
+      stepId: data.stepId.present ? data.stepId.value : this.stepId,
+      done: data.done.present ? data.done.value : this.done,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EndingProgressEntry(')
+          ..write('profileId: $profileId, ')
+          ..write('endingId: $endingId, ')
+          ..write('stepId: $stepId, ')
+          ..write('done: $done, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(profileId, endingId, stepId, done, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EndingProgressEntry &&
+          other.profileId == this.profileId &&
+          other.endingId == this.endingId &&
+          other.stepId == this.stepId &&
+          other.done == this.done &&
+          other.updatedAt == this.updatedAt);
+}
+
+class EndingProgressCompanion extends UpdateCompanion<EndingProgressEntry> {
+  final Value<String> profileId;
+  final Value<String> endingId;
+  final Value<String> stepId;
+  final Value<bool> done;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const EndingProgressCompanion({
+    this.profileId = const Value.absent(),
+    this.endingId = const Value.absent(),
+    this.stepId = const Value.absent(),
+    this.done = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EndingProgressCompanion.insert({
+    required String profileId,
+    required String endingId,
+    required String stepId,
+    this.done = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId),
+       endingId = Value(endingId),
+       stepId = Value(stepId),
+       updatedAt = Value(updatedAt);
+  static Insertable<EndingProgressEntry> custom({
+    Expression<String>? profileId,
+    Expression<String>? endingId,
+    Expression<String>? stepId,
+    Expression<bool>? done,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profileId': profileId,
+      if (endingId != null) 'endingId': endingId,
+      if (stepId != null) 'stepId': stepId,
+      if (done != null) 'done': done,
+      if (updatedAt != null) 'updatedAt': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EndingProgressCompanion copyWith({
+    Value<String>? profileId,
+    Value<String>? endingId,
+    Value<String>? stepId,
+    Value<bool>? done,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return EndingProgressCompanion(
+      profileId: profileId ?? this.profileId,
+      endingId: endingId ?? this.endingId,
+      stepId: stepId ?? this.stepId,
+      done: done ?? this.done,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profileId'] = Variable<String>(profileId.value);
+    }
+    if (endingId.present) {
+      map['endingId'] = Variable<String>(endingId.value);
+    }
+    if (stepId.present) {
+      map['stepId'] = Variable<String>(stepId.value);
+    }
+    if (done.present) {
+      map['done'] = Variable<bool>(done.value);
+    }
+    if (updatedAt.present) {
+      map['updatedAt'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EndingProgressCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('endingId: $endingId, ')
+          ..write('stepId: $stepId, ')
+          ..write('done: $done, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AppSettingsTable extends AppSettings
     with TableInfo<$AppSettingsTable, AppSetting> {
   @override
@@ -6920,6 +7295,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $QuestProgressTable questProgress = $QuestProgressTable(this);
   late final $ObjectiveProgressTable objectiveProgress =
       $ObjectiveProgressTable(this);
+  late final $EndingProgressTable endingProgress = $EndingProgressTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final Index itemsNormalizedName = Index(
     'itemsNormalizedName',
@@ -7011,6 +7387,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     profiles,
     questProgress,
     objectiveProgress,
+    endingProgress,
     appSettings,
     itemsNormalizedName,
     itemsLastLowPrice,
@@ -7066,6 +7443,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('objectiveProgress', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'profiles',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('endingProgress', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -10779,6 +11163,24 @@ final class $$ProfilesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$EndingProgressTable, List<EndingProgressEntry>>
+  _endingProgressRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.endingProgress,
+    aliasName: 'profiles__id__endingProgress__profileId',
+  );
+
+  $$EndingProgressTableProcessedTableManager get endingProgressRefs {
+    final manager = $$EndingProgressTableTableManager(
+      $_db,
+      $_db.endingProgress,
+    ).filter((f) => f.profileId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_endingProgressRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ProfilesTableFilterComposer
@@ -10856,6 +11258,31 @@ class $$ProfilesTableFilterComposer
           }) => $$ObjectiveProgressTableFilterComposer(
             $db: $db,
             $table: $db.objectiveProgress,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> endingProgressRefs(
+    Expression<bool> Function($$EndingProgressTableFilterComposer f) f,
+  ) {
+    final $$EndingProgressTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.endingProgress,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EndingProgressTableFilterComposer(
+            $db: $db,
+            $table: $db.endingProgress,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -10977,6 +11404,31 @@ class $$ProfilesTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> endingProgressRefs<T extends Object>(
+    Expression<T> Function($$EndingProgressTableAnnotationComposer a) f,
+  ) {
+    final $$EndingProgressTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.endingProgress,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EndingProgressTableAnnotationComposer(
+            $db: $db,
+            $table: $db.endingProgress,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProfilesTableTableManager
@@ -10995,6 +11447,7 @@ class $$ProfilesTableTableManager
           PrefetchHooks Function({
             bool questProgressRefs,
             bool objectiveProgressRefs,
+            bool endingProgressRefs,
           })
         > {
   $$ProfilesTableTableManager(_$AppDatabase db, $ProfilesTable table)
@@ -11049,12 +11502,17 @@ class $$ProfilesTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({questProgressRefs = false, objectiveProgressRefs = false}) {
+              ({
+                questProgressRefs = false,
+                objectiveProgressRefs = false,
+                endingProgressRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (questProgressRefs) db.questProgress,
                     if (objectiveProgressRefs) db.objectiveProgress,
+                    if (endingProgressRefs) db.endingProgress,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -11099,6 +11557,26 @@ class $$ProfilesTableTableManager
                           referencedColumn: 'profileId',
                           typedResults: items,
                         ),
+                      if (endingProgressRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Profile,
+                          $ProfilesTable,
+                          EndingProgressEntry,
+                          $EndingProgressTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProfilesTableReferences
+                              ._endingProgressRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProfilesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).endingProgressRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'profileId',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -11122,6 +11600,7 @@ typedef $$ProfilesTableProcessedTableManager =
       PrefetchHooks Function({
         bool questProgressRefs,
         bool objectiveProgressRefs,
+        bool endingProgressRefs,
       })
     >;
 typedef $$QuestProgressTableCreateCompanionBuilder =
@@ -11777,6 +12256,332 @@ typedef $$ObjectiveProgressTableProcessedTableManager =
       ObjectiveProgressEntry,
       PrefetchHooks Function({bool profileId})
     >;
+typedef $$EndingProgressTableCreateCompanionBuilder =
+    EndingProgressCompanion Function({
+      required String profileId,
+      required String endingId,
+      required String stepId,
+      Value<bool> done,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$EndingProgressTableUpdateCompanionBuilder =
+    EndingProgressCompanion Function({
+      Value<String> profileId,
+      Value<String> endingId,
+      Value<String> stepId,
+      Value<bool> done,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $$EndingProgressTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $EndingProgressTable,
+          EndingProgressEntry
+        > {
+  $$EndingProgressTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ProfilesTable _profileIdTable(_$AppDatabase db) =>
+      db.profiles.createAlias('endingProgress__profileId__profiles__id');
+
+  $$ProfilesTableProcessedTableManager get profileId {
+    final $_column = $_itemColumn<String>('profileId')!;
+
+    final manager = $$ProfilesTableTableManager(
+      $_db,
+      $_db.profiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_profileIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$EndingProgressTableFilterComposer
+    extends Composer<_$AppDatabase, $EndingProgressTable> {
+  $$EndingProgressTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get endingId => $composableBuilder(
+    column: $table.endingId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stepId => $composableBuilder(
+    column: $table.stepId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get done => $composableBuilder(
+    column: $table.done,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProfilesTableFilterComposer get profileId {
+    final $$ProfilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EndingProgressTableOrderingComposer
+    extends Composer<_$AppDatabase, $EndingProgressTable> {
+  $$EndingProgressTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get endingId => $composableBuilder(
+    column: $table.endingId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stepId => $composableBuilder(
+    column: $table.stepId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get done => $composableBuilder(
+    column: $table.done,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProfilesTableOrderingComposer get profileId {
+    final $$ProfilesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableOrderingComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EndingProgressTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EndingProgressTable> {
+  $$EndingProgressTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get endingId =>
+      $composableBuilder(column: $table.endingId, builder: (column) => column);
+
+  GeneratedColumn<String> get stepId =>
+      $composableBuilder(column: $table.stepId, builder: (column) => column);
+
+  GeneratedColumn<bool> get done =>
+      $composableBuilder(column: $table.done, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$ProfilesTableAnnotationComposer get profileId {
+    final $$ProfilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EndingProgressTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EndingProgressTable,
+          EndingProgressEntry,
+          $$EndingProgressTableFilterComposer,
+          $$EndingProgressTableOrderingComposer,
+          $$EndingProgressTableAnnotationComposer,
+          $$EndingProgressTableCreateCompanionBuilder,
+          $$EndingProgressTableUpdateCompanionBuilder,
+          (EndingProgressEntry, $$EndingProgressTableReferences),
+          EndingProgressEntry,
+          PrefetchHooks Function({bool profileId})
+        > {
+  $$EndingProgressTableTableManager(
+    _$AppDatabase db,
+    $EndingProgressTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EndingProgressTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EndingProgressTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EndingProgressTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> profileId = const Value.absent(),
+                Value<String> endingId = const Value.absent(),
+                Value<String> stepId = const Value.absent(),
+                Value<bool> done = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EndingProgressCompanion(
+                profileId: profileId,
+                endingId: endingId,
+                stepId: stepId,
+                done: done,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String profileId,
+                required String endingId,
+                required String stepId,
+                Value<bool> done = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => EndingProgressCompanion.insert(
+                profileId: profileId,
+                endingId: endingId,
+                stepId: stepId,
+                done: done,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EndingProgressTable, EndingProgressEntry>(table),
+                  $$EndingProgressTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({profileId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (profileId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.profileId,
+                        referencedTable: $$EndingProgressTableReferences
+                            ._profileIdTable(db),
+                        referencedColumn: $$EndingProgressTableReferences
+                            ._profileIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$EndingProgressTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EndingProgressTable,
+      EndingProgressEntry,
+      $$EndingProgressTableFilterComposer,
+      $$EndingProgressTableOrderingComposer,
+      $$EndingProgressTableAnnotationComposer,
+      $$EndingProgressTableCreateCompanionBuilder,
+      $$EndingProgressTableUpdateCompanionBuilder,
+      (EndingProgressEntry, $$EndingProgressTableReferences),
+      EndingProgressEntry,
+      PrefetchHooks Function({bool profileId})
+    >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
       required String key,
@@ -11961,6 +12766,8 @@ class $AppDatabaseManager {
       $$QuestProgressTableTableManager(_db, _db.questProgress);
   $$ObjectiveProgressTableTableManager get objectiveProgress =>
       $$ObjectiveProgressTableTableManager(_db, _db.objectiveProgress);
+  $$EndingProgressTableTableManager get endingProgress =>
+      $$EndingProgressTableTableManager(_db, _db.endingProgress);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
 }

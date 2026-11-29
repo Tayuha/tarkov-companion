@@ -48,6 +48,9 @@ Implemented in the Linux preview:
   history endpoint yet, so it is not shown.)
 - **Quest tracker** — quest list, Catalog/Available views, requirements and rewards, per-objective
   progress, and completed/locked/available state derived from the active profile.
+- **Endings tracker** — the four finale paths (Survivor, Savior, Fallen, Debtor) as a manual
+  per-profile checklist, grouped by the guide's five phases, with progress cards, per-path reset
+  and a link back to the source. Ending progress is local-only and is not exported in v1.
 - **Local profiles** — one profile per game mode, activation, reset, deletion, and versioned JSON
   export/import with a non-destructive merge default.
 - **Offline-first data** — seven versioned datasets are verified by SHA-256 and ingested into SQLite; all
@@ -58,6 +61,10 @@ Implemented in the Linux preview:
   deep links to items and quests, and a navigation rail or narrow bottom bar.
 - **About and attribution** — app version, bundle version and age, dataset counts, MIT licence, tarkov.dev
   attribution, and the trademark notice.
+
+Ending summaries are adapted from the community
+[TarkovProject](https://www.tarkovproject.app/en/storyline) storyline guide; the app is not
+affiliated with TarkovProject. See [`docs/endings.md`](docs/endings.md).
 
 Not in v0.1: interactive maps, hideout/craft calculators, barter-profit planning, stash OCR, cloud sync,
 and accounts.

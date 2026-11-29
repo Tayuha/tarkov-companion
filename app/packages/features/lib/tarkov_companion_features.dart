@@ -12,6 +12,7 @@ export 'src/common/external_link.dart';
 export 'src/common/upstream_status.dart';
 export 'src/catalog/item_detail_screen.dart';
 export 'src/catalog/item_image.dart';
+export 'src/endings/endings.dart';
 export 'src/catalog/price_history_chart.dart';
 export 'src/first_run/first_run_screen.dart';
 export 'src/maps/map_basemap.dart';

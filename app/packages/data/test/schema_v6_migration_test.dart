@@ -8,6 +8,7 @@ import 'support/database_helpers.dart';
 /// Removes the v6 addition that `onCreate` built, leaving a genuine v5 file.
 Future<void> _dropV6(AppDatabase db) async {
   await db.customStatement('ALTER TABLE "questProgress" DROP COLUMN "ignored"');
+  await db.customStatement('DROP TABLE "endingProgress"');
 }
 
 Future<void> _seedV5(String path) async {
@@ -41,10 +42,19 @@ void main() {
     addTearDown(opened.close);
 
     expect(opened.fromVersion, 5);
-    expect(opened.toVersion, 6);
+    expect(opened.toVersion, 7);
     expect(opened.backup, isNotNull);
     expect(opened.backup!.existsSync(), isTrue);
-    expect(await readPragma(opened.database, 'PRAGMA user_version'), 6);
+    expect(await readPragma(opened.database, 'PRAGMA user_version'), 7);
+    expect(
+      await opened.database
+          .customSelect(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+            "AND name = 'endingProgress'",
+          )
+          .get(),
+      hasLength(1),
+    );
 
     final columns = await opened.database
         .customSelect('PRAGMA table_info(questProgress)')
@@ -84,6 +94,13 @@ void main() {
     expect(
       backup.select('SELECT state FROM questProgress').single['state'],
       'completed',
+    );
+    expect(
+      backup.select(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+        "AND name = 'endingProgress'",
+      ),
+      isEmpty,
     );
   });
 }

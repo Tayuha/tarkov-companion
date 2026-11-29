@@ -33,6 +33,11 @@ import 'package:tarkov_companion_features/tarkov_companion_features.dart';
 /// services the shell keeps its original two tabs, which is what lets the shell
 /// tests build a session with no profile wiring.
 ///
+/// When [endings] and [endingProgress] are supplied, an **Endings** destination
+/// appears between Maps and Profiles. It renders [EndingsScreen] for the active
+/// profile. The shell tests that omit the ending services keep their original
+/// tab set, so the destination is additive.
+///
 /// A footer below the body carries the background update status, the schedule
 /// and **Check now**, plus the entry point to [AboutScreen]. Keeping these out
 /// of the rail leaves the primary destinations (Items, Quests, Maps, Profiles)
@@ -47,6 +52,8 @@ class HomeShell extends StatefulWidget {
     this.mapQuestStates,
     this.activeProfileId,
     this.profileServices,
+    this.endings,
+    this.endingProgress,
     this.updates,
     this.dataBundle,
     this.upstreamCheck,
@@ -83,6 +90,13 @@ class HomeShell extends StatefulWidget {
   /// Profile management services; when present the shell adds the Profiles
   /// tab. Production passes the session value, shell tests leave it null.
   final ProfileServices? profileServices;
+
+  /// Bundled ending definitions and the profile-scoped progress store.
+  ///
+  /// Both are optional so a shell test without ending wiring keeps the original
+  /// tab set. When present, the **Endings** tab sits between Maps and Profiles.
+  final EndingRepository? endings;
+  final EndingProgressRepository? endingProgress;
 
   /// Background update controls and status, when the session has them.
   ///
@@ -139,6 +153,8 @@ class _HomeShellState extends State<HomeShell> {
     _HomeTab.items,
     _HomeTab.quests,
     _HomeTab.maps,
+    if (widget.endings != null && widget.endingProgress != null)
+      _HomeTab.endings,
     if (widget.profileServices != null) _HomeTab.profiles,
   ];
 
@@ -214,6 +230,11 @@ class _HomeShellState extends State<HomeShell> {
           key: Key('home-maps-tab-$_profileRevision'),
           child: _buildMapsTab(),
         ),
+        if (widget.endings != null && widget.endingProgress != null)
+          KeyedSubtree(
+            key: Key('home-endings-tab-$_profileRevision'),
+            child: _buildEndingsTab(),
+          ),
         if (widget.profileServices != null)
           KeyedSubtree(
             key: const Key('home-profiles-tab'),
@@ -260,6 +281,16 @@ class _HomeShellState extends State<HomeShell> {
                               key: Key('home-rail-maps-label'),
                             ),
                           ),
+                          if (widget.endings != null &&
+                              widget.endingProgress != null)
+                            const NavigationRailDestination(
+                              icon: Icon(Icons.flag_outlined),
+                              selectedIcon: Icon(Icons.flag),
+                              label: Text(
+                                'Endings',
+                                key: Key('home-rail-endings-label'),
+                              ),
+                            ),
                           if (widget.profileServices != null)
                             const NavigationRailDestination(
                               icon: Icon(Icons.person_outline),
@@ -305,6 +336,13 @@ class _HomeShellState extends State<HomeShell> {
                   selectedIcon: Icon(Icons.map),
                   label: 'Maps',
                 ),
+                if (widget.endings != null && widget.endingProgress != null)
+                  const NavigationDestination(
+                    key: Key('home-bar-endings'),
+                    icon: Icon(Icons.flag_outlined),
+                    selectedIcon: Icon(Icons.flag),
+                    label: 'Endings',
+                  ),
                 if (widget.profileServices != null)
                   const NavigationDestination(
                     key: Key('home-bar-profiles'),
@@ -436,6 +474,14 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
+  Widget _buildEndingsTab() {
+    return EndingsScreen(
+      repository: widget.endings!,
+      progress: widget.endingProgress!,
+      profileId: _activeProfileId,
+    );
+  }
+
   void _openQuest(String questId) {
     final catalog = widget.catalog;
     final quests = widget.quests;
@@ -459,6 +505,7 @@ enum _HomeTab {
   items('Items'),
   quests('Quests'),
   maps('Maps'),
+  endings('Endings'),
   profiles('Profiles');
 
   const _HomeTab(this.label);

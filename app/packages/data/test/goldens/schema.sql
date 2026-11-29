@@ -1,4 +1,4 @@
--- AppDatabase schema snapshot (schemaVersion 6).
+-- AppDatabase schema snapshot (schemaVersion 7).
 -- Regenerate: (cd app/packages/data && UPDATE_GOLDENS=1 dart test)
 -- FTS5 shadow tables (items_fts_data, _idx, _docsize,
 -- _config) are omitted; items_fts and its triggers are part
@@ -66,6 +66,9 @@ CREATE TABLE "crafts" ("id" TEXT NOT NULL, "stationId" TEXT NOT NULL, "productIt
 
 table datasetState
 CREATE TABLE "datasetState" ("mode" TEXT NOT NULL, "dataset" TEXT NOT NULL, "checksum" TEXT NOT NULL, "schemaVersion" INTEGER NOT NULL, "records" INTEGER NOT NULL, "sourceUpdatedAt" INTEGER NULL, "appliedAt" INTEGER NOT NULL, PRIMARY KEY ("mode", "dataset"));
+
+table endingProgress
+CREATE TABLE "endingProgress" ("profileId" TEXT NOT NULL REFERENCES profiles (id) ON DELETE CASCADE, "endingId" TEXT NOT NULL, "stepId" TEXT NOT NULL, "done" INTEGER NOT NULL DEFAULT 1 CHECK ("done" IN (0, 1)), "updatedAt" INTEGER NOT NULL, PRIMARY KEY ("profileId", "endingId", "stepId"));
 
 table gameRecords
 CREATE TABLE "gameRecords" ("kind" TEXT NOT NULL, "id" TEXT NOT NULL, "payload" TEXT NOT NULL, PRIMARY KEY ("kind", "id"));
