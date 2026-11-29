@@ -2396,6 +2396,152 @@
       "createdAt": 1795989364876,
       "updatedAt": 1795989364876,
       "archived": false
+    },
+    {
+      "id": "task_qm_5_1",
+      "title": "Q5.1 Fix derived-view filters + refresh after write",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "Reported in testing: trader filter ignored in Available, completed still in Available, no Completed/Locked/Kappa/Lightkeeper filters, want a map column, want Ignore, wiki links dead. See OpenSpec section 5/6.",
+      "createdAt": 1795990032919,
+      "updatedAt": 1795990032919,
+      "archived": false,
+      "sessionID": "ses_dd6a720ddffe7sFKPTIKqc5dI4"
+    },
+    {
+      "id": "task_qm_5_2",
+      "title": "Q5.2 Completed/Locked/Ignored segments",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "Reported in testing: trader filter ignored in Available, completed still in Available, no Completed/Locked/Kappa/Lightkeeper filters, want a map column, want Ignore, wiki links dead. See OpenSpec section 5/6.",
+      "createdAt": 1795990032919,
+      "updatedAt": 1795990032919,
+      "archived": false,
+      "sessionID": "ses_dd6a720ddffe7sFKPTIKqc5dI4"
+    },
+    {
+      "id": "task_qm_5_3",
+      "title": "Q5.3 Map strip beside traders",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "Reported in testing: trader filter ignored in Available, completed still in Available, no Completed/Locked/Kappa/Lightkeeper filters, want a map column, want Ignore, wiki links dead. See OpenSpec section 5/6.",
+      "createdAt": 1795990032919,
+      "updatedAt": 1795990032919,
+      "archived": false,
+      "sessionID": "ses_dd6a720ddffe7sFKPTIKqc5dI4"
+    },
+    {
+      "id": "task_qm_5_4",
+      "title": "Q5.4 Ignore/Unignore quests with export support",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "Reported in testing: trader filter ignored in Available, completed still in Available, no Completed/Locked/Kappa/Lightkeeper filters, want a map column, want Ignore, wiki links dead. See OpenSpec section 5/6.",
+      "createdAt": 1795990032919,
+      "updatedAt": 1795990032919,
+      "archived": false,
+      "sessionID": "ses_dd6a720ddffe7sFKPTIKqc5dI4"
+    },
+    {
+      "id": "task_qm_5_5",
+      "title": "Q5.5 Kappa and Lightkeeper filters",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "Reported in testing: trader filter ignored in Available, completed still in Available, no Completed/Locked/Kappa/Lightkeeper filters, want a map column, want Ignore, wiki links dead. See OpenSpec section 5/6.",
+      "createdAt": 1795990032919,
+      "updatedAt": 1795990032919,
+      "archived": false,
+      "sessionID": "ses_dd6a720ddffe7sFKPTIKqc5dI4"
+    },
+    {
+      "id": "task_qm_5_6",
+      "title": "Q5.6 Goldens and docs for filters/ignored",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "backlog",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "Reported in testing: trader filter ignored in Available, completed still in Available, no Completed/Locked/Kappa/Lightkeeper filters, want a map column, want Ignore, wiki links dead. See OpenSpec section 5/6.",
+      "createdAt": 1795990032919,
+      "updatedAt": 1795990032919,
+      "archived": false
+    },
+    {
+      "id": "task_qm_6_1",
+      "title": "Q6.1 External wiki/page links",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "Reported in testing: trader filter ignored in Available, completed still in Available, no Completed/Locked/Kappa/Lightkeeper filters, want a map column, want Ignore, wiki links dead. See OpenSpec section 5/6.",
+      "createdAt": 1795990032919,
+      "updatedAt": 1795990032919,
+      "archived": false,
+      "sessionID": "ses_dd6a720ddffdz9mjtiv6395IcH"
     }
   ],
   "tagsByProject": {
