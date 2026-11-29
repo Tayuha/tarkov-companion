@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -85,22 +86,43 @@ void main() {
     });
 
     test('the type scale is the approved set', () {
-      expect(tokens.displaySize, 34);
-      expect(tokens.h1Size, 22);
-      expect(tokens.h2Size, 16);
-      expect(tokens.bodySize, 12);
+      expect(tokens.displaySize, 31);
+      expect(tokens.h1Size, 20);
+      expect(tokens.h2Size, 15);
+      expect(tokens.bodySize, 11.5);
       expect(tokens.labelSize, 8);
       expect(tokens.dataSize, 11);
-      expect(AppTokens.typeScale, <double>[34, 22, 16, 12, 8, 11]);
+      expect(AppTokens.typeScale, <double>[31, 20, 15, 11.5, 8, 11]);
     });
 
     test('font families are named once', () {
-      expect(tokens.uiFontFamily, 'Fira Sans Condensed');
+      expect(tokens.uiFontFamily, 'Bender');
       expect(tokens.dataFontFamily, 'DejaVu Sans Mono');
       expect(tokens.displayStyle.fontFamily, tokens.uiFontFamily);
       expect(tokens.bodyStyle.fontFamily, tokens.uiFontFamily);
       expect(tokens.labelStyle.fontFamily, tokens.dataFontFamily);
       expect(tokens.dataStyle.fontFamily, tokens.dataFontFamily);
+    });
+
+    test('the Bender OFL licence ships beside the font files', () {
+      final candidates = <String>[
+        '../../assets/licenses/Bender-OFL.txt',
+        'assets/licenses/Bender-OFL.txt',
+        '../assets/licenses/Bender-OFL.txt',
+      ];
+      File? licence;
+      for (final path in candidates) {
+        final file = File(path);
+        if (file.existsSync()) {
+          licence = file;
+          break;
+        }
+      }
+      expect(licence, isNotNull, reason: 'Bender-OFL.txt must be bundled');
+      expect(
+        licence!.readAsStringSync(),
+        contains('SIL OPEN FONT LICENSE Version 1.1'),
+      );
     });
   });
 

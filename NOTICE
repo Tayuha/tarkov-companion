@@ -27,3 +27,17 @@ The application does not bundle official game artwork. The client is designed to
 from the upstream community asset host (`assets.tarkov.dev`) and cache them locally for offline display.
 The `0.1.0` preview shell does not yet wire the image cache, so it renders placeholders and makes no image
 request; see [`docs/verification.md`](docs/verification.md).
+
+## Fonts
+
+The UI display face is **Bender** by Jovanny Lemonad, distributed under the SIL Open Font License 1.1. It
+was obtained from the free OFL release on [1001fonts](https://www.1001fonts.com/bender-font.html), not the
+separate commercial MyFonts listing. The OFL permits bundling and embedding the font with this application.
+
+- Licence: [`app/assets/licenses/Bender-OFL.txt`](app/assets/licenses/Bender-OFL.txt), shipped verbatim and
+  unmodified.
+- OFL text: <https://scripts.sil.org/OFL>.
+- The italic and light variants are not bundled.
+
+DejaVu Sans Mono remains the data/label face under the Bitstream Vera / DejaVu licence in
+[`app/assets/licenses/DejaVu-LICENSE.txt`](app/assets/licenses/DejaVu-LICENSE.txt).

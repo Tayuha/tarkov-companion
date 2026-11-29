@@ -18,10 +18,10 @@ Future<void> loadDesignFonts() async {
     );
   }
 
-  final ui = FontLoader('Fira Sans Condensed')
-    ..addFont(_read(directory, 'FiraSansCondensed-Regular.ttf'))
-    ..addFont(_read(directory, 'FiraSansCondensed-SemiBold.ttf'))
-    ..addFont(_read(directory, 'FiraSansCondensed-Bold.ttf'));
+  final ui = FontLoader('Bender')
+    ..addFont(_read(directory, 'Bender-Regular.otf'))
+    ..addFont(_read(directory, 'Bender-Bold.otf'))
+    ..addFont(_read(directory, 'Bender-Black.otf'));
   final mono = FontLoader('DejaVu Sans Mono')
     ..addFont(_read(directory, 'DejaVuSansMono.ttf'))
     ..addFont(_read(directory, 'DejaVuSansMono-Bold.ttf'));

@@ -174,6 +174,10 @@ This project is not affiliated with, endorsed by, sponsored by, or approved by B
 Escape from Tarkov and related marks are the property of Battlestate Games Limited and are used only for
 identification. No official game art, audio, or other game assets are bundled. See [`NOTICE`](NOTICE).
 
+The UI uses **Bender** by Jovanny Lemonad, bundled under the SIL Open Font License 1.1 from its free
+1001fonts release; the licence text ships at [`app/assets/licenses/Bender-OFL.txt`](app/assets/licenses/Bender-OFL.txt).
+DejaVu Sans Mono is used for data and labels.
+
 ## Privacy and security
 
 No telemetry, analytics, crash reporting, accounts, cloud sync, or advertising. Network access is restricted

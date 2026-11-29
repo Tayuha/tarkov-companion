@@ -83,14 +83,14 @@ class AppTokens extends ThemeExtension<AppTokens> {
         radiusSm: 2,
         radiusMd: 4,
         radiusPill: 999,
-        displaySize: 34,
-        h1Size: 22,
-        h2Size: 16,
-        bodySize: 12,
+        displaySize: 31,
+        h1Size: 20,
+        h2Size: 15,
+        bodySize: 11.5,
         labelSize: 8,
         dataSize: 11,
         labelTracking: 1.2,
-        uiFontFamily: 'Fira Sans Condensed',
+        uiFontFamily: 'Bender',
         dataFontFamily: 'DejaVu Sans Mono',
       );
 
@@ -101,7 +101,11 @@ class AppTokens extends ThemeExtension<AppTokens> {
   static const List<double> radiusScale = <double>[2, 4, 999];
 
   /// The type scale in logical pixels.
-  static const List<double> typeScale = <double>[34, 22, 16, 12, 8, 11];
+  ///
+  /// Bender runs roughly 10% wider than the previous display face at the same
+  /// size, so the display, heading and body sizes are pulled back to keep the
+  /// existing line lengths and desktop columns. Mono sizes are unchanged.
+  static const List<double> typeScale = <double>[31, 20, 15, 11.5, 8, 11];
 
   /// Page and table background.
   final Color background;
@@ -199,6 +203,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     fontSize: displaySize,
     fontWeight: FontWeight.w700,
     height: 1.05,
+    letterSpacing: -0.3,
     color: text,
   );
 
@@ -206,8 +211,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
   TextStyle get h1Style => TextStyle(
     fontFamily: uiFontFamily,
     fontSize: h1Size,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     height: 1.15,
+    letterSpacing: -0.2,
     color: text,
   );
 
@@ -215,8 +221,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
   TextStyle get h2Style => TextStyle(
     fontFamily: uiFontFamily,
     fontSize: h2Size,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     height: 1.2,
+    letterSpacing: -0.1,
     color: text,
   );
 
@@ -226,6 +233,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     fontSize: bodySize,
     fontWeight: FontWeight.w400,
     height: 1.35,
+    letterSpacing: -0.05,
     color: text,
   );
 

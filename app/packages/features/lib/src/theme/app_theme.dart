@@ -38,8 +38,9 @@ ThemeData buildAppTheme() {
       shape: Border(bottom: BorderSide(color: tokens.border)),
       iconTheme: IconThemeData(color: tokens.muted, size: tokens.h2Size),
       actionsIconTheme: IconThemeData(color: tokens.muted, size: tokens.h2Size),
-      titleTextStyle: tokens.labelStyle.copyWith(
+      titleTextStyle: tokens.bodyStyle.copyWith(
         fontSize: tokens.dataSize,
+        fontWeight: FontWeight.w700,
         letterSpacing: 0.06,
         color: tokens.muted,
       ),
@@ -149,7 +150,7 @@ TextTheme _textTheme(AppTokens tokens) {
     titleMedium: tokens.h2Style,
     titleSmall: tokens.h2Style.copyWith(
       fontSize: tokens.bodySize,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w700,
     ),
     bodyLarge: tokens.bodyStyle,
     bodyMedium: tokens.bodyStyle,
@@ -220,7 +221,7 @@ ButtonStyle _buttonStyle(
       RoundedRectangleBorder(borderRadius: radius),
     ),
     textStyle: WidgetStatePropertyAll<TextStyle?>(
-      tokens.bodyStyle.copyWith(fontWeight: FontWeight.w600),
+      tokens.bodyStyle.copyWith(fontWeight: FontWeight.w700),
     ),
   );
 }
