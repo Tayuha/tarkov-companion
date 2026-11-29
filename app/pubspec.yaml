@@ -51,6 +51,11 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
+  # Declared explicitly even though `url_launcher` endorses it: the Linux
+  # implementation is what turns an external launch into `xdg-open`, and the
+  # AppImage must always bundle it.
+  url_launcher_linux: ^3.2.3
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

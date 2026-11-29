@@ -34,6 +34,7 @@ void main() {
     PriceHistoryRepository? priceHistory,
     bool offline = false,
     UpstreamCheck? upstreamCheck,
+    ExternalUrlLauncher? externalLinkLauncher,
     Size size = const Size(960, 1500),
   }) async {
     await tester.binding.setSurfaceSize(size);
@@ -54,6 +55,7 @@ void main() {
           priceHistory: priceHistory,
           offline: offline,
           upstreamCheck: upstreamCheck,
+          externalLinkLauncher: externalLinkLauncher,
         ),
       ),
     );
@@ -138,6 +140,69 @@ void main() {
 
       expect(categories.dx, properties.dx);
       expect(categories.dy, greaterThan(properties.dy));
+    });
+  });
+
+  group('links', () {
+    const wikiUrl =
+        'https://escapefromtarkov.fandom.com/wiki/Colt_M4A1_5.56x45_assault_rifle';
+    const pageUrl =
+        'https://tarkov.dev/item/colt-m4a1-556x45-assault-rifle';
+
+    Future<void> tapLink(WidgetTester tester, String key) async {
+      final link = find.byKey(Key(key));
+      await tester.ensureVisible(link);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: link, matching: find.byType(Text)).first,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('wiki and page are external links that pass their exact URL', (
+      tester,
+    ) async {
+      final calls = <Uri>[];
+      await pumpDetail(
+        tester,
+        weaponItemId,
+        externalLinkLauncher: (url) async {
+          calls.add(url);
+          return true;
+        },
+      );
+
+      expect(
+        tester.widget(find.byKey(const Key('item-detail-wiki-link'))),
+        isA<ExternalLink>(),
+      );
+      expect(
+        tester.widget(find.byKey(const Key('item-detail-page-link'))),
+        isA<ExternalLink>(),
+      );
+
+      await tapLink(tester, 'item-detail-wiki-link');
+      await tapLink(tester, 'item-detail-page-link');
+
+      expect(calls, <Uri>[Uri.parse(wikiUrl), Uri.parse(pageUrl)]);
+    });
+
+    testWidgets('a failed browser launch stays inline and keeps the item', (
+      tester,
+    ) async {
+      await pumpDetail(
+        tester,
+        weaponItemId,
+        externalLinkLauncher: (url) async => false,
+      );
+
+      await tapLink(tester, 'item-detail-wiki-link');
+
+      expect(
+        find.byKey(const Key('item-detail-wiki-link-error')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('item-detail-name')), findsOneWidget);
     });
   });
 

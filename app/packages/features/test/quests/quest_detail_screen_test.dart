@@ -29,6 +29,7 @@ void main() {
     String questId = qdMainQuest,
     String? profileId = qdProfileRegular,
     UpstreamCheck? upstreamCheck,
+    ExternalUrlLauncher? externalLinkLauncher,
     Size size = const Size(1200, 3000),
   }) async {
     await tester.binding.setSurfaceSize(size);
@@ -46,6 +47,7 @@ void main() {
           questId: questId,
           profileId: profileId,
           upstreamCheck: upstreamCheck,
+          externalLinkLauncher: externalLinkLauncher,
         ),
       ),
     );
@@ -313,6 +315,53 @@ void main() {
     ))!;
     expect(status.manuallyCompleted, isTrue);
     expect(status.objectives.single.count, 0);
+  });
+
+  testWidgets('the wiki link launches its exact URL in the browser', (
+    tester,
+  ) async {
+    const wikiUrl = 'https://escapefromtarkov.fandom.com/wiki/Big_Customer';
+    final calls = <Uri>[];
+    await pumpDetail(
+      tester,
+      externalLinkLauncher: (url) async {
+        calls.add(url);
+        return true;
+      },
+    );
+
+    final link = find.byKey(const Key('quest-detail-wiki-link'));
+    expect(tester.widget(link), isA<ExternalLink>());
+    expect(find.text(wikiUrl), findsOneWidget);
+
+    await tapVisible(
+      tester,
+      find.descendant(of: link, matching: find.byType(Text)).first,
+    );
+
+    expect(calls, <Uri>[Uri.parse(wikiUrl)]);
+    expect(
+      find.byKey(const Key('quest-detail-wiki-link-error')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a failed wiki launch shows an inline error and keeps the quest', (
+    tester,
+  ) async {
+    await pumpDetail(tester, externalLinkLauncher: (url) async => false);
+
+    final link = find.byKey(const Key('quest-detail-wiki-link'));
+    await tapVisible(
+      tester,
+      find.descendant(of: link, matching: find.byType(Text)).first,
+    );
+
+    expect(
+      find.byKey(const Key('quest-detail-wiki-link-error')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('quest-detail-name')), findsOneWidget);
   });
 
   testWidgets('reward and turn-in item links open the item detail screen', (

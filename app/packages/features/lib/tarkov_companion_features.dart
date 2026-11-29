@@ -8,6 +8,7 @@ library;
 export 'src/about/about_screen.dart';
 export 'src/catalog/catalog_screen.dart';
 export 'src/common/app_status_strip.dart';
+export 'src/common/external_link.dart';
 export 'src/common/upstream_status.dart';
 export 'src/catalog/item_detail_screen.dart';
 export 'src/catalog/item_image.dart';
