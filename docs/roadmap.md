@@ -57,6 +57,7 @@ Release process: [`docs/release.md`](https://github.com/Tayuha/tarkov-companion/
 
 ### Later — needs its own OpenSpec change
 
+- [ ] Price history: allowlist a history endpoint, wire the source, and show the 7-day chart
 - [ ] Interactive maps
 - [ ] Hideout and craft calculators
 - [ ] Barter profit views

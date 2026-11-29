@@ -1808,18 +1808,17 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 2,
+      "categoryID": "done",
+      "position": 100,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_infra"
       ],
-      "notes": "Running in final batch workstream ses_de45cb797ffeAt6aQ4EsnP28HZ.",
+      "notes": "Passed 2026-11-29 on the dev Linux desktop (release bundle under unshare -Urn). O1-O14 pass; O5 is N/A because the bundle has no history endpoint and the section is omitted. Empty-root first run and clean-machine rerun deferred to the 9.6 gate.",
       "createdAt": 1795706841847,
-      "updatedAt": 1795760024044,
-      "archived": false,
-      "sessionID": "ses_de45cb797ffeAt6aQ4EsnP28HZ"
+      "updatedAt": 1795987275047,
+      "archived": false
     },
     {
       "id": "task_impl_9_3",

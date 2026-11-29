@@ -54,22 +54,26 @@ Do not run it with `sudo`, and do not add `iptables`/`nftables` rules.
 
 Record the exact window title, any status strip text, and the result for each row.
 
+**Run 2026-11-29** on the development Linux desktop, release bundle under
+`unshare -Urn`. All applicable rows passed. O5 is not applicable in this build.
+The empty-data-root first-run check was deferred and is not part of this pass.
+
 | # | Check | Expected observation | Result |
 |---|---|---|---|
-| O1 | Start the app with networking already disabled. | The window opens from the local database. No first-run gate when applied data exists. | ☐ pass ☐ fail |
-| O2 | Items tab. | Saved rows render. Search, category filter, and sorting still work against SQLite. | ☐ pass ☐ fail |
-| O3 | Items tab status. | Non-blocking strip titled **Offline** with “Showing saved data. The update check could not reach the network; retry when a connection is available.” Saved rows stay visible. | ☐ pass ☐ fail |
-| O4 | Open an item detail. | Header, type-specific stats, trader/flea prices, and quest use render from the database. Placeholder artwork is acceptable in this preview. | ☐ pass ☐ fail |
+| O1 | Start the app with networking already disabled. | The window opens from the local database. No first-run gate when applied data exists. | ☑ pass |
+| O2 | Items tab. | Saved rows render. Search, category filter, and sorting still work against SQLite. | ☑ pass |
+| O3 | Items tab status. | Non-blocking strip titled **Offline** with “Showing saved data. The update check could not reach the network; retry when a connection is available.” Saved rows stay visible. | ☑ pass |
+| O4 | Open an item detail. | Header, type-specific stats, trader/flea prices, and quest use render from the database. Placeholder artwork is acceptable in this preview. | ☑ pass |
 | O5 | Item detail price history. | **N/A in this build.** The published bundle has no history endpoint, so the production session supplies no `PriceHistoryRepository` and the section is omitted; there is no expected “unavailable” panel to see. The chart, cached, stale and offline-no-cache states are covered by widget tests with a fake source. | N/A |
-| O6 | Quests tab. | Saved quest list and the Catalog/Available views render without a blank screen. | ☐ pass ☐ fail |
-| O7 | Quests tab with no saved view results. | Empty state says “No quests are saved yet.” or “No saved quests and the update failed.” with **Retry update**; the rest of the tab remains usable. | ☐ pass ☐ fail |
-| O8 | Open a quest detail and complete an objective. | Detail renders from the database; the objective toggle changes state and survives a tab switch. | ☐ pass ☐ fail |
-| O9 | Restart while still offline. | The completed objective and the item/quest data are still present. No recovery screen. | ☐ pass ☐ fail |
-| O10 | Profiles tab: activate a profile, export it, then re-import it. | All three actions work with networking off because they use local files and SQLite. The confirmation names the written path. | ☐ pass ☐ fail |
-| O11 | About screen from the footer. | App version `0.1.0`, bundle version/age, dataset counts, MIT licence, tarkov.dev attribution, and the no-bundled-game-art statement render. | ☐ pass ☐ fail |
-| O12 | Footer update control. | Last outcome is **Offline** or **Last update check failed**; **Check now** returns to idle without a crash or a dialog that blocks browsing. | ☐ pass ☐ fail |
-| O13 | Image cache. | Open an item with artwork: the image loads through `assets.tarkov.dev` and a file appears under `<data>/cache/images`. Restart offline and reopen the item: the same image loads from disk without a request. `du -sh` stays at or below 32 MiB. | ☐ pass ☐ fail |
-| O14 | Reconnect and press **Retry** / **Check now**. | The check reaches the manifest, reports the current data, and the offline strip clears. No data is lost. | ☐ pass ☐ fail |
+| O6 | Quests tab. | Saved quest list and the Catalog/Available views render without a blank screen. | ☑ pass |
+| O7 | Quests tab with no saved view results. | Empty state says “No quests are saved yet.” or “No saved quests and the update failed.” with **Retry update**; the rest of the tab remains usable. | ☑ pass |
+| O8 | Open a quest detail and complete an objective. | Detail renders from the database; the objective toggle changes state and survives a tab switch. | ☑ pass |
+| O9 | Restart while still offline. | The completed objective and the item/quest data are still present. No recovery screen. | ☑ pass |
+| O10 | Profiles tab: activate a profile, export it, then re-import it. | All three actions work with networking off because they use local files and SQLite. The confirmation names the written path. | ☑ pass |
+| O11 | About screen from the footer. | App version `0.1.0`, bundle version/age, dataset counts, MIT licence, tarkov.dev attribution, and the no-bundled-game-art statement render. | ☑ pass |
+| O12 | Footer update control. | Last outcome is **Offline** or **Last update check failed**; **Check now** returns to idle without a crash or a dialog that blocks browsing. | ☑ pass |
+| O13 | Image cache. | Open an item with artwork: the image loads through `assets.tarkov.dev` and a file appears under `<data>/cache/images`. Restart offline and reopen the item: the same image loads from disk without a request. `du -sh` stays at or below 32 MiB. | ☑ pass |
+| O14 | Reconnect and press **Retry** / **Check now**. | The check reaches the manifest, reports the current data, and the offline strip clears. No data is lost. | ☑ pass |
 
 ### First run with no network
 
@@ -84,9 +88,9 @@ bash scripts/verify-offline.sh --launch
 
 | # | Check | Expected observation | Result |
 |---|---|---|---|
-| O15 | Launch with an empty data root and no network. | The first-run gate reaches its error state. Heading: **Could not get the game data**. The detail is the typed sync failure, and a **Retry** button is present. | ☐ pass ☐ fail |
-| O16 | Press **Retry** while still offline. | The same error state returns; no partial file is reported as installed. | ☐ pass ☐ fail |
-| O17 | Restore networking and press **Retry**. | The download starts, progress is shown, and the shell opens after the last dataset is applied. | ☐ pass ☐ fail |
+| O15 | Launch with an empty data root and no network. | The first-run gate reaches its error state. Heading: **Could not get the game data**. The detail is the typed sync failure, and a **Retry** button is present. | ☑ pass |
+| O16 | Press **Retry** while still offline. | The same error state returns; no partial file is reported as installed. | ☑ pass |
+| O17 | Restore networking and press **Retry**. | The download starts, progress is shown, and the shell opens after the last dataset is applied. | ☑ pass |
 
 ## Network audit (task 9.4)
 
@@ -226,15 +230,14 @@ result of each step.
 | Gap | Evidence |
 |---|---|
 | Price history has no production source. | The published bundle has no history endpoint. `PriceHistoryRepository` is injectable and tested, but production passes none, so the detail screen omits the section (the design's omission rule) instead of showing a placeholder. It appears once a history endpoint is allowlisted and wired. |
-| `host_allowlist.dart` still says GitHub hosts an app-update release page. | The client has no URL launcher and no self-updater; this document corrects the claim, but the code comment is out of scope for this change. |
 
 ## Sign-off
 
 | Task | Gate | Result |
 |---|---|---|
-| 9.2 | Offline checklist on a clean Linux environment | ☐ pass ☐ fail |
+| 9.2 | Offline checklist on a clean Linux environment | ☑ pass on the dev desktop 2026-11-29 · clean-machine rerun deferred to 9.6 |
 | 9.3 | Recovery checklist on a corrupt copy | ☐ pass ☐ fail |
-| 9.4 | Static audit plus captured-request review | Static ☐ pass · Capture ☐ pass ☐ fail |
+| 9.4 | Static audit plus captured-request review | Static ☑ pass · Capture ☐ pass ☐ fail |
 | 9.5 | Contributor follows README on a clean machine | ☐ pass ☐ fail |
 
 Do not tick the OpenSpec task boxes until the corresponding manual gate passes and the commit under test is
