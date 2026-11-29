@@ -79,14 +79,14 @@ flutter:
     - assets/licenses/
 
   fonts:
-    - family: Fira Sans Condensed
+    - family: Bender
       fonts:
-        - asset: assets/fonts/FiraSansCondensed-Regular.ttf
+        - asset: assets/fonts/Bender-Regular.otf
           weight: 400
-        - asset: assets/fonts/FiraSansCondensed-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/FiraSansCondensed-Bold.ttf
+        - asset: assets/fonts/Bender-Bold.otf
           weight: 700
+        - asset: assets/fonts/Bender-Black.otf
+          weight: 900
     - family: DejaVu Sans Mono
       fonts:
         - asset: assets/fonts/DejaVuSansMono.ttf

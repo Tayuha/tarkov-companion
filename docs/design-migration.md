@@ -31,7 +31,21 @@ The default `ColorScheme.fromSeed(deepPurple)` is gone. Every route, including
 the app bar, navigation rail, dialogs, inputs, progress indicators and pushed
 detail pages, inherits the phosphor `ColorScheme` and `AppTokens` extension.
 `app/test/widget_test.dart` asserts that the installed theme is dark, carries
-`AppTokens`, uses the phosphor background/accent and the Fira UI family.
+`AppTokens`, uses the phosphor background/accent and the Bender UI family.
+
+### Display type
+
+The UI face is now **Bender** (OFL 1.1, Jovanny Lemonad), not Fira Sans
+Condensed. Bender is wider and has a larger x-height at the same nominal size,
+so the `display/h1/h2/body` tokens moved to 31/20/15/11.5 px with small negative
+tracking (-0.3/-0.2/-0.1/-0.05). The token names and semantic roles are
+unchanged. DejaVu Sans Mono still owns `label` and `data`, so stats, prices and
+uppercase labels keep their tabular rhythm.
+
+The theme requests weights 400, 700 and 900 only. Existing `w600` calls in the
+theme were rounded to `w700` because Bender has no semibold face, and Black stays
+available for wordmark-scale display. Removing the Fira files and their pubspec
+declarations keeps the bundle to five faces.
 
 ## Catalog
 
@@ -173,15 +187,16 @@ omission rule, objective progress rails, not-found/orphaned states and the
 existing action callbacks. Four quest goldens (list at 1440 and 1920, detail at
 1440 and 900) are generated with the phosphor theme and bundled fonts.
 
-Goldens load three font families: Fira Sans Condensed and DejaVu Sans Mono from
-`app/assets/fonts`, plus `MaterialIcons-Regular.otf` from the Flutter SDK cache.
+Goldens load three font families: Bender Regular/Bold/Black and DejaVu Sans Mono
+from `app/assets/fonts`, plus `MaterialIcons-Regular.otf` from the Flutter SDK
+cache.
 Without the icon font every `Icon` renders as a tofu box, which made earlier
 goldens look broken even though the runtime was correct. The loader probes
 `FLUTTER_ROOT`, `~/.local/flutter` and `/opt/flutter`, and skips the icon font
 when none is found so non-golden runs stay portable.
 
 Pushed detail routes use the compact 44 px app bar from `buildAppTheme()`: a
-surface fill, a hairline bottom border and the mono label style. The body header
+surface fill, a hairline bottom border and a small bold Bender title. The body header
 still carries the entity title, so the bar reads as a breadcrumb rather than a
 second heading.
 

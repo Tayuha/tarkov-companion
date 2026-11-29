@@ -76,16 +76,25 @@ non-essential text; it is not a body-text colour.
 
 **Radii** — `2` structural corners, `4` controls, and `999` for pills.
 
-**Type** — Fira Sans Condensed for UI, DejaVu Sans Mono for data.
+**Type** — Bender for UI, DejaVu Sans Mono for data. Bender has a larger
+x-height and runs about 10% wider than the previous condensed display face, so
+the display, heading and body sizes are pulled back and carry a small negative
+tracking. The mono scale is unchanged, keeping the deliberate display/mono
+pairing for stats and labels.
 
-| Token | Size | Family | Weight |
-|---|---|---|---|
-| `display` | 34 | Fira Sans Condensed | 700 |
-| `h1` | 22 | Fira Sans Condensed | 600 |
-| `h2` | 16 | Fira Sans Condensed | 600 |
-| `body` | 12 | Fira Sans Condensed | 400 |
-| `label` | 8 | DejaVu Sans Mono | 500, 1.2 tracking, uppercase |
-| `data` | 11 | DejaVu Sans Mono | 400 |
+| Token | Size | Family | Weight | Tracking |
+|---|---|---|---|---|
+| `display` | 31 | Bender | 700 | -0.3 |
+| `h1` | 20 | Bender | 700 | -0.2 |
+| `h2` | 15 | Bender | 700 | -0.1 |
+| `body` | 11.5 | Bender | 400 | -0.05 |
+| `label` | 8 | DejaVu Sans Mono | 500, uppercase | 1.2 |
+| `data` | 11 | DejaVu Sans Mono | 400 | 0 |
+
+Bender ships Regular (400), Bold (700) and Black (900). The UI scale uses
+Regular and Bold; Black is available for wordmark-scale display. If a glyph is
+missing from Bender, Flutter falls back to the platform UI sans, and data that
+must stay monospaced always uses DejaVu Sans Mono.
 
 Numbers keep their sign or currency. Colour is never the only carrier of
 meaning.
@@ -236,21 +245,25 @@ The app bundles five faces under `app/assets/fonts/`:
 
 | File | Family | Weight |
 |---|---|---|
-| `FiraSansCondensed-Regular.ttf` | Fira Sans Condensed | 400 |
-| `FiraSansCondensed-SemiBold.ttf` | Fira Sans Condensed | 600 |
-| `FiraSansCondensed-Bold.ttf` | Fira Sans Condensed | 700 |
+| `Bender-Regular.otf` | Bender | 400 |
+| `Bender-Bold.otf` | Bender | 700 |
+| `Bender-Black.otf` | Bender | 900 |
 | `DejaVuSansMono.ttf` | DejaVu Sans Mono | 400 |
 | `DejaVuSansMono-Bold.ttf` | DejaVu Sans Mono | 700 |
 
 They are declared in `app/pubspec.yaml`. Licences ship beside the binaries:
 
-- `app/assets/licenses/FiraSans-OFL.txt` — SIL Open Font License 1.1, from
-  `/usr/share/licenses/ttf-fira-sans/OFL.txt`.
+- `app/assets/licenses/Bender-OFL.txt` — SIL Open Font License 1.1, the
+  unmodified licence shipped with the Bender OFL distribution.
 - `app/assets/licenses/DejaVu-LICENSE.txt` — Bitstream Vera / DejaVu licence,
   from `/usr/share/licenses/ttf-dejavu/LICENSE`.
 
-Both licences are declared as app assets. Font files themselves are build
-inputs and are not exposed as runtime assets.
+Bender is by Jovanny Lemonad, distributed under the SIL Open Font License 1.1
+(<https://scripts.sil.org/OFL>) from the free 1001fonts release. It is not the
+commercial MyFonts listing. The OFL permits bundling and embedding; the
+italic/light variants are intentionally not shipped. Both licences are
+declared as app assets. Font files themselves are build inputs and are not
+exposed as runtime assets.
 
 ## Tests and the golden
 

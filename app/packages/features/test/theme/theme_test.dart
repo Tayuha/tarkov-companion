@@ -41,10 +41,10 @@ void main() {
     expect(theme.colorScheme.primary, isNot(ColorScheme.dark().primary));
   });
 
-  test('uses Fira Sans Condensed for UI and DejaVu Sans Mono for data', () {
-    expect(theme.textTheme.displayLarge?.fontFamily, 'Fira Sans Condensed');
-    expect(theme.textTheme.headlineLarge?.fontFamily, 'Fira Sans Condensed');
-    expect(theme.textTheme.bodyMedium?.fontFamily, 'Fira Sans Condensed');
+  test('uses Bender for UI and DejaVu Sans Mono for data', () {
+    expect(theme.textTheme.displayLarge?.fontFamily, 'Bender');
+    expect(theme.textTheme.headlineLarge?.fontFamily, 'Bender');
+    expect(theme.textTheme.bodyMedium?.fontFamily, 'Bender');
     expect(theme.textTheme.bodyMedium?.fontSize, tokens.bodySize);
 
     expect(theme.textTheme.labelMedium?.fontFamily, 'DejaVu Sans Mono');
@@ -78,7 +78,7 @@ void main() {
     expect(bar.foregroundColor, tokens.muted);
     expect(bar.elevation, 0);
     expect(bar.toolbarHeight, 44);
-    expect(bar.titleTextStyle?.fontFamily, 'DejaVu Sans Mono');
+    expect(bar.titleTextStyle?.fontFamily, 'Bender');
     expect(bar.titleTextStyle?.color, tokens.muted);
   });
 }
