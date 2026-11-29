@@ -2406,17 +2406,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 121,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "Reported in testing: trader filter ignored in Available, completed still in Available, no Completed/Locked/Kappa/Lightkeeper filters, want a map column, want Ignore, wiki links dead. See OpenSpec section 5/6.",
+      "notes": "Merged from feat-quest-filters (2ee3028), goldens regenerated after the links merge. Segments Catalog/Available/Completed/Locked/Ignored, filters in every view, map strip, Kappa/Lightkeeper, ignore flag with schema v6 and progress format v2.",
       "createdAt": 1795990032919,
-      "updatedAt": 1795990032919,
-      "archived": false,
-      "sessionID": "ses_dd6a720ddffe7sFKPTIKqc5dI4"
+      "updatedAt": 1795991382772,
+      "archived": false
     },
     {
       "id": "task_qm_5_2",
@@ -2427,17 +2426,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 122,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "Reported in testing: trader filter ignored in Available, completed still in Available, no Completed/Locked/Kappa/Lightkeeper filters, want a map column, want Ignore, wiki links dead. See OpenSpec section 5/6.",
+      "notes": "Merged from feat-quest-filters (2ee3028), goldens regenerated after the links merge. Segments Catalog/Available/Completed/Locked/Ignored, filters in every view, map strip, Kappa/Lightkeeper, ignore flag with schema v6 and progress format v2.",
       "createdAt": 1795990032919,
-      "updatedAt": 1795990032919,
-      "archived": false,
-      "sessionID": "ses_dd6a720ddffe7sFKPTIKqc5dI4"
+      "updatedAt": 1795991382772,
+      "archived": false
     },
     {
       "id": "task_qm_5_3",
@@ -2448,17 +2446,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 123,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "Reported in testing: trader filter ignored in Available, completed still in Available, no Completed/Locked/Kappa/Lightkeeper filters, want a map column, want Ignore, wiki links dead. See OpenSpec section 5/6.",
+      "notes": "Merged from feat-quest-filters (2ee3028), goldens regenerated after the links merge. Segments Catalog/Available/Completed/Locked/Ignored, filters in every view, map strip, Kappa/Lightkeeper, ignore flag with schema v6 and progress format v2.",
       "createdAt": 1795990032919,
-      "updatedAt": 1795990032919,
-      "archived": false,
-      "sessionID": "ses_dd6a720ddffe7sFKPTIKqc5dI4"
+      "updatedAt": 1795991382772,
+      "archived": false
     },
     {
       "id": "task_qm_5_4",
@@ -2469,17 +2466,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 124,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "Reported in testing: trader filter ignored in Available, completed still in Available, no Completed/Locked/Kappa/Lightkeeper filters, want a map column, want Ignore, wiki links dead. See OpenSpec section 5/6.",
+      "notes": "Merged from feat-quest-filters (2ee3028), goldens regenerated after the links merge. Segments Catalog/Available/Completed/Locked/Ignored, filters in every view, map strip, Kappa/Lightkeeper, ignore flag with schema v6 and progress format v2.",
       "createdAt": 1795990032919,
-      "updatedAt": 1795990032919,
-      "archived": false,
-      "sessionID": "ses_dd6a720ddffe7sFKPTIKqc5dI4"
+      "updatedAt": 1795991382772,
+      "archived": false
     },
     {
       "id": "task_qm_5_5",
@@ -2490,17 +2486,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 125,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "Reported in testing: trader filter ignored in Available, completed still in Available, no Completed/Locked/Kappa/Lightkeeper filters, want a map column, want Ignore, wiki links dead. See OpenSpec section 5/6.",
+      "notes": "Merged from feat-quest-filters (2ee3028), goldens regenerated after the links merge. Segments Catalog/Available/Completed/Locked/Ignored, filters in every view, map strip, Kappa/Lightkeeper, ignore flag with schema v6 and progress format v2.",
       "createdAt": 1795990032919,
-      "updatedAt": 1795990032919,
-      "archived": false,
-      "sessionID": "ses_dd6a720ddffe7sFKPTIKqc5dI4"
+      "updatedAt": 1795991382772,
+      "archived": false
     },
     {
       "id": "task_qm_5_6",
@@ -2511,15 +2506,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 0,
+      "categoryID": "done",
+      "position": 126,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "Reported in testing: trader filter ignored in Available, completed still in Available, no Completed/Locked/Kappa/Lightkeeper filters, want a map column, want Ignore, wiki links dead. See OpenSpec section 5/6.",
+      "notes": "Merged from feat-quest-filters (2ee3028), goldens regenerated after the links merge. Segments Catalog/Available/Completed/Locked/Ignored, filters in every view, map strip, Kappa/Lightkeeper, ignore flag with schema v6 and progress format v2.",
       "createdAt": 1795990032919,
-      "updatedAt": 1795990032919,
+      "updatedAt": 1795991382772,
       "archived": false
     },
     {

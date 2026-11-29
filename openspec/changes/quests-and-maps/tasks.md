@@ -44,17 +44,17 @@
 
 ## 5. Quest filters, segments and ignored quests
 
-- [ ] 5.1 Fix derived views: apply search, trader, map, level, state, Kappa and Lightkeeper filters in
+- [x] 5.1 Fix derived views: apply search, trader, map, level, state, Kappa and Lightkeeper filters in
   Available/Completed/Locked, and refresh the list and trader/map counts after a detail status change,
   verified by widget tests for trader+Available and completed-after-marking
-- [ ] 5.2 Add Completed, Locked and Ignored segments, keep Available to available + in progress, and
+- [x] 5.2 Add Completed, Locked and Ignored segments, keep Available to available + in progress, and
   exclude ignored quests from the other segments and counts
-- [ ] 5.3 Add a map strip next to the trader strip with counts and selection, verified at 1600+
-- [ ] 5.4 Add Ignore/Unignore actions with a per-profile ignored flag that preserves the recorded state,
+- [x] 5.3 Add a map strip next to the trader strip with counts and selection, verified at 1600+
+- [x] 5.4 Add Ignore/Unignore actions with a per-profile ignored flag that preserves the recorded state,
   a schema migration, and export/import compatibility (v1 still imports), verified by data and widget tests
-- [ ] 5.5 Add Kappa and Lightkeeper filter chips using `tasks.kappaRequired` and the task payload flag,
+- [x] 5.5 Add Kappa and Lightkeeper filter chips using `tasks.kappaRequired` and the task payload flag,
   verified for both list and derived views
-- [ ] 5.6 Extend the workspace goldens and document the segments, filters and ignored semantics
+- [x] 5.6 Extend the workspace goldens and document the segments, filters and ignored semantics
 
 ## 6. External links
 
