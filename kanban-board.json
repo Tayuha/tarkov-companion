@@ -2385,16 +2385,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 130,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_data"
       ],
-      "notes": "Runtime tiles from assets.tarkov.dev with the official CRS transform, disk cache, SVG fallback for Streets/Lighthouse/Terminal. Session ses_dd6b14b57ffeVbNZu6NKrWR3k7.",
+      "notes": "Merged from feat-map-basemap (241ef1f). Tiles for 11 groups from assets.tarkov.dev with the exact CRS, SVG for Streets/Lighthouse/Terminal, 128 MiB disk cache, attribution. Goldens use fake tiles.",
       "createdAt": 1795989364876,
-      "updatedAt": 1795989364876,
+      "updatedAt": 1795991490015,
       "archived": false
     },
     {
