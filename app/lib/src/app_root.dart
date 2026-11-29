@@ -170,8 +170,12 @@ class _AppRootState extends State<AppRoot> {
     }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            ItemDetailScreen(repository: catalog, itemId: link.itemId),
+        builder: (_) => ItemDetailScreen(
+          repository: catalog,
+          itemId: link.itemId,
+          imageCache: session.imageCache,
+          upstreamCheck: _upstreamCheck(session),
+        ),
       ),
     );
     if (inbox.hasPending) {

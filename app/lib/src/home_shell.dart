@@ -382,6 +382,7 @@ class _HomeShellState extends State<HomeShell> {
       profileId: _activeProfileId,
       onQuestSelected: widget.onQuestSelected ?? _openQuest,
       upstreamCheck: widget.upstreamCheck,
+      imageCache: widget.imageCache,
     );
   }
 

@@ -395,6 +395,7 @@ final class QuestRepository {
     final states = await _readStates(profileId);
     final ignored = await _readIgnored(profileId);
     final counts = await _readObjectiveCounts(profileId);
+    final lightkeeperTraderId = await _lightkeeperTraderId();
     final catalog = <String>{for (final task in tasks) task.id};
     final names = <String, String>{
       for (final task in tasks) task.id: task.name,
@@ -419,6 +420,7 @@ final class QuestRepository {
           catalog: catalog,
           states: states,
           cycle: cycles.putIfAbsent(task.id, () => _findCycle(task.id, edges)),
+          lightkeeperTraderId: lightkeeperTraderId,
         ),
     ]);
   }
@@ -985,6 +987,18 @@ final class QuestRepository {
     return counts;
   }
 
+  /// The Lightkeeper trader id, when the dataset has one.
+  ///
+  /// The upstream `lightkeeperRequired` flag is currently false for every
+  /// task, so the tracker also treats tasks given by the Lightkeeper trader as
+  /// Lightkeeper tasks.
+  Future<String?> _lightkeeperTraderId() async {
+    final row = await (_database.select(_database.traders)
+          ..where((trader) => trader.normalizedName.equals('lightkeeper')))
+        .getSingleOrNull();
+    return row?.id;
+  }
+
   QuestStatus _buildStatus({
     required Task task,
     required int playerLevel,
@@ -997,6 +1011,7 @@ final class QuestRepository {
     required Set<String> catalog,
     required Map<String, QuestProgressState> states,
     required List<String>? cycle,
+    String? lightkeeperTraderId,
   }) {
     final payload = _decodePayload(task.payload) ?? const <String, Object?>{};
     final progress = <QuestObjectiveProgress>[
@@ -1081,7 +1096,10 @@ final class QuestRepository {
       minPlayerLevel: task.minPlayerLevel,
       experience: task.experience,
       kappaRequired: task.kappaRequired,
-      lightkeeperRequired: payload['lightkeeperRequired'] == true,
+      lightkeeperRequired:
+          payload['lightkeeperRequired'] == true ||
+          (lightkeeperTraderId != null &&
+              task.traderId == lightkeeperTraderId),
       ignored: ignored,
       availability: availability,
       recordedState: state,
@@ -1388,8 +1406,10 @@ final class QuestRepository {
     final profileId = _nonBlank(query.profileId);
     final where = _WhereBuilder();
     const lightkeeperSql =
-        "json_valid(tasks.payload) AND "
-        "json_extract(tasks.payload, '\$.lightkeeperRequired') = 1";
+        "(tasks.traderId = (SELECT id FROM traders "
+        "WHERE normalizedName = 'lightkeeper') OR "
+        "(json_valid(tasks.payload) AND "
+        "json_extract(tasks.payload, '\$.lightkeeperRequired') = 1))";
 
     for (final token in tokens) {
       where.add('$_normalizedNameSql LIKE ?', Variable<String>('%$token%'));

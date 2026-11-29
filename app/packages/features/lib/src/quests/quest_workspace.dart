@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tarkov_companion_data/tarkov_companion_data.dart';
 
 import '../catalog/focus_ring.dart';
+import '../catalog/item_image.dart';
 import '../common/upstream_status.dart';
 import '../theme/app_primitives.dart';
 import '../theme/app_tokens.dart';
@@ -40,6 +41,7 @@ class QuestWorkspace extends StatefulWidget {
     this.profileId,
     this.onQuestSelected,
     this.upstreamCheck,
+    this.imageCache,
     this.pageSize = 50,
     this.searchDebounce = const Duration(milliseconds: 300),
     this.traderOptions = const [],
@@ -75,6 +77,9 @@ class QuestWorkspace extends StatefulWidget {
   final ValueChanged<String>? onQuestSelected;
 
   final UpstreamCheck? upstreamCheck;
+
+  /// Shared item-artwork cache forwarded to the embedded detail.
+  final ItemImageCache? imageCache;
 
   /// Rows requested per page in the embedded list.
   final int pageSize;
@@ -532,6 +537,7 @@ class _QuestWorkspaceState extends State<QuestWorkspace> {
       showChain: true,
       onQuestSelected: _selectQuest,
       onProgressChanged: _onProgressChanged,
+      imageCache: widget.imageCache,
       locationPanel: widget.locationPanelBuilder?.call(questId),
     );
   }

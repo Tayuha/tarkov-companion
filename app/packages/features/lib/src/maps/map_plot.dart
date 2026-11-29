@@ -593,10 +593,15 @@ class _MapPlotState extends State<MapPlot> {
                 widget.onReset?.call();
               },
               onTapUp: (details) {
-                final pin = _pinAt(details.localPosition);
-                if (pin != null) {
-                  widget.onPinTap?.call(pin);
+                final hits = hitTestPins(
+                  details.localPosition,
+                  pins: widget.pins,
+                  controller: widget.controller,
+                );
+                if (hits.isEmpty) {
+                  return;
                 }
+                widget.onPinTap?.call(nextPinHit(hits, widget.selectedPinId));
               },
               onScaleStart: (details) {
                 _gestureStart = details;
@@ -663,34 +668,6 @@ class _MapPlotState extends State<MapPlot> {
     );
   }
 
-  MapTaskPin? _pinAt(Offset local) {
-    MapTaskPin? best;
-    var bestDistance = 16.0;
-    for (final pin in widget.pins) {
-      if (pin.zone.outline.length >= 3) {
-        final path = Path();
-        for (final (index, point) in pin.zone.outline.indexed) {
-          final screen = widget.controller.worldToScreen(point);
-          if (index == 0) {
-            path.moveTo(screen.dx, screen.dy);
-          } else {
-            path.lineTo(screen.dx, screen.dy);
-          }
-        }
-        path.close();
-        if (path.contains(local)) {
-          return pin;
-        }
-      }
-      final screen = widget.controller.worldToScreen(pin.zone.position);
-      final distance = (screen - local).distance;
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        best = pin;
-      }
-    }
-    return best;
-  }
 
   void _onScaleUpdate(ScaleUpdateDetails details) {
     final start = _gestureStart;
@@ -704,6 +681,70 @@ class _MapPlotState extends State<MapPlot> {
       controller.zoomAt(details.focalPoint, details.scale);
     }
   }
+}
+
+/// Every pin under [local], topmost first.
+///
+/// Point pins within 16 px come first, nearest first, so a marker inside a
+/// large walk-in zone stays reachable. Polygons that contain the point follow
+/// in reverse paint order (the last painted is the visually topmost). The
+/// caller cycles through the list because overlapping areas are common.
+List<MapTaskPin> hitTestPins(
+  Offset local, {
+  required List<MapTaskPin> pins,
+  required MapPlotController controller,
+  double pointRadius = 16,
+}) {
+  final points = <(double, MapTaskPin)>[];
+  final polygons = <MapTaskPin>[];
+  final seen = <String>{};
+  for (final pin in pins) {
+    final screen = controller.worldToScreen(pin.zone.position);
+    final distance = (screen - local).distance;
+    if (pin.isPoint && distance <= pointRadius) {
+      points.add((distance, pin));
+    }
+    if (pin.zone.outline.length >= 3) {
+      final path = Path();
+      for (final (index, point) in pin.zone.outline.indexed) {
+        final vertex = controller.worldToScreen(point);
+        if (index == 0) {
+          path.moveTo(vertex.dx, vertex.dy);
+        } else {
+          path.lineTo(vertex.dx, vertex.dy);
+        }
+      }
+      path.close();
+      if (path.contains(local)) {
+        polygons.add(pin);
+      }
+    }
+  }
+  points.sort((left, right) => left.$1.compareTo(right.$1));
+  final hits = <MapTaskPin>[];
+  for (final (_, pin) in points) {
+    if (seen.add(pin.id)) hits.add(pin);
+  }
+  for (final pin in polygons.reversed) {
+    if (seen.add(pin.id)) hits.add(pin);
+  }
+  return hits;
+}
+
+/// The next pin when a tap lands on overlapping shapes.
+///
+/// Repeated taps on the same overlap walk the hit list; a tap elsewhere
+/// selects the topmost hit. Keeping this pure makes the cycling testable
+/// without a widget.
+MapTaskPin nextPinHit(List<MapTaskPin> hits, String? selectedPinId) {
+  if (hits.length == 1 || selectedPinId == null) {
+    return hits.first;
+  }
+  final current = hits.indexWhere((pin) => pin.id == selectedPinId);
+  if (current < 0) {
+    return hits.first;
+  }
+  return hits[(current + 1) % hits.length];
 }
 
 /// Paints the basemap, grid, marker layers and task pins.

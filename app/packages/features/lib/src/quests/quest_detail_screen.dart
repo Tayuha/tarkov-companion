@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tarkov_companion_data/tarkov_companion_data.dart';
 
 import '../catalog/item_detail_screen.dart';
+import '../catalog/item_image.dart';
 import '../common/app_status_strip.dart';
 import '../common/external_link.dart';
 import '../common/upstream_status.dart';
@@ -68,6 +69,7 @@ class QuestDetailScreen extends StatefulWidget {
     this.upstreamCheck,
     this.externalLinkLauncher,
     this.onProgressChanged,
+    this.imageCache,
   });
 
   final QuestRepository repository;
@@ -96,6 +98,9 @@ class QuestDetailScreen extends StatefulWidget {
   /// Called after a successful progress write (state, objective count, revert
   /// or ignore) so an embedding workspace can reload its list and counts.
   final VoidCallback? onProgressChanged;
+
+  /// Shared item-artwork cache for item links opened from this detail.
+  final ItemImageCache? imageCache;
 
   @override
   State<QuestDetailScreen> createState() => _QuestDetailScreenState();
@@ -130,6 +135,7 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
           upstreamCheck: widget.upstreamCheck,
           externalLinkLauncher: widget.externalLinkLauncher,
           onProgressChanged: widget.onProgressChanged,
+          imageCache: widget.imageCache,
           onTitleChanged: (title) {
             if (mounted && title != _title) {
               setState(() => _title = title);
@@ -173,6 +179,7 @@ class QuestDetailView extends StatefulWidget {
     this.onProgressChanged,
     this.showChain = false,
     this.externalLinkLauncher,
+    this.imageCache,
   });
 
   final QuestRepository repository;
@@ -216,6 +223,9 @@ class QuestDetailView extends StatefulWidget {
   /// Optional seam for the wiki link in the header. Without it the link uses
   /// [launchExternalUrlInBrowser], which opens the system browser.
   final ExternalUrlLauncher? externalLinkLauncher;
+
+  /// Shared item-artwork cache for item links opened from this view.
+  final ItemImageCache? imageCache;
 
   @override
   State<QuestDetailView> createState() => _QuestDetailViewState();
@@ -578,8 +588,12 @@ class _QuestDetailViewState extends State<QuestDetailView> {
   void _openItem(String itemId) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            ItemDetailScreen(repository: widget.catalog, itemId: itemId),
+        builder: (_) => ItemDetailScreen(
+          repository: widget.catalog,
+          itemId: itemId,
+          imageCache: widget.imageCache,
+          upstreamCheck: widget.upstreamCheck,
+        ),
       ),
     );
   }
@@ -597,6 +611,8 @@ class _QuestDetailViewState extends State<QuestDetailView> {
           catalog: widget.catalog,
           questId: questId,
           profileId: widget.profileId,
+          upstreamCheck: widget.upstreamCheck,
+          imageCache: widget.imageCache,
         ),
       ),
     );
