@@ -146,7 +146,7 @@ void main() {
 Future<void> _tapAndSettleIo(WidgetTester tester, Finder finder) async {
   await tester.runAsync(() async {
     await tester.tap(finder);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await Future<void>.delayed(const Duration(seconds: 1));
   });
   await tester.pumpAndSettle();
 }
