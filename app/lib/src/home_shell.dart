@@ -684,6 +684,16 @@ class _HomeShellState extends State<HomeShell> {
           upstreamCheck: widget.upstreamCheck,
           onShowOnMap: widget.mapTaskZones == null ? null : _showOnMap,
           priceHistory: widget.priceHistory,
+          locationPanel:
+              (widget.maps == null || widget.mapTaskZones == null)
+              ? null
+              : QuestMapPanel(
+                  key: ValueKey('quest-location-pushed-$questId'),
+                  maps: widget.maps!,
+                  taskZones: widget.mapTaskZones!,
+                  questId: questId,
+                  onOpenMap: _focusMap,
+                ),
         ),
       ),
     );

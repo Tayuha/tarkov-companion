@@ -72,6 +72,7 @@ class QuestDetailScreen extends StatefulWidget {
     this.onShowOnMap,
     this.imageCache,
     this.priceHistory,
+    this.locationPanel,
   });
 
   final QuestRepository repository;
@@ -111,6 +112,9 @@ class QuestDetailScreen extends StatefulWidget {
   /// Shared price-history repository for item links opened from this detail.
   final PriceHistoryRepository? priceHistory;
 
+  /// Optional embedded map panel (the wide workspace and the pushed route).
+  final Widget? locationPanel;
+
   @override
   State<QuestDetailScreen> createState() => _QuestDetailScreenState();
 }
@@ -147,6 +151,7 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
           onShowOnMap: widget.onShowOnMap,
           imageCache: widget.imageCache,
           priceHistory: widget.priceHistory,
+          locationPanel: widget.locationPanel,
           onTitleChanged: (title) {
             if (mounted && title != _title) {
               setState(() => _title = title);
