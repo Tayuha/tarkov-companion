@@ -76,6 +76,7 @@ Map<String, Object?> _objective({
   List<String> mapIds = const [],
   List<String> itemIds = const [],
   List<String> targetNames = const [],
+  List<Map<String, Object?>> zones = const [],
 }) => {
   'id': id,
   'type': type,
@@ -85,6 +86,23 @@ Map<String, Object?> _objective({
   if (mapIds.isNotEmpty) 'mapIds': mapIds,
   if (itemIds.isNotEmpty) 'itemIds': itemIds,
   if (targetNames.isNotEmpty) 'targetNames': targetNames,
+  if (zones.isNotEmpty) 'zones': zones,
+};
+
+Map<String, Object?> _zone(
+  String id,
+  String mapId, {
+  required double x,
+  required double z,
+}) => {
+  'id': id,
+  'mapId': mapId,
+  'position': {'x': x, 'y': 0, 'z': z},
+  'outline': [
+    {'x': x - 1, 'y': 0, 'z': z - 1},
+    {'x': x + 1, 'y': 0, 'z': z - 1},
+    {'x': x + 1, 'y': 0, 'z': z + 1},
+  ],
 };
 
 final _workspaceQuests = <_WorkspaceQuest>[
@@ -109,6 +127,7 @@ final _workspaceQuests = <_WorkspaceQuest>[
         description: 'Find the convoy in the Customs storage area',
         count: 3,
         mapIds: [wsCustoms],
+        zones: [_zone('ws-zone-convoy', wsCustoms, x: 8, z: 8)],
       ),
       _objective(
         id: wsObjectiveManifest,
@@ -123,6 +142,7 @@ final _workspaceQuests = <_WorkspaceQuest>[
         description: 'Survive and exit Customs',
         count: 1,
         mapIds: [wsCustoms],
+        zones: [_zone('ws-zone-exit', wsWoods, x: 12, z: 12)],
       ),
       _objective(
         id: wsObjectiveOptional,
@@ -269,16 +289,35 @@ Future<void> seedQuestWorkspaceFixture(AppDatabase database) async {
     );
   }
 
-  for (final (id, name) in [
-    (wsCustoms, 'Customs'),
-    (wsWoods, 'Woods'),
-    (wsInterchange, 'Interchange'),
-    (wsShoreline, 'Shoreline'),
+  for (final (id, name, payload) in [
+    (
+      wsCustoms,
+      'Customs',
+      jsonEncode({
+        'kind': 'map',
+        'coordinateToCardinalRotation': 0,
+        'extracts': [
+          {
+            'id': 'ws-extract-west',
+            'name': 'West Gate',
+            'position': {'x': 4, 'y': 0, 'z': 4},
+          },
+          {
+            'id': 'ws-extract-east',
+            'name': 'East Gate',
+            'position': {'x': 12, 'y': 0, 'z': 12},
+          },
+        ],
+      }),
+    ),
+    (wsWoods, 'Woods', '{}'),
+    (wsInterchange, 'Interchange', '{}'),
+    (wsShoreline, 'Shoreline', '{}'),
   ]) {
     await database.customStatement(
       'INSERT INTO maps (id, name, normalizedName, payload) '
       'VALUES (?, ?, ?, ?)',
-      [id, name, name.toLowerCase(), '{}'],
+      [id, name, name.toLowerCase(), payload],
     );
   }
 

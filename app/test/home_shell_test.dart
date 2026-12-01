@@ -19,6 +19,18 @@ Future<AppDatabase> _openFixtureDatabase() async {
   final database = AppDatabase.memory();
   await database.customSelect('SELECT 1').get(); // Force `beforeOpen`.
 
+  await database.customStatement(
+    'INSERT INTO profiles (id, gameMode, playerLevel, createdAt, updatedAt) '
+    'VALUES (?, ?, ?, ?, ?)',
+    [
+      'profile-regular',
+      'regular',
+      25,
+      DateTime.utc(2026, 1, 1).millisecondsSinceEpoch ~/ 1000,
+      DateTime.utc(2026, 1, 1).millisecondsSinceEpoch ~/ 1000,
+    ],
+  );
+
   for (final item in const [
     (
       id: 'item-rifle',
@@ -70,6 +82,31 @@ Future<AppDatabase> _openFixtureDatabase() async {
       ],
     );
   }
+
+  await database.customStatement(
+    'INSERT INTO taskObjectives (id, taskId, type, description, count, payload) '
+    'VALUES (?, ?, ?, ?, ?, ?)',
+    [
+      'quest-checking-visit',
+      'quest-checking',
+      'visit',
+      'Check the shell gate',
+      1,
+      jsonEncode({
+        'id': 'quest-checking-visit',
+        'type': 'visit',
+        'description': 'Check the shell gate',
+        'zones': [
+          {
+            'id': 'shell-zone-gate',
+            'mapId': 'map-shell',
+            'position': {'x': 0, 'y': 0, 'z': 0},
+            'outline': <Object?>[],
+          },
+        ],
+      }),
+    ],
+  );
 
   await database.customStatement(
     'INSERT INTO maps (id, name, normalizedName, payload) VALUES (?, ?, ?, ?)',
@@ -385,6 +422,42 @@ void main() {
     await tester.pump();
 
     expect(selected, 'quest-checking');
+  });
+
+  testWidgets('an objective map action pops the detail and focuses Maps', (
+    tester,
+  ) async {
+    await pumpShell(tester);
+
+    await tester.tap(find.byKey(const Key('home-rail-quests-label')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('quest-row-quest-checking')));
+    await tester.pumpAndSettle();
+    expect(find.byType(QuestDetailScreen), findsOneWidget);
+
+    final mapAction = find.byKey(
+      const ValueKey('quest-objective-map-quest-checking-visit'),
+    );
+    await tester.ensureVisible(mapAction);
+    await tester.pumpAndSettle();
+    await tester.tap(mapAction);
+    await tester.pumpAndSettle();
+
+    // The pushed detail was popped before the tab switched.
+    expect(find.byType(QuestDetailScreen), findsNothing);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('home-tab-title'))).data,
+      'Maps',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('map-title'))).data,
+      'Shell Map',
+    );
+    expect(find.byKey(const Key('map-pin-card')), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('map-pin-objective'))).data,
+      'Check the shell gate',
+    );
   });
 
   testWidgets('the footer keeps the status strip out of the primary rail', (

@@ -19,7 +19,11 @@ section key and interaction is shared. The embedded view has no `Scaffold` or
   keyed `quest-detail-location-panel`. The quest view never draws a map;
 - `onProgressChanged` — called after a successful state, objective, revert or
   ignore write. The workspace uses it to reload the visible list and both strip
-  counts without losing search, filters, selection or scroll.
+  counts without losing search, filters, selection or scroll;
+- `onShowOnMap(questId, objectiveId)` — called by an objective's compact map
+  action. When omitted the action is not rendered. The shell resolves the
+  objective's zone and switches to the Maps tab; the detail never imports the
+  map screen or reads geometry itself.
 
 The screen reads only the local database and makes no network request. The wiki
 link is an `ExternalLink`: activating it (click, Enter or Space) asks the
@@ -46,13 +50,13 @@ the accent colour on hover or focus.
 | Section | Content |
 | --- | --- |
 | Header | Name, recorded-state badge, computed availability badge, trader, map, minimum level, experience, Kappa/Restartable flags and the wiki link. |
-| Objectives | Every objective in an `AppPanel` card, its type, description, optional marker, maps/targets/items, required count, recorded count and an `AppProgressBar`. |
+| Objectives | Every objective in an `AppPanel` card, its type, description, optional marker, maps/targets/items, required count, recorded count, an `AppProgressBar` and, when `onShowOnMap` is supplied, a compact **Map** action keyed `quest-objective-map-<objectiveId>`. |
 | Requirements | Minimum player level, prerequisite quests with their actual state, trader loyalty/reputation advisories and every structured lock reason. |
 | Rewards | Reward item stacks, trader standing, skill levels, trader offers, hideout crafts, customizations and trader/location/achievement unlocks, as `AppStatTile` tiles. |
 | Turn-in and required items | Item references projected from objectives (`itemIds`, `questItemId`, `requiredKeyItemIds`). |
 | Unlocks | Quests in the current dataset that require this one, with their recorded state. |
 | Quest chain | The nearest prerequisite, this quest (marked **CURRENT**) and the nearest dependent, each with a recorded/derived state dot. Embedded workspace only. |
-| Location panel | The map workstream's widget, when supplied. |
+| Location panel | `QuestMapPanel` when supplied: a 260 px plot of the selected quest's first mapped objective, that quest's pins, the basemap attribution and **Open in map**. A quest with no zones shows **No mapped objectives**. |
 | Notes | The description, when upstream publishes one. |
 | Status | State controls, Ignore/Unignore, and write errors. |
 
@@ -63,6 +67,13 @@ Missing fields render nothing: a quest without a description has no Notes
 panel, an empty reward block has no Rewards panel, and a quest with no unlocks
 has no Unlocks panel. The derived requirement/objective summaries are not
 placeholders for missing fields.
+
+The objective map action is inserted before the count controls, so the row's
+layout and keyboard order are unchanged. The detail cannot read objective zones
+synchronously, so the action is offered for objectives that can carry one
+(`mapIds` present, or a `visit`, `plantItem`, `plantQuestItem`, `mark`, `shoot`
+or `useItem` type). The shell resolves the exact zone and ignores an objective
+that turns out to have none.
 
 ## Layout
 

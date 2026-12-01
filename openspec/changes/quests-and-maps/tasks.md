@@ -26,7 +26,7 @@
   toggling a group removes only its markers
 - [x] 2.6 Add task pins with active/state/trader/search filters and a pin card that opens the quest,
   verified by widget tests for each filter and the open action
-- [ ] 2.7 Reuse the plot as the quest detail location panel for the selected quest's zones, verified by
+- [x] 2.7 Reuse the plot as the quest detail location panel for the selected quest's zones, verified by
   a widget test that the panel lists the objective map and centers on its zone
 - [x] 2.8 Document the data contract, filters and no-bundled-art rule in `docs/maps.md`
 

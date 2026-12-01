@@ -18,6 +18,7 @@ const fixtureBlackDivisionId = 'mob-black-division';
 
 const fixtureTaskVisit = 'task-zone-visit';
 const fixtureTaskPlant = 'task-zone-plant';
+const fixtureTaskNoZones = 'task-zone-none';
 
 /// A hand-written map with one of every entity the reader types.
 ///
@@ -239,6 +240,18 @@ Future<void> seedMapFixture(AppDatabase database) async {
       fixtureMapCustoms,
       10,
       jsonEncode({'normalizedName': 'zone-quest-plant'}),
+    ],
+  );
+  await database.customStatement(
+    'INSERT INTO tasks (id, name, traderId, mapId, minPlayerLevel, payload) '
+    'VALUES (?, ?, ?, ?, ?, ?)',
+    [
+      fixtureTaskNoZones,
+      'Zone Quest Without Objectives',
+      fixtureTraderPrapor,
+      fixtureMapCustoms,
+      1,
+      jsonEncode({'normalizedName': 'zone-quest-without-objectives'}),
     ],
   );
 

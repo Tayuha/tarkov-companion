@@ -161,6 +161,11 @@ class _HomeShellState extends State<HomeShell> {
   _HomeTab _tab = _HomeTab.items;
   late String? _activeProfileId = widget.activeProfileId;
 
+  /// The map focus the Maps tab should apply, and the nonce that makes a
+  /// repeated request for the same objective re-apply.
+  MapFocusRequest? _mapFocus;
+  int _focusNonce = 0;
+
   /// Bumped on every profile change so the mounted Quests tab re-derives
   /// availability (a level edit keeps the same profile id).
   int _profileRevision = 0;
@@ -456,11 +461,23 @@ class _HomeShellState extends State<HomeShell> {
         message: 'The quest catalog is not available in this session.',
       );
     }
+    final maps = widget.maps;
+    final taskZones = widget.mapTaskZones;
     return QuestWorkspace(
       repository: quests,
       catalog: catalog,
       profileId: _activeProfileId,
       onQuestSelected: widget.onQuestSelected ?? _openQuest,
+      onShowOnMap: taskZones == null ? null : _showOnMap,
+      locationPanelBuilder: (maps == null || taskZones == null)
+          ? null
+          : (questId) => QuestMapPanel(
+              key: ValueKey('quest-location-$questId'),
+              maps: maps,
+              taskZones: taskZones,
+              questId: questId,
+              onOpenMap: _focusMap,
+            ),
       upstreamCheck: widget.upstreamCheck,
       imageCache: widget.imageCache,
       priceHistory: widget.priceHistory,
@@ -482,6 +499,7 @@ class _HomeShellState extends State<HomeShell> {
       onOpenQuest: (widget.catalog == null || widget.quests == null)
           ? null
           : _openQuest,
+      focus: _mapFocus,
     );
   }
 
@@ -534,6 +552,77 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
+  /// Resolves the objective's zone map, then reveals it on the Maps tab.
+  ///
+  /// The zone is the source of truth for the map: a quest may place one
+  /// objective on several maps, and the detail panel shows the first zone while
+  /// this action targets the objective the user pressed.
+  void _showOnMap(String questId, String objectiveId) async {
+    final taskZones = widget.mapTaskZones;
+    if (taskZones == null) {
+      return;
+    }
+    final states = await _mapStatesForFocus();
+    if (!mounted) {
+      return;
+    }
+    MapTaskZoneResult result;
+    try {
+      result = await taskZones.forTask(questId, states: states);
+    } on Object {
+      return;
+    }
+    if (!mounted || result.isEmpty) {
+      return;
+    }
+    MapTaskZone? zone;
+    for (final candidate in result.zones) {
+      if (candidate.objectiveId == objectiveId) {
+        zone = candidate;
+        break;
+      }
+    }
+    zone ??= result.zones.first;
+    _focusMap(zone.mapId, questId, zone.objectiveId);
+  }
+
+  Future<Map<String, MapTaskQuestState>> _mapStatesForFocus() async {
+    final loader = _mapQuestStates();
+    if (loader == null) {
+      return const {};
+    }
+    try {
+      return await loader();
+    } on Object {
+      return const {};
+    }
+  }
+
+  /// Switches to Maps with [mapId] selected and [taskId]/[objectiveId] framed.
+  ///
+  /// A pushed quest detail covers the shell in the narrow flow, so it is
+  /// popped first; the embedded workspace never pushes, and `canPop` is false
+  /// there.
+  void _focusMap(String mapId, String taskId, String objectiveId) {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.popUntil((route) => route.isFirst);
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _focusNonce++;
+      _mapFocus = MapFocusRequest(
+        mapId: mapId,
+        taskId: taskId,
+        objectiveId: objectiveId,
+        nonce: _focusNonce,
+      );
+      _tab = _HomeTab.maps;
+    });
+  }
+
   void _openQuest(String questId) {
     final catalog = widget.catalog;
     final quests = widget.quests;
@@ -547,6 +636,7 @@ class _HomeShellState extends State<HomeShell> {
           questId: questId,
           profileId: _activeProfileId,
           upstreamCheck: widget.upstreamCheck,
+          onShowOnMap: widget.mapTaskZones == null ? null : _showOnMap,
           priceHistory: widget.priceHistory,
         ),
       ),

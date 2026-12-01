@@ -406,10 +406,7 @@ void main() {
       );
       await pumpWorkspace(tester, initialQuestId: wsChecking);
 
-      expect(
-        find.byKey(const Key('quest-filter-story')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('quest-filter-story')), findsOneWidget);
 
       await tapVisible(tester, find.byKey(const Key('quest-filter-kappa')));
       expect(
@@ -500,6 +497,59 @@ void main() {
         1136,
       );
     });
+
+    testWidgets('the location panel renders for a quest with zones', (
+      tester,
+    ) async {
+      final basemap = MapBasemap(
+        configs: MapConfigCatalog.empty,
+        tiles: const NullMapBasemapTileSource(),
+      );
+      await pumpWorkspace(
+        tester,
+        initialQuestId: wsChecking,
+        locationPanelBuilder: (questId) => QuestMapPanel(
+          key: ValueKey('ws-location-$questId'),
+          maps: MapRepository(database),
+          taskZones: MapTaskZoneRepository(database),
+          questId: questId,
+          basemap: basemap,
+        ),
+      );
+
+      expect(
+        find.byKey(const Key('quest-detail-location-panel')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('quest-location-panel')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('quest-location-map'))).data,
+        'Customs',
+      );
+      expect(find.byKey(const Key('quest-location-plot')), findsOneWidget);
+      expect(find.byKey(const Key('quest-location-open')), findsOneWidget);
+    });
+
+    testWidgets('a quest without zones shows the compact note', (tester) async {
+      final basemap = MapBasemap(
+        configs: MapConfigCatalog.empty,
+        tiles: const NullMapBasemapTileSource(),
+      );
+      await pumpWorkspace(
+        tester,
+        initialQuestId: wsSanitary,
+        locationPanelBuilder: (questId) => QuestMapPanel(
+          key: ValueKey('ws-location-$questId'),
+          maps: MapRepository(database),
+          taskZones: MapTaskZoneRepository(database),
+          questId: questId,
+          basemap: basemap,
+        ),
+      );
+
+      expect(find.byKey(const Key('quest-location-panel')), findsNothing);
+      expect(find.byKey(const Key('quest-location-empty')), findsOneWidget);
+    });
   });
 
   group('narrow fallback', () {
@@ -534,6 +584,31 @@ void main() {
       await expectLater(
         find.byType(QuestWorkspace),
         matchesGoldenFile('goldens/quest_workspace_1920.png'),
+      );
+    });
+
+    testWidgets('quest workspace location panel at 1920', (tester) async {
+      final basemap = MapBasemap(
+        configs: MapConfigCatalog.empty,
+        tiles: const NullMapBasemapTileSource(),
+      );
+      await pumpWorkspace(
+        tester,
+        initialQuestId: wsChecking,
+        locationPanelBuilder: (questId) => QuestMapPanel(
+          key: ValueKey('ws-location-$questId'),
+          maps: MapRepository(database),
+          taskZones: MapTaskZoneRepository(database),
+          questId: questId,
+          basemap: basemap,
+        ),
+      );
+      await tester.ensureVisible(find.byKey(const Key('quest-location-panel')));
+      await tester.pumpAndSettle();
+
+      await expectLater(
+        find.byType(QuestWorkspace),
+        matchesGoldenFile('goldens/quest_workspace_location_1920.png'),
       );
     });
   });

@@ -98,6 +98,36 @@ final class MapPlotController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Frames [target] with [padding] and centres it, clamped to the plot.
+  ///
+  /// [target] is in the controller's plot space: map space when a
+  /// [MapProjection] was supplied to [setBounds], game space otherwise. The
+  /// zoom fits the padded rectangle but never goes below zoom-to-fit or above
+  /// [maxScale]; the resulting pan is clamped by [panBy]'s rules so the map
+  /// still covers the viewport. An empty target or an unready controller is a
+  /// no-op, which lets a caller focus before the first layout completes.
+  void focus(MapBounds target, {double padding = 0.35}) {
+    if (!isReady || target.isEmpty) {
+      return;
+    }
+    final framed = target.padded(padding);
+    final byWidth = framed.width > 0 ? _viewport.width / framed.width : 0.0;
+    final byHeight = framed.height > 0 ? _viewport.height / framed.height : 0.0;
+    final fit = byWidth > 0 && byHeight > 0
+        ? math.min(byWidth, byHeight)
+        : _fitScale;
+    _scale = (fit.isFinite && fit > 0 ? fit : _fitScale).clamp(
+      _fitScale,
+      maxScale,
+    );
+    _pan = Offset(
+      -(target.centerX - _bounds.centerX) * _scale,
+      -(target.centerZ - _bounds.centerZ) * _scale,
+    );
+    _clampPan();
+    notifyListeners();
+  }
+
   /// Moves the map by [delta] viewport pixels, clamped to the bounds.
   void panBy(Offset delta) {
     if (!isReady || delta == Offset.zero) {
@@ -667,7 +697,6 @@ class _MapPlotState extends State<MapPlot> {
       },
     );
   }
-
 
   void _onScaleUpdate(ScaleUpdateDetails details) {
     final start = _gestureStart;

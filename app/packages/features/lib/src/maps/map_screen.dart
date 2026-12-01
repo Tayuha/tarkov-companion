@@ -6,6 +6,7 @@ import 'package:tarkov_companion_data/tarkov_companion_data.dart';
 import '../theme/app_primitives.dart';
 import '../theme/app_tokens.dart';
 import 'map_basemap.dart';
+import 'map_focus.dart';
 import 'map_layers.dart';
 import 'map_plot.dart';
 
@@ -39,6 +40,7 @@ class MapScreen extends StatefulWidget {
     this.questStates = const {},
     this.onOpenQuest,
     this.initialMapId,
+    this.focus,
   });
 
   final MapRepository maps;
@@ -59,6 +61,14 @@ class MapScreen extends StatefulWidget {
 
   /// Map to select once the list loads. Without it the first map is selected.
   final String? initialMapId;
+
+  /// A request from the quest screen to reveal one objective zone.
+  ///
+  /// The requested map is selected first, then the matching pin is selected and
+  /// the plot is framed on its bounds once the zones have loaded. A nonce that
+  /// was already applied is ignored, so a rebuild does not steal the viewport
+  /// back from a pan or zoom.
+  final MapFocusRequest? focus;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -84,10 +94,13 @@ class _MapScreenState extends State<MapScreen> {
   bool _ownsBasemap = false;
   bool _loading = true;
   int _generation = 0;
+  MapFocusRequest? _pendingFocus;
+  int? _appliedFocusNonce;
 
   @override
   void initState() {
     super.initState();
+    _pendingFocus = widget.focus;
     _startBasemap();
     unawaited(_loadMaps());
   }
@@ -107,6 +120,10 @@ class _MapScreenState extends State<MapScreen> {
       if (selected != null) {
         unawaited(_loadMap(selected));
       }
+    }
+    if (widget.focus?.nonce != oldWidget.focus?.nonce) {
+      _pendingFocus = widget.focus;
+      _requestFocus();
     }
   }
 
@@ -155,7 +172,12 @@ class _MapScreenState extends State<MapScreen> {
       if (!mounted || generation != _generation) {
         return;
       }
-      final wanted = widget.initialMapId;
+      final pending = _pendingFocus;
+      if (pending != null && !maps.any((map) => map.id == pending.mapId)) {
+        _appliedFocusNonce = pending.nonce;
+        _pendingFocus = null;
+      }
+      final wanted = _pendingFocus?.mapId ?? widget.initialMapId;
       final selected = maps.any((map) => map.id == wanted)
           ? wanted
           : (maps.isEmpty ? null : maps.first.id);
@@ -201,6 +223,7 @@ class _MapScreenState extends State<MapScreen> {
       final layers = detail == null
           ? const MapLayerCatalog(categories: [])
           : MapLayerCatalog.forMap(detail, zones: zones.zones);
+      final focusPin = _takeFocusPin(mapId, zones.zones);
       _plot.setBounds(
         config?.projection.bounds ?? detail?.bounds ?? MapBounds.empty,
         projection: config?.projection,
@@ -212,8 +235,12 @@ class _MapScreenState extends State<MapScreen> {
         _zones = zones.zones;
         _layers = layers;
         _disabledCategories = <String>{};
+        _selectedPin = focusPin;
         _loading = false;
       });
+      if (focusPin != null) {
+        _centerOnPin(focusPin);
+      }
     } on Object catch (error) {
       if (!mounted || generation != _generation) {
         return;
@@ -237,10 +264,104 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
-  List<MapTaskPin> get _visiblePins => visibleTaskPins(_zones, _filters);
+  List<MapTaskPin> get _filteredPins => visibleTaskPins(_zones, _filters);
+
+  /// Pins drawn on the plot.
+  ///
+  /// A focused pin stays visible even when the current filters exclude it, so
+  /// pressing "show on map" cannot land on an empty plot. Any later filter
+  /// change drops the selection through [_setFilters] as usual.
+  List<MapTaskPin> get _visiblePins {
+    final pins = _filteredPins;
+    final selected = _selectedPin;
+    if (selected == null || pins.any((pin) => pin.id == selected.id)) {
+      return pins;
+    }
+    return List.unmodifiable(<MapTaskPin>[...pins, selected]);
+  }
 
   List<MapMarker> get _visibleMarkers =>
       _layers.markersFor(_disabledCategories);
+
+  /// The pin for [request] among the zones already loaded on [mapId].
+  MapTaskPin? _pinForFocus(
+    MapFocusRequest request,
+    String mapId,
+    List<MapTaskZone> zones,
+  ) {
+    for (final zone in zones) {
+      if (zone.taskId != request.taskId || zone.mapId != mapId) {
+        continue;
+      }
+      final objectiveId = request.objectiveId;
+      if (objectiveId != null && zone.objectiveId != objectiveId) {
+        continue;
+      }
+      return MapTaskPin(zone: zone);
+    }
+    return null;
+  }
+
+  /// Consumes [MapFocusRequest.focus] when its map matches [mapId].
+  ///
+  /// An unknown objective (or a map with no matching zone) marks the nonce as
+  /// applied and returns `null`, so the request is ignored instead of retrying
+  /// on every rebuild.
+  MapTaskPin? _takeFocusPin(String mapId, List<MapTaskZone> zones) {
+    final request = _pendingFocus;
+    if (request == null ||
+        request.nonce == _appliedFocusNonce ||
+        request.mapId != mapId) {
+      return null;
+    }
+    _appliedFocusNonce = request.nonce;
+    _pendingFocus = null;
+    return _pinForFocus(request, mapId, zones);
+  }
+
+  /// Applies a new focus request to already-loaded state, or selects its map.
+  void _requestFocus() {
+    final request = _pendingFocus;
+    if (request == null || _maps.isEmpty) {
+      return;
+    }
+    if (!_maps.any((map) => map.id == request.mapId)) {
+      _appliedFocusNonce = request.nonce;
+      _pendingFocus = null;
+      return;
+    }
+    if (_selectedMapId != request.mapId) {
+      unawaited(_loadMap(request.mapId));
+      return;
+    }
+    if (_loading) {
+      // The in-flight load applies the pending request when zones arrive.
+      return;
+    }
+    final pin = _takeFocusPin(request.mapId, _zones);
+    setState(() => _selectedPin = pin);
+    if (pin != null) {
+      _centerOnPin(pin);
+    }
+  }
+
+  /// Frames [pin] once the plot has a viewport, retrying the next frame when
+  /// the map was just built.
+  void _centerOnPin(MapTaskPin pin, [int attempts = 2]) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _detail == null) {
+        return;
+      }
+      if (!_plot.isReady) {
+        if (attempts > 0) {
+          _centerOnPin(pin, attempts - 1);
+          WidgetsBinding.instance.scheduleFrame();
+        }
+        return;
+      }
+      _plot.focus(projectMapBounds(pin.zone.bounds, _config?.projection));
+    });
+  }
 
   void _selectMap(String mapId) {
     if (mapId == _selectedMapId) {
@@ -253,7 +374,7 @@ class _MapScreenState extends State<MapScreen> {
     setState(() {
       _filters = filters;
       if (_selectedPin != null &&
-          !_visiblePins.any((pin) => pin.id == _selectedPin!.id)) {
+          !_filteredPins.any((pin) => pin.id == _selectedPin!.id)) {
         _selectedPin = null;
       }
     });
