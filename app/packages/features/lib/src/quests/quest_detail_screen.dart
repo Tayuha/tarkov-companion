@@ -1455,6 +1455,126 @@ class _ObjectiveRowState extends State<_ObjectiveRow> {
     widget.onChanged(parsed);
   }
 
+  Widget _buildObjectiveBody(
+    BuildContext context, {
+    required AppTokens tokens,
+    required QuestObjectiveProgress progress,
+    required QuestObjective objective,
+    required List<String> details,
+    required bool canDecrement,
+    required bool canIncrement,
+    required int count,
+    required int required,
+  }) {
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final textBlock = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(top: tokens.spaceXs / 2),
+          child: Icon(
+            progress.satisfied
+                ? Icons.check_box
+                : Icons.check_box_outline_blank,
+            size: tokens.h2Size,
+            color: progress.satisfied ? tokens.success : tokens.dim,
+          ),
+        ),
+        SizedBox(width: tokens.spaceSm),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                objective.description,
+                key: ValueKey(
+                  'quest-objective-description-${objective.id}',
+                ),
+                style: tokens.bodyStyle,
+              ),
+              SizedBox(height: tokens.spaceXs / 2),
+              Text(
+                details.join(' · '),
+                style: tokens.labelStyle.copyWith(color: tokens.muted),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    final controls = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.onShowOnMap != null &&
+            _objectiveHasMapTarget(objective))
+          IconButton(
+            key: ValueKey('quest-objective-map-${objective.id}'),
+            tooltip: 'Show on map',
+            visualDensity: VisualDensity.compact,
+            onPressed: widget.onShowOnMap,
+            icon: const Icon(Icons.map_outlined, size: 18),
+          ),
+        IconButton(
+          key: ValueKey('quest-objective-decrement-${objective.id}'),
+          tooltip: 'Decrease objective count',
+          visualDensity: VisualDensity.compact,
+          onPressed: canDecrement ? () => widget.onChanged(count - 1) : null,
+          icon: const Icon(Icons.remove_circle_outline, size: 20),
+        ),
+        SizedBox(
+          width: 56,
+          child: TextField(
+            key: ValueKey('quest-objective-count-${objective.id}'),
+            controller: _controller,
+            enabled: widget.enabled,
+            textAlign: TextAlign.center,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.done,
+            style: tokens.dataStyle,
+            decoration: InputDecoration(
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: tokens.spaceXs,
+                vertical: tokens.spaceSm,
+              ),
+            ),
+            onSubmitted: _submit,
+          ),
+        ),
+        Text(
+          ' / $required',
+          key: ValueKey('quest-objective-required-${objective.id}'),
+          style: tokens.dataStyle,
+        ),
+        IconButton(
+          key: ValueKey('quest-objective-increment-${objective.id}'),
+          tooltip: 'Increase objective count',
+          visualDensity: VisualDensity.compact,
+          onPressed: canIncrement ? () => widget.onChanged(count + 1) : null,
+          icon: const Icon(Icons.add_circle_outline, size: 20),
+        ),
+      ],
+    );
+    if (narrow) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          textBlock,
+          SizedBox(height: tokens.spaceSm),
+          Align(alignment: Alignment.centerRight, child: controls),
+        ],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: textBlock),
+        SizedBox(width: tokens.spaceMd),
+        controls,
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = AppTokens.of(context);
@@ -1489,98 +1609,16 @@ class _ObjectiveRowState extends State<_ObjectiveRow> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: EdgeInsets.only(top: tokens.spaceXs / 2),
-                child: Icon(
-                  progress.satisfied
-                      ? Icons.check_box
-                      : Icons.check_box_outline_blank,
-                  size: tokens.h2Size,
-                  color: progress.satisfied ? tokens.success : tokens.dim,
-                ),
-              ),
-              SizedBox(width: tokens.spaceSm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      objective.description,
-                      key: ValueKey(
-                        'quest-objective-description-${objective.id}',
-                      ),
-                      style: tokens.bodyStyle,
-                    ),
-                    SizedBox(height: tokens.spaceXs / 2),
-                    Text(
-                      details.join(' · '),
-                      style: tokens.labelStyle.copyWith(color: tokens.muted),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(width: tokens.spaceMd),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (widget.onShowOnMap != null &&
-                      _objectiveHasMapTarget(objective))
-                    IconButton(
-                      key: ValueKey('quest-objective-map-${objective.id}'),
-                      tooltip: 'Show on map',
-                      visualDensity: VisualDensity.compact,
-                      onPressed: widget.onShowOnMap,
-                      icon: const Icon(Icons.map_outlined, size: 18),
-                    ),
-                  IconButton(
-                    key: ValueKey('quest-objective-decrement-${objective.id}'),
-                    tooltip: 'Decrease objective count',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: canDecrement
-                        ? () => widget.onChanged(count - 1)
-                        : null,
-                    icon: const Icon(Icons.remove_circle_outline, size: 20),
-                  ),
-                  SizedBox(
-                    width: 56,
-                    child: TextField(
-                      key: ValueKey('quest-objective-count-${objective.id}'),
-                      controller: _controller,
-                      enabled: widget.enabled,
-                      textAlign: TextAlign.center,
-                      keyboardType: TextInputType.number,
-                      textInputAction: TextInputAction.done,
-                      style: tokens.dataStyle,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: tokens.spaceXs,
-                          vertical: tokens.spaceSm,
-                        ),
-                      ),
-                      onSubmitted: _submit,
-                    ),
-                  ),
-                  Text(
-                    ' / $required',
-                    key: ValueKey('quest-objective-required-${objective.id}'),
-                    style: tokens.dataStyle,
-                  ),
-                  IconButton(
-                    key: ValueKey('quest-objective-increment-${objective.id}'),
-                    tooltip: 'Increase objective count',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: canIncrement
-                        ? () => widget.onChanged(count + 1)
-                        : null,
-                    icon: const Icon(Icons.add_circle_outline, size: 20),
-                  ),
-                ],
-              ),
-            ],
+          _buildObjectiveBody(
+            context,
+            tokens: tokens,
+            progress: progress,
+            objective: objective,
+            details: details,
+            canDecrement: canDecrement,
+            canIncrement: canIncrement,
+            count: count,
+            required: required,
           ),
           SizedBox(height: tokens.spaceSm),
           AppProgressBar(
