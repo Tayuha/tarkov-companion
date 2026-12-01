@@ -1892,16 +1892,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 37,
+      "categoryID": "done",
+      "position": 200,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_infra"
       ],
-      "notes": "Release paused by decision 2026-11-29; clean-machine run passed but no tag will be pushed yet.",
+      "notes": "Published 2026-12-01: https://github.com/Tayuha/tarkov-companion/releases/tag/v0.1.0. AppImage 4ac4ea44\u2026, .deb 894476f3\u2026; SHA256SUMS attached and verified; downloaded AppImage smoke-launched. Release notes match assets. Clean-machine re-run not repeated.",
       "createdAt": 1795706841847,
-      "updatedAt": 1795988001368,
+      "updatedAt": 1796167172254,
       "archived": false
     },
     {
