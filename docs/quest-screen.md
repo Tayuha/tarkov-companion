@@ -61,7 +61,7 @@ list, plus a `CatalogRepository` for the detail pane, `pageSize`,
 | `QuestListScreen` | Owns the query state, segment, debounce timer, pagination and loading/error state; partitions cached statuses for derived segments. |
 | `QuestFilterBar` | Trader, map and level dropdowns, `AppChip` state segments and the active-filter tokens. |
 | `_QuestViewSegment` | Switches between **Catalog**, **Available**, **Completed**, **Locked** and **Ignored** without a route change. |
-| `_RequirementFilterChips` | Always-visible **Kappa** and **Lightkeeper** toggles. |
+| `_RequirementFilterChips` | Always-visible requirement chips: **Kappa**, **Lightkeeper**, **Icebreaker** and **Story**. A chip is disabled when the bundle has no data for it. |
 | `_AvailableToolbar` | Level / trader / map / name ordering for the available view. |
 | `_UnavailableQuestsPanel` | Lists preserved progress for quests missing from the active dataset. |
 | `QuestListRow` | The compact card row: name, trader/level/map meta, status badge and progress. |
@@ -151,9 +151,15 @@ profile is active.
   add a derived "available" filter.
 * **Kappa** filters on the ingested `tasks.kappaRequired` column. **Lightkeeper**
   filters the bundle payload's `lightkeeperRequired` flag (read from
-  `tasks.payload`, not a separate ingested column). Both chips are always
-  visible above the list, apply to the catalog and every derived segment, and
-  toggle off when tapped again.
+  `tasks.payload`, not a separate ingested column). **Icebreaker** filters a
+  bundle flag for tasks that unlock the map, and **Story** filters the story
+  chapters. All four chips stay visible above the list and apply to the catalog
+  and every derived segment.
+* The current bundle marks every task `lightkeeperRequired: false` and exposes
+  no Icebreaker-unlock flag, so those two chips render disabled with an `N/A`
+  label and a tooltip. Story chapters are not exposed by tarkov.dev at all, so
+  **Story** is always disabled with the tooltip **Not enabled by Tarkov.dev**.
+  A future bundle enables the data-backed chips without a UI change.
 * Filters combine with **AND**, with each other and with the search text.
 * Every active filter appears as a removable `AppChip` token. Removing a token
   changes only that filter. The `Reset` action clears every filter and the
@@ -199,7 +205,7 @@ order and every row is exactly one tab stop, not one per cell.
 |---|---|---|
 | 1 | Five segment chips (profile only) | Switches the segment |
 | 2 | Search field | Applies the query (Enter) |
-| 3 | Kappa and Lightkeeper toggles | Toggles the requirement filter |
+| 3 | Kappa, Lightkeeper and Icebreaker chips (skipped when disabled) | Toggles the requirement filter |
 | 4 | Trader filter | Opens the trader menu |
 | 5 | Map filter | Opens the map menu |
 | 6 | Level filter | Opens the level menu |

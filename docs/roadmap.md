@@ -57,6 +57,7 @@ Release process: [`docs/release.md`](https://github.com/Tayuha/tarkov-companion/
 
 ### Later — needs its own OpenSpec change
 
+- [ ] Story chapters (Tour, Falling Skies, The Ticket, …): tarkov.dev does not expose them yet; the quest filter keeps a disabled **Story** option with the tooltip **Not enabled by Tarkov.dev**
 - [ ] Price history: allowlist a history endpoint, wire the source, and show the 7-day chart
 - [ ] Interactive maps
 - [ ] Hideout and craft calculators

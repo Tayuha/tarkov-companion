@@ -406,6 +406,11 @@ void main() {
       );
       await pumpWorkspace(tester, initialQuestId: wsChecking);
 
+      expect(
+        find.byKey(const Key('quest-filter-story')),
+        findsOneWidget,
+      );
+
       await tapVisible(tester, find.byKey(const Key('quest-filter-kappa')));
       expect(
         find.byKey(const ValueKey('quest-row-$wsCollector')),

@@ -1216,6 +1216,19 @@ class _RequirementFilterChips extends StatelessWidget {
             ),
           ),
         ),
+        // Story chapters exist in the game and the wiki, but tarkov.dev does
+        // not expose them yet. Keep the option visible and disabled so the
+        // gap is explicit rather than silently missing.
+        const Tooltip(
+          message: 'Not enabled by Tarkov.dev',
+          child: AppChip(
+            key: Key('quest-filter-story'),
+            label: 'Story',
+            selected: false,
+            enabled: false,
+            onTap: null,
+          ),
+        ),
       ],
     );
   }
