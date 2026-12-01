@@ -280,7 +280,13 @@ class _HomeShellState extends State<HomeShell> {
           ? NavigationDrawer(
               key: const Key('home-navigation-drawer'),
               selectedIndex: tabs.indexOf(_tab),
-              onDestinationSelected: _selectTab,
+              onDestinationSelected: (index) {
+                // The drawer is a Scaffold local-history entry, not a route
+                // tab. Close it before swapping the body so phones land on
+                // the selected destination.
+                Navigator.of(context).maybePop();
+                _selectTab(index);
+              },
               children: <Widget>[
                 Padding(
                   padding: EdgeInsets.fromLTRB(

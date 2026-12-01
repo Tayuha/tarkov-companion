@@ -580,6 +580,7 @@ void main() {
     await tester.tap(find.byKey(const Key('home-drawer-hideout')));
     await tester.pumpAndSettle();
     expect(find.byType(HideoutScreen), findsOneWidget);
+    expect(find.byKey(const Key('home-navigation-drawer')), findsNothing);
   });
 
   testWidgets('a session without updates still exposes About', (tester) async {

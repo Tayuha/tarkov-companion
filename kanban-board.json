@@ -2284,17 +2284,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 170,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "Quest map panel + per-objective Map button that switches tabs and centers on the zone. Session ses_dcc503b01fferVGRQcsbcrfNbk.",
+      "notes": "Merged from feat-quest-map f9789ff: forTask zones, map focus, QuestMapPanel, objective buttons; golden quest_workspace_location_1920.",
       "createdAt": 1795987735050,
-      "updatedAt": 1796163498825,
-      "archived": false,
-      "sessionID": "ses_dcc503b01fferVGRQcsbcrfNbk"
+      "updatedAt": 1796164813716,
+      "archived": false
     },
     {
       "id": "task_qm_2_8",

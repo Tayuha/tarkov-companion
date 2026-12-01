@@ -253,3 +253,6 @@ include the verification you ran.
 ## License
 
 [MIT](LICENSE) © Tarkov Companion contributors.
+
+
+Android testing build: [`docs/mobile.md`](docs/mobile.md).
