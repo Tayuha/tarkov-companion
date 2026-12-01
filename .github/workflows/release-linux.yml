@@ -151,7 +151,7 @@ jobs:
   # Only a version tag publishes a release. The checksums stay attached so a
   # downloader can verify the unsigned artifact.
   draft-release:
-    name: Draft GitHub Release
+    name: GitHub Release
     if: startsWith(github.ref, 'refs/tags/v')
     needs: package
     runs-on: ubuntu-latest

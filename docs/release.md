@@ -6,8 +6,7 @@ approval gate (design D9, task 9.6).
 
 The release workflow is `.github/workflows/release-linux.yml`. It builds an
 AppImage and checksums, optionally a `.deb`, generates release notes, and
-uploads everything as a workflow artifact. A version tag additionally creates a
-**draft** GitHub Release; a human publishes it.
+publishes them as a GitHub Release on a version tag. The release is unsigned.
 
 Nothing in this process is signed. There are no signing keys, no secrets beyond
 the automatic `GITHUB_TOKEN`, and no telemetry or third-party build service.
@@ -33,7 +32,7 @@ version: 0.1.0+1
 | Trigger                                  | What happens                                         | Publishes? |
 | ---------------------------------------- | ---------------------------------------------------- | ---------- |
 | Actions → Release (Linux) → Run workflow | Builds, verifies, smoke-launches, uploads artifacts  | No         |
-| Push a `v*.*.*` tag                      | The same build, then creates a draft GitHub Release  | Draft only |
+| Push a `v*.*.*` tag                      | The same build, then publishes a GitHub Release       | Published  |
 | Pull request / push to `main`            | `.github/workflows/ci.yml` builds the package for CI | No         |
 
 The release workflow is intentionally separate from `ci.yml`: a normal commit
@@ -78,18 +77,16 @@ If your environment requires signatures, build from source and compare the
 result yourself. Do not add a signing key to this repository as part of an
 unrelated change; a future signing design needs its own OpenSpec change.
 
-## Approval gate
+## Verification after publication
 
-The workflow uploads artifacts but never publishes them silently in a way that
-skips review:
+A tag run publishes directly with the AppImage, optional `.deb`, `SHA256SUMS`
+and `RELEASE_NOTES.md`. Verification happens against the published assets:
 
-1. A tag run creates a **draft** release with the AppImage, optional `.deb`,
-   `SHA256SUMS`, and `RELEASE_NOTES.md`.
-2. A maintainer downloads the draft assets and runs the checklist in
-   [`linux-package.md`](linux-package.md): verify checksums, launch, first-run
+1. Download the release assets and check `sha256sum -c SHA256SUMS`.
+2. Run the checklist in [`linux-package.md`](linux-package.md): launch, first-run
    sync, search/filter/browse, restart offline.
-3. Only after that checklist passes is the draft published and `v0.1.0` recorded
-   in task 9.6.
+3. If the checklist fails, edit or delete the release and publish a corrected
+   tag; never leave a broken artifact up.
 
 Automated CI smoke-launches the AppImage under Xvfb and waits up to 25 seconds
 for the process to stay alive. That proves the bundle starts and reaches the
@@ -99,16 +96,16 @@ Flutter engine; it does not prove sync or browsing work.
 
 - Top level: `contents: read`.
 - `package` job: `contents: read`.
-- `draft-release` job: `contents: write`, and only on a `v*` tag.
-- No repository secrets are referenced. `GITHUB_TOKEN` is used to create the
-  draft release.
+- `draft-release` job (displayed as **GitHub Release**): `contents: write`, and
+  only on a `v*` tag.
+- No repository secrets are referenced. `GITHUB_TOKEN` publishes the release.
 - Actions are pinned to a major version (`checkout@v4`,
   `subosito/flutter-action@v2`, `upload-artifact@v4`,
   `download-artifact@v4`).
 
 If the repository has a tag protection rule, the token still needs
-`contents: write` to create the draft. Fork pull requests cannot run the release
-workflow because it is not triggered by `pull_request`.
+`contents: write` to publish the release. Fork pull requests cannot run the
+release workflow because it is not triggered by `pull_request`.
 
 ## Troubleshooting
 
