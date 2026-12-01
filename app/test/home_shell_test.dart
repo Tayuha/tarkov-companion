@@ -128,6 +128,8 @@ void main() {
     PriceHistoryRepository? priceHistory,
     EndingRepository? endings,
     EndingProgressRepository? endingProgress,
+    HideoutRepository? hideout,
+    RequirementSummaryRepository? hideoutRequirements,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -150,6 +152,8 @@ void main() {
           priceHistory: priceHistory,
           endings: endings,
           endingProgress: endingProgress,
+          hideout: hideout,
+          hideoutRequirements: hideoutRequirements,
         ),
       ),
     );
@@ -459,6 +463,23 @@ void main() {
       tester.widget<CatalogScreen>(find.byType(CatalogScreen)).imageCache,
       same(cache),
     );
+  });
+
+  testWidgets('the Hideout tab appears when its repositories are supplied', (
+    tester,
+  ) async {
+    await pumpShell(
+      tester,
+      hideout: HideoutRepository(database),
+      hideoutRequirements: RequirementSummaryRepository(database),
+    );
+
+    expect(find.byKey(const Key('home-rail-hideout-label')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('home-rail-hideout-label')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HideoutScreen), findsOneWidget);
   });
 
   testWidgets('a session without updates still exposes About', (tester) async {
