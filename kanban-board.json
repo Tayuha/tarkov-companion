@@ -2788,6 +2788,316 @@
       "createdAt": 1795993914632,
       "updatedAt": 1795994693562,
       "archived": false
+    },
+    {
+      "id": "task_hp_1_1",
+      "title": "H1.1 Allowlist json.tarkov.dev",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change hideout-and-prices.",
+      "createdAt": 1796085333489,
+      "updatedAt": 1796085333489,
+      "archived": false,
+      "sessionID": "ses_dd0f90457ffejvO97K0sDHHSRZ"
+    },
+    {
+      "id": "task_hp_1_2",
+      "title": "H1.2 Price history source + 7-day filter",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change hideout-and-prices.",
+      "createdAt": 1796085333489,
+      "updatedAt": 1796085333489,
+      "archived": false,
+      "sessionID": "ses_dd0f90457ffejvO97K0sDHHSRZ"
+    },
+    {
+      "id": "task_hp_1_3",
+      "title": "H1.3 Wire repository through item routes",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change hideout-and-prices.",
+      "createdAt": 1796085333489,
+      "updatedAt": 1796085333489,
+      "archived": false,
+      "sessionID": "ses_dd0f90457ffejvO97K0sDHHSRZ"
+    },
+    {
+      "id": "task_hp_1_4",
+      "title": "H1.4 Price history docs",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "backlog",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change hideout-and-prices.",
+      "createdAt": 1796085333489,
+      "updatedAt": 1796085333489,
+      "archived": false
+    },
+    {
+      "id": "task_hp_2_1",
+      "title": "H2.1 Hideout station models/repository",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change hideout-and-prices.",
+      "createdAt": 1796085333489,
+      "updatedAt": 1796085333489,
+      "archived": false,
+      "sessionID": "ses_dd0f90457ffdiM7kUrfcJ0tbkp"
+    },
+    {
+      "id": "task_hp_2_2",
+      "title": "H2.2 Schema v8 hideout levels",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change hideout-and-prices.",
+      "createdAt": 1796085333489,
+      "updatedAt": 1796085333489,
+      "archived": false,
+      "sessionID": "ses_dd0f90457ffdiM7kUrfcJ0tbkp"
+    },
+    {
+      "id": "task_hp_2_3",
+      "title": "H2.3 Build/unbuild and availability",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change hideout-and-prices.",
+      "createdAt": 1796085333489,
+      "updatedAt": 1796085333489,
+      "archived": false,
+      "sessionID": "ses_dd0f90457ffdiM7kUrfcJ0tbkp"
+    },
+    {
+      "id": "task_hp_3_1",
+      "title": "H3.1 Hideout tab and layout",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change hideout-and-prices.",
+      "createdAt": 1796085333489,
+      "updatedAt": 1796085333489,
+      "archived": false,
+      "sessionID": "ses_dd0f90457ffdiM7kUrfcJ0tbkp"
+    },
+    {
+      "id": "task_hp_3_2",
+      "title": "H3.2 Station detail and actions",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change hideout-and-prices.",
+      "createdAt": 1796085333489,
+      "updatedAt": 1796085333489,
+      "archived": false,
+      "sessionID": "ses_dd0f90457ffdiM7kUrfcJ0tbkp"
+    },
+    {
+      "id": "task_hp_3_3",
+      "title": "H3.3 Hideout widget tests",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "backlog",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change hideout-and-prices.",
+      "createdAt": 1796085333489,
+      "updatedAt": 1796085333489,
+      "archived": false
+    },
+    {
+      "id": "task_hp_3_4",
+      "title": "H3.4 Hideout goldens",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "backlog",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change hideout-and-prices.",
+      "createdAt": 1796085333489,
+      "updatedAt": 1796085333489,
+      "archived": false
+    },
+    {
+      "id": "task_hp_4_1",
+      "title": "H4.1 Items-needed aggregation",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change hideout-and-prices.",
+      "createdAt": 1796085333489,
+      "updatedAt": 1796085333489,
+      "archived": false,
+      "sessionID": "ses_dd0f90457ffdiM7kUrfcJ0tbkp"
+    },
+    {
+      "id": "task_hp_4_2",
+      "title": "H4.2 Items-needed UI and filters",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "inprogress",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change hideout-and-prices.",
+      "createdAt": 1796085333489,
+      "updatedAt": 1796085333489,
+      "archived": false,
+      "sessionID": "ses_dd0f90457ffdiM7kUrfcJ0tbkp"
+    },
+    {
+      "id": "task_hp_4_3",
+      "title": "H4.3 Hideout docs",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "backlog",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change hideout-and-prices.",
+      "createdAt": 1796085333489,
+      "updatedAt": 1796085333489,
+      "archived": false
+    },
+    {
+      "id": "task_hp_5_1",
+      "title": "H5.1 Full verification",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "backlog",
+      "position": 0,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "OpenSpec change hideout-and-prices.",
+      "createdAt": 1796085333489,
+      "updatedAt": 1796085333489,
+      "archived": false
     }
   ],
   "tagsByProject": {
