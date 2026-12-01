@@ -96,7 +96,18 @@ jobs:
 
       - name: Test
         working-directory: app
-        run: flutter test
+        shell: bash
+        run: |
+          set +e
+          flutter test --reporter expanded > "$RUNNER_TEMP/test.log" 2>&1
+          code=$?
+          if [ "$code" -ne 0 ]; then
+            grep -E "\[E\]|Some tests failed|Expected:|Actual:" "$RUNNER_TEMP/test.log" | head -80 | while IFS= read -r line; do
+              echo "::error title=Windows test failure::$line"
+            done
+            tail -150 "$RUNNER_TEMP/test.log"
+          fi
+          exit "$code"
 
       - name: Ingest benchmark (full items dataset)
         working-directory: app
