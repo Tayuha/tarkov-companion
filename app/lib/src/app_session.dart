@@ -37,6 +37,7 @@ final class AppSessionReady extends AppSession {
     this.mapTaskZones,
     this.endings,
     this.endingProgress,
+    this.priceHistory,
     required super.close,
   });
 
@@ -103,6 +104,12 @@ final class AppSessionReady extends AppSession {
   /// adds the Endings destination between Maps and Profiles.
   final EndingRepository? endings;
   final EndingProgressRepository? endingProgress;
+
+  /// The one price-history repository shared by every item detail route.
+  ///
+  /// Optional for the same reason as [catalog]; the production session builds
+  /// it over the allowlisted tarkov.dev source.
+  final PriceHistoryRepository? priceHistory;
 }
 
 /// The database could not be opened and is available read-only.
@@ -158,6 +165,7 @@ Future<AppSession> openAppSession({
   NetworkMonitor? networkMonitor,
   VisibilityMonitor? visibilityMonitor,
   DateTime Function()? clock,
+  GameMode mode = GameMode.regular,
 }) async {
   await paths.ensureCreated();
 
@@ -201,7 +209,7 @@ Future<AppSession> openAppSession({
   );
 
   try {
-    final applied = await stateRepository.appliedForMode(GameMode.regular);
+    final applied = await stateRepository.appliedForMode(mode);
     final manifestRepository = ManifestRepository(database, clock: clock);
     final fetcher = ManifestFetcher(client, manifestRepository, clock: clock);
     final coordinator = SyncCoordinator(
@@ -231,7 +239,7 @@ Future<AppSession> openAppSession({
     final activeProfile = await profileServices.profiles.ensureFirstLaunch();
 
     final dataBundle = await DataBundleStatus.read(
-      mode: GameMode.regular,
+      mode: mode,
       stateRepository: stateRepository,
       manifestRepository: manifestRepository,
     );
@@ -273,6 +281,11 @@ Future<AppSession> openAppSession({
         loadSource: () => rootBundle.loadString('assets/endings.json'),
       ),
       endingProgress: EndingProgressRepository(database),
+      priceHistory: PriceHistoryRepository(
+        database,
+        source: TarkovDevPriceHistorySource(client, mode: mode, clock: clock),
+        clock: clock,
+      ),
       close: () async {
         await updates.dispose();
         client.close();

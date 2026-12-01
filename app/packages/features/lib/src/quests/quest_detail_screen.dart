@@ -70,6 +70,7 @@ class QuestDetailScreen extends StatefulWidget {
     this.externalLinkLauncher,
     this.onProgressChanged,
     this.imageCache,
+    this.priceHistory,
   });
 
   final QuestRepository repository;
@@ -101,6 +102,9 @@ class QuestDetailScreen extends StatefulWidget {
 
   /// Shared item-artwork cache for item links opened from this detail.
   final ItemImageCache? imageCache;
+
+  /// Shared price-history repository for item links opened from this detail.
+  final PriceHistoryRepository? priceHistory;
 
   @override
   State<QuestDetailScreen> createState() => _QuestDetailScreenState();
@@ -136,6 +140,7 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
           externalLinkLauncher: widget.externalLinkLauncher,
           onProgressChanged: widget.onProgressChanged,
           imageCache: widget.imageCache,
+          priceHistory: widget.priceHistory,
           onTitleChanged: (title) {
             if (mounted && title != _title) {
               setState(() => _title = title);
@@ -180,6 +185,7 @@ class QuestDetailView extends StatefulWidget {
     this.showChain = false,
     this.externalLinkLauncher,
     this.imageCache,
+    this.priceHistory,
   });
 
   final QuestRepository repository;
@@ -226,6 +232,9 @@ class QuestDetailView extends StatefulWidget {
 
   /// Shared item-artwork cache for item links opened from this view.
   final ItemImageCache? imageCache;
+
+  /// Shared price-history repository for item links opened from this view.
+  final PriceHistoryRepository? priceHistory;
 
   @override
   State<QuestDetailView> createState() => _QuestDetailViewState();
@@ -592,6 +601,7 @@ class _QuestDetailViewState extends State<QuestDetailView> {
           repository: widget.catalog,
           itemId: itemId,
           imageCache: widget.imageCache,
+          priceHistory: widget.priceHistory,
           upstreamCheck: widget.upstreamCheck,
         ),
       ),
@@ -613,6 +623,7 @@ class _QuestDetailViewState extends State<QuestDetailView> {
           profileId: widget.profileId,
           upstreamCheck: widget.upstreamCheck,
           imageCache: widget.imageCache,
+          priceHistory: widget.priceHistory,
         ),
       ),
     );

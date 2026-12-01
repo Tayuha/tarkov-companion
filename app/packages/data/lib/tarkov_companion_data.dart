@@ -16,6 +16,7 @@ export 'src/catalog/item_relations.dart';
 export 'src/catalog/items_repository.dart';
 export 'src/catalog/price_freshness.dart';
 export 'src/catalog/price_history.dart';
+export 'src/catalog/tarkov_dev_price_history_source.dart';
 export 'src/database/app_database.dart';
 export 'src/database/connection.dart';
 export 'src/database/dataset_state_repository.dart';
