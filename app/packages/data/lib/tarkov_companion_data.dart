@@ -24,6 +24,7 @@ export 'src/database/migration_runner.dart';
 export 'src/database/tables.dart' hide AppSettings;
 export 'src/dataset_kind.dart';
 export 'src/endings/endings.dart';
+export 'src/hideout/hideout.dart';
 export 'src/logging/log_export.dart';
 export 'src/logging/log_level.dart';
 export 'src/logging/log_record.dart';

@@ -582,6 +582,42 @@ class EndingProgress extends Table {
   Set<Column<Object>> get primaryKey => {profileId, endingId, stepId};
 }
 
+/// One hideout level a profile has built.
+///
+/// Only built levels are stored: unbuilt means "no row", which avoids a
+/// second state column and keeps the table small. The composite primary key
+/// `(profileId, stationId, level)` makes a build idempotent and scopes every
+/// query to one profile. [stationId] and [level] deliberately have no foreign
+/// key onto `hideoutStations`: a dataset refresh can neither delete progress
+/// nor fail because a station was renamed upstream. The key to [Profiles]
+/// cascades because both sides are player data.
+@DataClassName('HideoutLevelEntry')
+@TableIndex(
+  name: 'hideoutLevelsStation',
+  columns: {#profileId, #stationId},
+)
+class HideoutLevels extends Table {
+  @override
+  String get tableName => 'hideoutLevels';
+
+  TextColumn get profileId => text()
+      .named('profileId')
+      .references(Profiles, #id, onDelete: KeyAction.cascade)();
+
+  /// Upstream station id; may reference a station absent from the dataset.
+  TextColumn get stationId => text().named('stationId')();
+
+  /// One-based level number within the station.
+  IntColumn get level => integer().named('level')();
+
+  /// When the user marked the level built. Diagnostic only; availability never
+  /// depends on it.
+  DateTimeColumn get builtAt => dateTime().named('builtAt')();
+
+  @override
+  Set<Column<Object>> get primaryKey => {profileId, stationId, level};
+}
+
 /// Key/value store for app preferences (active profile, auto-update, metered
 /// behavior, freshness threshold). Values are strings so a preference keeps its
 /// meaning across schema versions.

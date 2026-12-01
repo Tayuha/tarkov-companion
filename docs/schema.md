@@ -4,7 +4,7 @@ The app keeps everything it knows in one local SQLite database. There is no
 server: game data arrives as bundles (`docs/data-bundles.md`), player progress is
 created by the user and never leaves the device. The schema lives in
 `app/packages/data/lib/src/database/` and is versioned by
-`AppDatabase.schemaVersion` (currently **7**).
+`AppDatabase.schemaVersion` (currently **8**).
 
 - Tables: `lib/src/database/tables.dart` (drift table classes)
 - Search schema: `lib/src/database/fts.dart`
@@ -19,7 +19,7 @@ Design D4 splits the file in two halves that are written by different owners.
 |---|---|---|---|
 | Game data | `datasetState`, `items`, `itemTypes`, `itemCategories`, `tasks`, `taskObjectives`, `traders`, `hideoutStations`, `crafts`, `barters`, `maps`, `gameRecords`, `priceHistory` | Bundle ingestion (task 4.x); `priceHistory` by the on-demand history cache | Whole-dataset `DELETE` + insert inside one transaction |
 | Sync cache | `remoteManifest` | `ManifestRepository` (task 4.1) | One row per mode, replaced on a changed manifest |
-| Player data | `profiles`, `questProgress`, `objectiveProgress`, `endingProgress`, `appSettings` | The user, through the app | Never touched by a dataset refresh |
+| Player data | `profiles`, `questProgress`, `objectiveProgress`, `endingProgress`, `hideoutLevels`, `appSettings` | The user, through the app | Never touched by a dataset refresh |
 
 Game-data tables are keyed by upstream identifiers, keep the complete JSONL
 record in a `payload` column (canonical JSON), and expose the indexed columns the
@@ -46,8 +46,8 @@ This is a structural property, not a convention:
 
 1. **No player table declares a foreign key onto a game-data table.**
    `questProgress.questId`, `objectiveProgress.questId`/`objectiveId`,
-   `endingProgress.endingId`/`stepId` and `priceHistory.itemId` are plain text
-   columns. `PRAGMA foreign_keys` is on, so
+   `endingProgress.endingId`/`stepId`, `hideoutLevels.stationId`/`level` and
+   `priceHistory.itemId` are plain text columns. `PRAGMA foreign_keys` is on, so
    a declared key would be enforced — there is none to enforce.
 2. **`ON DELETE CASCADE` only exists inside the same half.** `taskObjectives.taskId`
    cascades to `tasks` (both replaced by the same `tasks` ingestion). The
@@ -97,6 +97,7 @@ file.
 | 5 | Adds nullable `items.minLevelForFlea` and `items.fleaEligible`, plus the `itemTypes` and `itemCategories` filter tables, for the catalog query layer (task 5.1). Existing item rows keep their prices and read as "unknown" for flea filtering, and their type/category filters match nothing, until the next `items` bundle is applied. The new tables carry a cascading foreign key to `items`, both being game data; no player table references them. |
 | 6 | Adds `questProgress.ignored` with a `false` default. Existing quest rows keep their recorded state and become "not ignored"; no row is rewritten. |
 | 7 | Adds the per-profile `endingProgress` table for the manual ending checklist. Only completed steps are stored, keyed by `(profileId, endingId, stepId)`; the key to `profiles` cascades on profile deletion and there is no key onto game data. Existing tables and rows are untouched. |
+| 8 | Adds the per-profile `hideoutLevels` table for built hideout levels. Only built levels are stored, keyed by `(profileId, stationId, level)` with a `hideoutLevelsStation` lookup index; the key to `profiles` cascades on profile deletion and the station/level columns have no key onto game data. Existing tables and rows are untouched. |
 
 ## Migrations, backups and recovery
 

@@ -1,0 +1,1030 @@
+{
+ "5449016a4bdc2d6f028b456f": {
+  "kind": "item",
+  "name": "Roubles"
+ },
+ "544fb25a4bdc2dfb738b4567": {
+  "kind": "item",
+  "name": "Aseptic bandage"
+ },
+ "544fb5454bdc2df8738b456a": {
+  "kind": "item",
+  "name": "Leatherman Multitool"
+ },
+ "56742c284bdc2d98058b456d": {
+  "kind": "item",
+  "name": "Crickent lighter"
+ },
+ "5696686a4bdc2da3298b456a": {
+  "kind": "item",
+  "name": "Dollars"
+ },
+ "569668774bdc2da2298b4568": {
+  "kind": "item",
+  "name": "Euros"
+ },
+ "5733279d245977289b77ec24": {
+  "kind": "item",
+  "name": "Car battery"
+ },
+ "573474f924597738002c6174": {
+  "kind": "item",
+  "name": "Chainlet"
+ },
+ "5734758f24597738025ee253": {
+  "kind": "item",
+  "name": "Golden neck chain"
+ },
+ "5734779624597737e04bf329": {
+  "kind": "item",
+  "name": "CPU fan"
+ },
+ "5734781f24597737e04bf32a": {
+  "kind": "item",
+  "name": "DVD drive"
+ },
+ "573478bc24597738002c6175": {
+  "kind": "item",
+  "name": "Horse figurine"
+ },
+ "5734795124597738002c6176": {
+  "kind": "item",
+  "name": "Insulating tape"
+ },
+ "57347b8b24597737dd42e192": {
+  "kind": "item",
+  "name": "Classic matches"
+ },
+ "57347c1124597737fb1379e3": {
+  "kind": "item",
+  "name": "Duct tape"
+ },
+ "57347c2e24597744902c94a1": {
+  "kind": "item",
+  "name": "Power supply unit"
+ },
+ "57347c5b245977448d35f6e1": {
+  "kind": "item",
+  "name": "Bolts"
+ },
+ "57347c77245977448d35f6e2": {
+  "kind": "item",
+  "name": "Screw nuts"
+ },
+ "57347c93245977448d35f6e3": {
+  "kind": "item",
+  "name": "Toothpaste"
+ },
+ "57347cd0245977445a2d6ff1": {
+  "kind": "item",
+  "name": "T-Shaped plug"
+ },
+ "574eb85c245977648157eec3": {
+  "kind": "item",
+  "name": "Factory plan map"
+ },
+ "590a373286f774287540368b": {
+  "kind": "item",
+  "name": "Dry fuel"
+ },
+ "590a386e86f77429692b27ab": {
+  "kind": "item",
+  "name": "Damaged hard drive"
+ },
+ "590a391c86f774385a33c404": {
+  "kind": "item",
+  "name": "Magnet"
+ },
+ "590a3b0486f7743954552bdb": {
+  "kind": "item",
+  "name": "Printed circuit board"
+ },
+ "590a3c0a86f774385a33c450": {
+  "kind": "item",
+  "name": "Spark plug"
+ },
+ "590a3cd386f77436f20848cb": {
+  "kind": "item",
+  "name": "Energy-saving lamp"
+ },
+ "590c2c9c86f774245b1f03f2": {
+  "kind": "item",
+  "name": "Construction measuring tape"
+ },
+ "590c2e1186f77425357b6124": {
+  "kind": "item",
+  "name": "Toolset"
+ },
+ "590c311186f77424d1667482": {
+  "kind": "item",
+  "name": "Wrench"
+ },
+ "590c31c586f774245e3141b2": {
+  "kind": "item",
+  "name": "Pack of nails"
+ },
+ "590c346786f77423e50ed342": {
+  "kind": "item",
+  "name": "Xenomorph sealing foam"
+ },
+ "590c35a486f774273531c822": {
+  "kind": "item",
+  "name": "Shustrilo sealing foam"
+ },
+ "590c392f86f77444754deb29": {
+  "kind": "item",
+  "name": "SSD drive"
+ },
+ "590c595c86f7747884343ad7": {
+  "kind": "item",
+  "name": "Gas mask air filter"
+ },
+ "590c5bbd86f774785762df04": {
+  "kind": "item",
+  "name": "WD-40 (100ml)"
+ },
+ "590c621186f774138d11ea29": {
+  "kind": "item",
+  "name": "Secure Flash drive"
+ },
+ "590c62a386f77412b0130255": {
+  "kind": "questItem",
+  "name": "Sliderkey Secure Flash drive"
+ },
+ "590c639286f774151567fa95": {
+  "kind": "item",
+  "name": "Tech manual"
+ },
+ "590c645c86f77412b01304d9": {
+  "kind": "item",
+  "name": "Diary"
+ },
+ "590c651286f7741e566b6461": {
+  "kind": "item",
+  "name": "Slim diary"
+ },
+ "590dde5786f77405e71908b2": {
+  "kind": "questItem",
+  "name": "Bank case"
+ },
+ "5910922b86f7747d96753483": {
+  "kind": "questItem",
+  "name": "Carbon case"
+ },
+ "591092ef86f7747bb8703422": {
+  "kind": "questItem",
+  "name": "Secure Folder 0022"
+ },
+ "591093bb86f7747caa7bb2ee": {
+  "kind": "questItem",
+  "name": "Sealed letter"
+ },
+ "591094e086f7747caa7bb2ef": {
+  "kind": "item",
+  "name": "Body armor repair kit"
+ },
+ "5937fd0086f7742bf33fc198": {
+  "kind": "questItem",
+  "name": "Bronze pocket watch on a chain"
+ },
+ "5938188786f77474f723e87f": {
+  "kind": "questItem",
+  "name": "Secure Folder 0031"
+ },
+ "5938878586f7741b797c562f": {
+  "kind": "questItem",
+  "name": "Secure Folder 0052"
+ },
+ "593965cf86f774087a77e1b6": {
+  "kind": "questItem",
+  "name": "Secure Folder 0048"
+ },
+ "5939a00786f7742fe8132936": {
+  "kind": "questItem",
+  "name": "Golden Zibbo lighter"
+ },
+ "5939e5a786f77461f11c0098": {
+  "kind": "questItem",
+  "name": "Secure Folder 0013"
+ },
+ "5939e9b286f77462a709572c": {
+  "kind": "questItem",
+  "name": "Sealed letter with a TG logo"
+ },
+ "593a87af86f774122f54a951": {
+  "kind": "questItem",
+  "name": "Syringe with a chemical"
+ },
+ "59e3596386f774176c10a2a2": {
+  "kind": "item",
+  "name": "PAID AntiRoach spray"
+ },
+ "59e35abd86f7741778269d82": {
+  "kind": "item",
+  "name": "Pack of sodium bicarbonate"
+ },
+ "59e35cbb86f7741778269d83": {
+  "kind": "item",
+  "name": "Corrugated hose"
+ },
+ "59e35de086f7741778269d84": {
+  "kind": "item",
+  "name": "Electric drill"
+ },
+ "59e35ef086f7741777737012": {
+  "kind": "item",
+  "name": "Pack of screws"
+ },
+ "59e3606886f77417674759a5": {
+  "kind": "item",
+  "name": "Bottle of saline solution"
+ },
+ "59e3639286f7741777737013": {
+  "kind": "item",
+  "name": "Bronze lion figurine"
+ },
+ "59e3658a86f7741776641ac4": {
+  "kind": "item",
+  "name": "Cat figurine"
+ },
+ "59e36c6f86f774176c10a2a7": {
+  "kind": "item",
+  "name": "Power cord"
+ },
+ "59faf7ca86f7740dbe19f6c2": {
+  "kind": "item",
+  "name": "Roler Submariner gold wrist watch"
+ },
+ "59faf98186f774067b6be103": {
+  "kind": "item",
+  "name": "Alkaline cleaner for heat exchangers"
+ },
+ "5a0448bc86f774736f14efa8": {
+  "kind": "questItem",
+  "name": "Key to the closed premises of the Health Resort"
+ },
+ "5a29276886f77435ed1b117c": {
+  "kind": "questItem",
+  "name": "Working hard drive"
+ },
+ "5a29284f86f77463ef3db363": {
+  "kind": "questItem",
+  "name": "Toughbook reinforced laptop"
+ },
+ "5a29357286f77409c705e025": {
+  "kind": "questItem",
+  "name": "Sliderkey Flash drive"
+ },
+ "5a294d7c86f7740651337cf9": {
+  "kind": "questItem",
+  "name": "UAV SAS disk #1"
+ },
+ "5a294d8486f774068638cd93": {
+  "kind": "questItem",
+  "name": "UAV SAS disk #2"
+ },
+ "5a6860d886f77411cd3a9e47": {
+  "kind": "questItem",
+  "name": "Secure Folder 0060"
+ },
+ "5a687e7886f7740c4a5133fb": {
+  "kind": "questItem",
+  "name": "Blood sample"
+ },
+ "5ac620eb86f7743a8e6e0da0": {
+  "kind": "questItem",
+  "name": "Package of graphics cards"
+ },
+ "5ae9a0dd86f7742e5f454a05": {
+  "kind": "questItem",
+  "name": "Goshan cargo manifests"
+ },
+ "5ae9a18586f7746e381e16a3": {
+  "kind": "questItem",
+  "name": "OLI cargo manifests"
+ },
+ "5ae9a1b886f77404c8537c62": {
+  "kind": "questItem",
+  "name": "IDEA cargo manifests"
+ },
+ "5ae9a25386f7746dd946e6d9": {
+  "kind": "questItem",
+  "name": "OLI cargo route documents"
+ },
+ "5ae9a3f586f7740aab00e4e6": {
+  "kind": "questItem",
+  "name": "Clothes design handbook - Part 1"
+ },
+ "5ae9a4fc86f7746e381e1753": {
+  "kind": "questItem",
+  "name": "Clothes design handbook - Part 2"
+ },
+ "5af0484c86f7740f02001f7f": {
+  "kind": "item",
+  "name": "Can of Majaica coffee beans"
+ },
+ "5af04b6486f774195a3ebb49": {
+  "kind": "item",
+  "name": "Pliers Elite"
+ },
+ "5af04c0b86f774138708f78e": {
+  "kind": "questItem",
+  "name": "Motor Controller #1"
+ },
+ "5af04e0a86f7743a532b79e2": {
+  "kind": "questItem",
+  "name": "Single-axis Fiber Optic Gyroscope #1"
+ },
+ "5af0534a86f7743b6f354284": {
+  "kind": "item",
+  "name": "Ophthalmoscope"
+ },
+ "5b43237186f7742f3a4ab252": {
+  "kind": "questItem",
+  "name": "Chemical container #1"
+ },
+ "5b4335ba86f7744d2837a264": {
+  "kind": "item",
+  "name": "Medical bloodset"
+ },
+ "5b4391a586f7745321235ab2": {
+  "kind": "item",
+  "name": "WI-FI Camera"
+ },
+ "5b4c81a086f77417d26be63f": {
+  "kind": "questItem",
+  "name": "Chemical container #2"
+ },
+ "5b7c710788a4506dec015957": {
+  "kind": "item",
+  "name": "Lucky Scav Junk box"
+ },
+ "5bc9b355d4351e6d1509862a": {
+  "kind": "item",
+  "name": "#FireKlean gun lube"
+ },
+ "5bc9bc53d4351e00367fbcee": {
+  "kind": "item",
+  "name": "Golden rooster figurine"
+ },
+ "5c052f6886f7746b1e3db148": {
+  "kind": "item",
+  "name": "Military COFDM Wireless Signal Transmitter"
+ },
+ "5c05300686f7746dce784e5d": {
+  "kind": "item",
+  "name": "VPX Flash Storage Module"
+ },
+ "5c0530ee86f774697952d952": {
+  "kind": "item",
+  "name": "LEDX Skin Transilluminator"
+ },
+ "5c06779c86f77426e00dd782": {
+  "kind": "item",
+  "name": "Bundle of wires"
+ },
+ "5c06782b86f77426df5407d2": {
+  "kind": "item",
+  "name": "Capacitors"
+ },
+ "5c12613b86f7743bbe2c3f76": {
+  "kind": "item",
+  "name": "Intelligence folder"
+ },
+ "5c13cd2486f774072c757944": {
+  "kind": "item",
+  "name": "Soap"
+ },
+ "5c13cef886f774072e618e82": {
+  "kind": "item",
+  "name": "Toilet paper"
+ },
+ "5d0375ff86f774186372f685": {
+  "kind": "item",
+  "name": "Military cable"
+ },
+ "5d03775b86f774203e7e0c4b": {
+  "kind": "item",
+  "name": "Phased array element"
+ },
+ "5d0378d486f77420421a5ff4": {
+  "kind": "item",
+  "name": "Military power filter"
+ },
+ "5d03794386f77420415576f5": {
+  "kind": "item",
+  "name": "6-STEN-140-M military battery"
+ },
+ "5d1b2fa286f77425227d1674": {
+  "kind": "item",
+  "name": "Electric motor"
+ },
+ "5d1b2ffd86f77425243e8d17": {
+  "kind": "item",
+  "name": "NIXXOR lens"
+ },
+ "5d1b304286f774253763a528": {
+  "kind": "item",
+  "name": "Working LCD"
+ },
+ "5d1b313086f77425227d1678": {
+  "kind": "item",
+  "name": "Phase control relay"
+ },
+ "5d1b317c86f7742523398392": {
+  "kind": "item",
+  "name": "Hand drill"
+ },
+ "5d1b31ce86f7742523398394": {
+  "kind": "item",
+  "name": "Round pliers"
+ },
+ "5d1b327086f7742525194449": {
+  "kind": "item",
+  "name": "Pressure gauge"
+ },
+ "5d1b32c186f774252167a530": {
+  "kind": "item",
+  "name": "Analog thermometer"
+ },
+ "5d1b376e86f774252519444e": {
+  "kind": "item",
+  "name": "Bottle of Fierce Hatchling moonshine"
+ },
+ "5d1b392c86f77425243e98fe": {
+  "kind": "item",
+  "name": "Light bulb"
+ },
+ "5d1b39a386f774252339976f": {
+  "kind": "item",
+  "name": "Silicone tube"
+ },
+ "5d1b3a5d86f774252167ba22": {
+  "kind": "item",
+  "name": "Pile of meds"
+ },
+ "5d1b3f2d86f774253763b735": {
+  "kind": "item",
+  "name": "Disposable syringe"
+ },
+ "5d1c774f86f7746d6620f8db": {
+  "kind": "item",
+  "name": "Radiator helix"
+ },
+ "5d1c819a86f774771b0acd6c": {
+  "kind": "item",
+  "name": "Weapon parts"
+ },
+ "5d235a5986f77443f6329bc6": {
+  "kind": "item",
+  "name": "Gold skull ring"
+ },
+ "5d357d6b86f7745b606e3508": {
+  "kind": "questItem",
+  "name": "Photo album"
+ },
+ "5d3ec50586f774183a607442": {
+  "kind": "questItem",
+  "name": "Encrypted message"
+ },
+ "5d40419286f774318526545f": {
+  "kind": "item",
+  "name": "Metal cutting scissors"
+ },
+ "5e2aedd986f7746d404f3aa4": {
+  "kind": "item",
+  "name": "GreenBat lithium battery"
+ },
+ "5e2af00086f7746d3f3c33f7": {
+  "kind": "item",
+  "name": "Smoked Chimney drain cleaner"
+ },
+ "5e2af22086f7746d3f3c33fa": {
+  "kind": "item",
+  "name": "Tube of Poxeram cold welding"
+ },
+ "5e2af29386f7746d4159f077": {
+  "kind": "item",
+  "name": "KEKTAPE duct tape"
+ },
+ "5e2af2bc86f7746d3f3c33fc": {
+  "kind": "item",
+  "name": "Hunting matches"
+ },
+ "5e2af37686f774755a234b65": {
+  "kind": "item",
+  "name": "SurvL Survivor Lighter"
+ },
+ "5e2af41e86f774755a234b67": {
+  "kind": "item",
+  "name": "Cordura polyamide fabric"
+ },
+ "5e2af47786f7746d404f3aaa": {
+  "kind": "item",
+  "name": "Fleece fabric"
+ },
+ "5e2af4d286f7746d4159f07a": {
+  "kind": "item",
+  "name": "Aramid fiber fabric"
+ },
+ "5e831507ea0a7c419c2f9bd9": {
+  "kind": "item",
+  "name": "Esmarch tourniquet"
+ },
+ "5efdaf6de6a30218ed211a48": {
+  "kind": "questItem",
+  "name": "Marked Ophthalmoscope"
+ },
+ "5efdafc1e70b5e33f86de058": {
+  "kind": "questItem",
+  "name": "Surgery kit marked with a blue symbol"
+ },
+ "5eff135be0d3331e9d282b7b": {
+  "kind": "questItem",
+  "name": "Flash drive marked with blue tape"
+ },
+ "60391a8b3364dc22b04d0ce5": {
+  "kind": "item",
+  "name": "Can of thermite"
+ },
+ "60391afc25aff57af81f7085": {
+  "kind": "item",
+  "name": "Ratchet wrench"
+ },
+ "60391b0fb847c71012789415": {
+  "kind": "item",
+  "name": "TP-200 TNT brick"
+ },
+ "608c22a003292f4ba43f8a1a": {
+  "kind": "questItem",
+  "name": "Medical record #1"
+ },
+ "60915994c49cf53e4772cc38": {
+  "kind": "questItem",
+  "name": "Military documents #1"
+ },
+ "609267a2bb3f46069c3e6c7d": {
+  "kind": "questItem",
+  "name": "T-90M Commander Control Panel"
+ },
+ "60a3b5b05f84d429b732e934": {
+  "kind": "questItem",
+  "name": "Medical record #2"
+ },
+ "60a3b6359c427533db36cf84": {
+  "kind": "questItem",
+  "name": "Military documents #2"
+ },
+ "60a3b65c27adf161da7b6e14": {
+  "kind": "questItem",
+  "name": "Military documents #3"
+ },
+ "60c080eb991ac167ad1c3ad4": {
+  "kind": "questItem",
+  "name": "MBT Integrated Navigation System"
+ },
+ "61904c9df62c89219a56e034": {
+  "kind": "questItem",
+  "name": "Sealed letter"
+ },
+ "619252352be33f26043400a7": {
+  "kind": "questItem",
+  "name": "Laptop with information"
+ },
+ "619268ad78f4fa33f173dbe5": {
+  "kind": "questItem",
+  "name": "Pumping station operation report"
+ },
+ "619268de2be33f2604340159": {
+  "kind": "questItem",
+  "name": "Water pump operation data"
+ },
+ "619cbf476b8a1b37a54eebf8": {
+  "kind": "item",
+  "name": "Military corrugated tube"
+ },
+ "619cbfccbedcde2f5b3f7bdd": {
+  "kind": "item",
+  "name": "Pipe grip wrench"
+ },
+ "619cbfeb6b8a1b37a54eebfa": {
+  "kind": "item",
+  "name": "Bulbex cable cutter"
+ },
+ "619cc01e0a7c3a1a2731940c": {
+  "kind": "item",
+  "name": "Medical tools"
+ },
+ "61a00bcb177fb945751bbe6a": {
+  "kind": "questItem",
+  "name": "Stolen military documents"
+ },
+ "61bf7b6302b3924be92fa8c3": {
+  "kind": "item",
+  "name": "Metal spare parts"
+ },
+ "61bf7c024770ee6f9c6b8b53": {
+  "kind": "item",
+  "name": "Secure magnetic tape cassette"
+ },
+ "61bf83814088ec1a363d7097": {
+  "kind": "item",
+  "name": "Sewing kit"
+ },
+ "628393620d8524273e7eb028": {
+  "kind": "questItem",
+  "name": "Working hard drive"
+ },
+ "62a09e73af34e73a266d932a": {
+  "kind": "item",
+  "name": "BakeEzy cook book"
+ },
+ "62a09ee4cf4a99369e262453": {
+  "kind": "item",
+  "name": "Can of white salt"
+ },
+ "62a0a043cf4a99369e2624a5": {
+  "kind": "item",
+  "name": "Bottle of OLOLO Multivitamins"
+ },
+ "62a0a098de7ac8199358053b": {
+  "kind": "item",
+  "name": "Awl"
+ },
+ "62a0a0bb621468534a797ad5": {
+  "kind": "item",
+  "name": "Set of files \"Master\""
+ },
+ "62a0a124de7ac81993580542": {
+  "kind": "item",
+  "name": "Topographic survey maps"
+ },
+ "62a0a16d0b9d3c46de5b6e97": {
+  "kind": "item",
+  "name": "Military flash drive"
+ },
+ "6331bb0d1aa9f42b804997a6": {
+  "kind": "questItem",
+  "name": "Secure Flash drive V3"
+ },
+ "6389c7f115805221fb410466": {
+  "kind": "item",
+  "name": "Far-forward GPS Signal Amplifier Unit"
+ },
+ "6389c85357baa773a825b356": {
+  "kind": "item",
+  "name": "Advanced current converter"
+ },
+ "638cbb3ba63f1b49be6a300e": {
+  "kind": "questItem",
+  "name": "Secure Flash drive"
+ },
+ "638cbc68a63f1b49be6a3010": {
+  "kind": "questItem",
+  "name": "Registered letter"
+ },
+ "638df4cc7b560b03794a18d2": {
+  "kind": "questItem",
+  "name": "AG guitar pick"
+ },
+ "638dfc803083a019d447768e": {
+  "kind": "questItem",
+  "name": "Working hard drive"
+ },
+ "638e0057ab150a5f56238960": {
+  "kind": "questItem",
+  "name": "Housing office journal"
+ },
+ "638e9d5536b3b72c944e2fc7": {
+  "kind": "questItem",
+  "name": "Flash drive with recordings"
+ },
+ "63927b29c115f907b14700b9": {
+  "kind": "questItem",
+  "name": "Chemical container with samples"
+ },
+ "63989ced706b793c7d60cfef": {
+  "kind": "questItem",
+  "name": "Informant's journal"
+ },
+ "6398a072e301557ae24cec92": {
+  "kind": "questItem",
+  "name": "Lightkeeper intelligence"
+ },
+ "6398a0861c712b1e1d4dadf1": {
+  "kind": "questItem",
+  "name": "Forged Lightkeeper intelligence"
+ },
+ "6398a4cfb5992f573c6562b3": {
+  "kind": "questItem",
+  "name": "Secured tape"
+ },
+ "6399f54b0a36db13c823ad21": {
+  "kind": "questItem",
+  "name": "Radio transmitter body"
+ },
+ "63a0b208f444d32d6f03ea1e": {
+  "kind": "item",
+  "name": "Fierce Blow sledgehammer"
+ },
+ "63a943cead5cc12f22161ff7": {
+  "kind": "questItem",
+  "name": "Accountant's notes"
+ },
+ "64f07f7726cfa02c506f8ac0": {
+  "kind": "questItem",
+  "name": "Journal"
+ },
+ "64f09c02b63b74469b6c149f": {
+  "kind": "questItem",
+  "name": "Paramedic's GPhone X"
+ },
+ "64f5b4f71a5f313cb144c06c": {
+  "kind": "questItem",
+  "name": "Secret component"
+ },
+ "64f69b4267e11a7c6206e010": {
+  "kind": "questItem",
+  "name": "Chef's diary"
+ },
+ "6575a6ca8778e96ded05a802": {
+  "kind": "questItem",
+  "name": "TerraGroup scientist's hard drive"
+ },
+ "657acb2ac900be5902191ac9": {
+  "kind": "questItem",
+  "name": "Cadastral registry records"
+ },
+ "6582bd252b50c61c565828e2": {
+  "kind": "questItem",
+  "name": "Bottle of Le Jean wine"
+ },
+ "664fce7a90294949fe2d81cb": {
+  "kind": "questItem",
+  "name": "Ref dirt"
+ },
+ "666073159916667083033cb9": {
+  "kind": "questItem",
+  "name": "Battered diary"
+ },
+ "666879d498b97e3a8f09f1ae": {
+  "kind": "questItem",
+  "name": "LEDX Skin Transilluminator (US Version)"
+ },
+ "66687bc89111279d600b5062": {
+  "kind": "questItem",
+  "name": "Tarkov City souvenir key"
+ },
+ "66760b3deb51b08bd40c2b08": {
+  "kind": "questItem",
+  "name": "Hard drive"
+ },
+ "667a8ef464eea5fdef0db135": {
+  "kind": "questItem",
+  "name": "Gaming magazine"
+ },
+ "669fac549b0ce3feae01a137": {
+  "kind": "questItem",
+  "name": "Chemical sample"
+ },
+ "66a0e523e749756c920d02d0": {
+  "kind": "questItem",
+  "name": "Chemical container"
+ },
+ "66a0f0926fee20fa70036da6": {
+  "kind": "questItem",
+  "name": "Blood sample"
+ },
+ "66b22630a6b4e5ec7c02cdb7": {
+  "kind": "questItem",
+  "name": "Case with precision tools"
+ },
+ "66c0b39ca1f68fcc1d0c0cc3": {
+  "kind": "questItem",
+  "name": "Lab journal"
+ },
+ "66c0b90c8398582e4b0c2e27": {
+  "kind": "questItem",
+  "name": "Pilot logbook"
+ },
+ "671a406a6d315b526708f103": {
+  "kind": "questItem",
+  "name": "Stolen weapon case"
+ },
+ "67499a9669a58fceba104a41": {
+  "kind": "questItem",
+  "name": "Package for Prapor"
+ },
+ "67499adbeca8acb2d2061634": {
+  "kind": "questItem",
+  "name": "Cargo for Prapor"
+ },
+ "67499b3eeca8acb2d2061636": {
+  "kind": "questItem",
+  "name": "Lightkeeper's case"
+ },
+ "67499b9b909d2013670a5029": {
+  "kind": "questItem",
+  "name": "KOSA UAV electronic jamming device"
+ },
+ "67499d0eeca8acb2d2061639": {
+  "kind": "questItem",
+  "name": "Incriminating letter"
+ },
+ "67499d2c69a58fceba104a43": {
+  "kind": "questItem",
+  "name": "Lightkeeper's case"
+ },
+ "67499d4deca8acb2d206163b": {
+  "kind": "questItem",
+  "name": "KOSA UAV electronic jamming device"
+ },
+ "675f7acc4076a741a3061566": {
+  "kind": "questItem",
+  "name": "TerraGroup shipment report"
+ },
+ "675f7b168d28a25ec7007dbb": {
+  "kind": "questItem",
+  "name": "Delivery crew report"
+ },
+ "675f7f224076a741a3061568": {
+  "kind": "questItem",
+  "name": "Skier's wallet"
+ },
+ "675f80d4fe1b59cf490d3527": {
+  "kind": "questItem",
+  "name": "Box with upgraded tools"
+ },
+ "679b98e429acd1f2f60985a3": {
+  "kind": "questItem",
+  "name": "Container with suspicious substance"
+ },
+ "679b998180a165f7a40b4c2c": {
+  "kind": "questItem",
+  "name": "Slaughter videotape"
+ },
+ "679b9a1a4e4ed4b3b40ae5c2": {
+  "kind": "questItem",
+  "name": "Knossos senior manager's diary"
+ },
+ "679b9aa490622daf9708da73": {
+  "kind": "questItem",
+  "name": "VPX Flash Storage Module marked Group #3"
+ },
+ "67bde1dc5678472f2a0e6167": {
+  "kind": "questItem",
+  "name": "G-Wagon flash drive"
+ },
+ "67bde22566ca1d79a202462f": {
+  "kind": "questItem",
+  "name": "Crashed plane's flight recorder"
+ },
+ "67bde548cf0cc29475092192": {
+  "kind": "questItem",
+  "name": "Elektronik's flash drive"
+ },
+ "67bde59edb4b617a6c0d69f8": {
+  "kind": "questItem",
+  "name": "Armored case"
+ },
+ "67bdea3ecf0cc29475092196": {
+  "kind": "questItem",
+  "name": "Experimental signal jammer"
+ },
+ "67bdf097600629c8f20322e5": {
+  "kind": "questItem",
+  "name": "TerraGroup Labs master keycard"
+ },
+ "67c0324acc87f341720274b6": {
+  "kind": "questItem",
+  "name": "RFID keycard encryption device"
+ },
+ "67c033719dacd7c19f0f9f46": {
+  "kind": "questItem",
+  "name": "Secure container Alpha-1 with TerraGroup evidence"
+ },
+ "67ee77389fcc485cf10615f3": {
+  "kind": "questItem",
+  "name": "Sliderkey flash drive marked with A.P."
+ },
+ "683ed6aed885538c4102d8c8": {
+  "kind": "questItem",
+  "name": "AK-50 barrel"
+ },
+ "683ed6c2e4b1dd7ec4069dc8": {
+  "kind": "questItem",
+  "name": "AK-50 dust cover"
+ },
+ "683ed6ccd9a096739b0c9228": {
+  "kind": "questItem",
+  "name": "AK-50 handguard with gas block"
+ },
+ "68666482abad2f29b00aab57": {
+  "kind": "questItem",
+  "name": "Programmer's phone"
+ },
+ "6866663e022740fabd074ef2": {
+  "kind": "questItem",
+  "name": "Programmer's diary"
+ },
+ "687502c4660d147e2502a94f": {
+  "kind": "questItem",
+  "name": "Disk with release version"
+ },
+ "6877c84d020406d3ea060551": {
+  "kind": "questItem",
+  "name": "ARRS station mechanic's notes"
+ },
+ "689b4d39987b304021088e8d": {
+  "kind": "questItem",
+  "name": "Plane crew transcript"
+ },
+ "68c721ef980898142c0b3c5a": {
+  "kind": "questItem",
+  "name": "Station 14-4 KORD Arshavin K. pass (Damaged)"
+ },
+ "68c725b516027530a50f0d4b": {
+  "kind": "questItem",
+  "name": "Flash drive for ARRS station"
+ },
+ "68d271fc17de6a40270d5657": {
+  "kind": "questItem",
+  "name": "Moreman's phone"
+ },
+ "68da4fa81ddecb1cc0077aee": {
+  "kind": "questItem",
+  "name": "Moreman's dogtag"
+ },
+ "68da4fe6f0e86677fe06bfe4": {
+  "kind": "questItem",
+  "name": "Strelets' amulet"
+ },
+ "68da51d8f0e86677fe06c9b7": {
+  "kind": "questItem",
+  "name": "Taran's postcard"
+ },
+ "68dbc04cd700686fbf0d77bd": {
+  "kind": "questItem",
+  "name": "Bogatyrs patch"
+ },
+ "68e638cf85c63c556c0272db": {
+  "kind": "questItem",
+  "name": "Unknown device fragment"
+ },
+ "68e7d1be6656898e78015bd9": {
+  "kind": "questItem",
+  "name": "Decrypted Sliderkey flash drive marked with A.P."
+ },
+ "68e7d35483bb1cc4ac02d8c7": {
+  "kind": "questItem",
+  "name": "Hard drive from Rzhevsky's car"
+ },
+ "68ea992027da8dde060ebfef": {
+  "kind": "questItem",
+  "name": "Note in the pumping station"
+ },
+ "68ea998f01b9ce77ac07081c": {
+  "kind": "questItem",
+  "name": "Electrical panel layout"
+ },
+ "68f77d874ea3f761790e8c05": {
+  "kind": "questItem",
+  "name": "Secure container Alpha-1 with TerraGroup evidence"
+ },
+ "68fd5aa1c85d51c0130623c9": {
+  "kind": "questItem",
+  "name": "Voevoda's audio recorder"
+ },
+ "699f09767852da66a7003061": {
+  "kind": "questItem",
+  "name": "AMG-10 hydraulic fluid"
+ },
+ "69bb3ffcc1379d828003271b": {
+  "kind": "questItem",
+  "name": "Hard drive from compartment C-1"
+ },
+ "69bb4075c1379d828003271e": {
+  "kind": "questItem",
+  "name": "Hard drive from compartment C-1"
+ },
+ "69bb42b9ce2b96840302b92b": {
+  "kind": "questItem",
+  "name": "Nuclear power unit control log"
+ },
+ "69bbf277f34471232a0ea89a": {
+  "kind": "questItem",
+  "name": "Hard drive from compartment C-1"
+ },
+ "6a898d53c891636d94044435": {
+  "kind": "questItem",
+  "name": "Box with supplies for Rogues"
+ },
+ "6a898f9486c2a3db7e01ab25": {
+  "kind": "questItem",
+  "name": "Case with goods for the smugglers #1"
+ },
+ "6a899014c891636d94044439": {
+  "kind": "questItem",
+  "name": "Case with goods for the smugglers #2"
+ }
+}

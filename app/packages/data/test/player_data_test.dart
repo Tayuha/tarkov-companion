@@ -25,6 +25,8 @@ const playerTables = <String>{
   'profiles',
   'questProgress',
   'objectiveProgress',
+  'endingProgress',
+  'hideoutLevels',
   'appSettings',
 };
 

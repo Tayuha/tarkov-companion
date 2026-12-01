@@ -1,4 +1,4 @@
--- AppDatabase schema snapshot (schemaVersion 7).
+-- AppDatabase schema snapshot (schemaVersion 8).
 -- Regenerate: (cd app/packages/data && UPDATE_GOLDENS=1 dart test)
 -- FTS5 shadow tables (items_fts_data, _idx, _docsize,
 -- _config) are omitted; items_fts and its triggers are part
@@ -12,6 +12,9 @@ CREATE INDEX craftsStationId ON crafts (stationId);
 
 index gameRecordsKind
 CREATE INDEX gameRecordsKind ON gameRecords (kind);
+
+index hideoutLevelsStation
+CREATE INDEX hideoutLevelsStation ON hideoutLevels (profileId, stationId);
 
 index itemCategoriesCategory
 CREATE INDEX itemCategoriesCategory ON itemCategories (categoryKind, categoryId);
@@ -72,6 +75,9 @@ CREATE TABLE "endingProgress" ("profileId" TEXT NOT NULL REFERENCES profiles (id
 
 table gameRecords
 CREATE TABLE "gameRecords" ("kind" TEXT NOT NULL, "id" TEXT NOT NULL, "payload" TEXT NOT NULL, PRIMARY KEY ("kind", "id"));
+
+table hideoutLevels
+CREATE TABLE "hideoutLevels" ("profileId" TEXT NOT NULL REFERENCES profiles (id) ON DELETE CASCADE, "stationId" TEXT NOT NULL, "level" INTEGER NOT NULL, "builtAt" INTEGER NOT NULL, PRIMARY KEY ("profileId", "stationId", "level"));
 
 table hideoutStations
 CREATE TABLE "hideoutStations" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "payload" TEXT NOT NULL, PRIMARY KEY ("id"));
