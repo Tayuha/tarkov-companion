@@ -3,10 +3,9 @@
 /// The published bundle has **no** price-history dataset: it carries only the
 /// current `price` snapshot per item. The chart therefore fetches history from
 /// an injectable [PriceHistorySource] and caches the result in the
-/// `priceHistory` table. Until a documented history endpoint exists on the
-/// network allowlist, the production app supplies no source and the chart
-/// shows its unavailable state; tests use a fake source. See
-/// `docs/item-detail.md` and `docs/freshness.md`.
+/// `priceHistory` table. Production uses `TarkovDevPriceHistorySource`, which
+/// reads the official seven-day series from `json.tarkov.dev`; tests inject a
+/// fake. See `docs/item-detail.md` and `docs/freshness.md`.
 library;
 
 import 'package:drift/drift.dart';
@@ -36,10 +35,10 @@ final class PriceHistoryPoint {
 
 /// The network side of price history.
 ///
-/// Implementations must not be called from tests over a real network: the data
-/// package has no history endpoint in the bundle contract, and every test uses
-/// a fake. The production app may only implement this over
-/// `AllowlistedHttpClient` once a history host is added to the allowlist.
+/// Implementations must not be called from tests over a real network: every
+/// test uses a fake. A production implementation may only use
+/// `AllowlistedHttpClient`, so `json.tarkov.dev` is the sole reachable
+/// history host.
 abstract interface class PriceHistorySource {
   /// Fetches observations for [itemId], in any order. An empty list is a valid
   /// answer (no known history).

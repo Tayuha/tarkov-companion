@@ -58,6 +58,7 @@ class HomeShell extends StatefulWidget {
     this.dataBundle,
     this.upstreamCheck,
     this.imageCache,
+    this.priceHistory,
     this.progressFilePicker,
     this.appVersion = '0.1.0',
     this.onQuestSelected,
@@ -119,6 +120,12 @@ class HomeShell extends StatefulWidget {
   /// Null keeps placeholders, which is what shell tests without a network
   /// seam use.
   final ItemImageCache? imageCache;
+
+  /// The one price-history repository shared by every item detail route.
+  ///
+  /// Null keeps the history section hidden, which is what shell tests without
+  /// a network seam use. Production passes the session value.
+  final PriceHistoryRepository? priceHistory;
 
   /// File-dialog seam forwarded to [ProfilesScreen].
   ///
@@ -200,6 +207,7 @@ class _HomeShellState extends State<HomeShell> {
           itemId: itemId,
           upstreamCheck: widget.upstreamCheck,
           imageCache: widget.imageCache,
+          priceHistory: widget.priceHistory,
         ),
       ),
     );
@@ -421,6 +429,7 @@ class _HomeShellState extends State<HomeShell> {
       onQuestSelected: widget.onQuestSelected ?? _openQuest,
       upstreamCheck: widget.upstreamCheck,
       imageCache: widget.imageCache,
+      priceHistory: widget.priceHistory,
     );
   }
 
@@ -495,6 +504,7 @@ class _HomeShellState extends State<HomeShell> {
           questId: questId,
           profileId: _activeProfileId,
           upstreamCheck: widget.upstreamCheck,
+          priceHistory: widget.priceHistory,
         ),
       ),
     );

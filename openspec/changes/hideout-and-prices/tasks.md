@@ -2,13 +2,13 @@
 
 ## 1. Price history
 
-- [ ] 1.1 Allowlist `json.tarkov.dev` and document it in `docs/network.md`; keep the audit script green
-- [ ] 1.2 Add `TarkovDevPriceHistorySource` with 7-day filtering and response validation, verified by
+- [x] 1.1 Allowlist `json.tarkov.dev` and document it in `docs/network.md`; keep the audit script green
+- [x] 1.2 Add `TarkovDevPriceHistorySource` with 7-day filtering and response validation, verified by
   data tests for a normal response, malformed JSON, empty data and a future timestamp
-- [ ] 1.3 Build the source + repository in `AppSession`, pass it through `HomeShell` to catalog,
+- [x] 1.3 Build the source + repository in `AppSession`, pass it through `HomeShell` to catalog,
   quest and deep-link item details, and show the chart; verified by widget tests for cached points and
   offline-no-cache
-- [ ] 1.4 Document the endpoint, freshness and offline behaviour in `docs/item-detail.md` and
+- [x] 1.4 Document the endpoint, freshness and offline behaviour in `docs/item-detail.md` and
   `docs/freshness.md`
 
 ## 2. Hideout data and progress

@@ -79,6 +79,8 @@ void main() {
       find.text('2026-11-27 10:00 UTC → 2026-11-27 12:00 UTC'),
       findsOneWidget,
     );
+    expect(find.text('7 days · tarkov.dev'), findsOneWidget);
+    expect(find.byKey(const Key('price-history-source')), findsOneWidget);
   });
 
   testWidgets('a stale snapshot keeps the chart and labels the fallback', (

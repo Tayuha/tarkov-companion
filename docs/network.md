@@ -21,11 +21,13 @@ allow `api.github.com`, `github.com.evil.example`, `evilgithub.com`, or any subd
 | `objects.githubusercontent.com` | GitHub answers a release-asset download with a redirect to this CDN host. The manifest and the `.jsonl.zst` dataset bytes are served from here. |
 | `release-assets.githubusercontent.com` | The newer GitHub release-asset CDN host. GitHub has used both asset hosts and can move a download between them, so both must be allowed for the same release URL to keep working. |
 | `assets.tarkov.dev` | Item, task, and category images (`iconLink`, `imageLink`, `gridImageLink`, ...) referenced by the tarkov.dev dataset. |
+| `json.tarkov.dev` | The official per-item flea price series (`/<mode>/prices/<itemId>`) that the item detail chart draws, filtered to the last seven days. |
 
 Not allowed, deliberately:
 
-- `json.tarkov.dev` and the rest of `tarkov.dev` — upstream API access belongs to the pipeline
-  (`pipeline/`), never to the installed app.
+- The rest of `tarkov.dev` (for example the GraphQL API) — upstream API access belongs to the
+  pipeline (`pipeline/`), never to the installed app. Only `assets.tarkov.dev` images and the
+  `json.tarkov.dev` price series are requested.
 - `raw.githubusercontent.com`, `api.github.com`, GitHub's web UI/API hosts, and every other GitHub
   subdomain.
 - Any analytics, crash-reporting, advertising, or push/notification service. None is integrated and none
@@ -48,7 +50,7 @@ be recorded here as well as in the UI copy.
 
 ## Destinations, triggers and payloads
 
-The current client has three request shapes. None sends a request body, a cookie, an account token, or a
+The current client has four request shapes. None sends a request body, a cookie, an account token, or a
 device identifier.
 
 | Destination | Purpose | Trigger | Request | Response |
@@ -56,15 +58,16 @@ device identifier.
 | `https://github.com/Tayuha/tarkov-companion/releases/download/data-<mode>-latest/manifest.json` | Fetch the versioned manifest for `regular`, `pve`, or `pvp-season`. | First-run gate `prepare`, a scheduled background update check, **Check now**, or a retry after an offline/upstream error. | `GET`; `Accept`, `Accept-Encoding: identity`, the client `User-Agent`, and `If-None-Match` / `If-Modified-Since` when a cached manifest is revalidated. | `200` with manifest JSON, `304` when unchanged, or a typed status error (`404`, `5xx`). |
 | `objects.githubusercontent.com` or `release-assets.githubusercontent.com` | Serve the manifest bytes and each changed `.jsonl.zst` dataset after GitHub redirects the release-asset URL. | The same manifest request, and a dataset download when `prepare` finds a dataset that is not current. | `GET`; no body; the client re-applies the allowlist and the HTTPS rule to every redirect hop. | Manifest JSON or compressed JSONL bytes. Each dataset is length-checked and SHA-256-checked against the manifest before ingestion. |
 | `assets.tarkov.dev` | Item, task, and category artwork referenced by `iconLink`, `imageLink`, `gridImageLink`, and similar bundle fields. | Building a visible item row or item detail with an image cache. The cache reads disk first and fetches only on a miss. | `GET`; no body, no cookies. | Image bytes stored in the bounded disk cache and rendered by the widget. A failed fetch renders the placeholder, not an error. |
+| `https://json.tarkov.dev/<mode>/prices/<itemId>` | The item's flea price series for the 7-day chart. `mode` is `regular`, `pve` or `pvp-season`. | Opening an item detail (or retrying its history) with a repository and a non-fresh cache. The repository serves a fresh cache without a request. | `GET`; no body, no cookies, no account; the client `User-Agent` only. | `{"data":[{"price":int,"priceMin":int,"timestamp":ms}]}`. Points older than 7 days and future points are dropped; a malformed body raises a typed error and the chart falls back to the cached series. |
 
 ### Wiring status in the preview build
 
 The manifest and dataset paths are wired through `AppSessionReady.sync`. The image cache
-(`ItemImageCache` and `AllowlistedItemImageFetcher`) is implemented and unit-tested, but the preview shell
-does not yet pass an `ItemImageCache` to `HomeShell`; the current build therefore makes no
-`assets.tarkov.dev` request and renders item placeholders. The host stays on the allowlist because it is
-the only destination the cache may use once it is wired. See
-[`verification.md`](verification.md) for the resulting manual-check status.
+(`ItemImageCache` and `AllowlistedItemImageFetcher`) and the price-history repository
+(`PriceHistoryRepository` and `TarkovDevPriceHistorySource`) are built once in `AppSession` and shared
+through `HomeShell` with every item detail route (catalog rows, quest links, chain navigation and deep
+links). A fresh price-history cache (6 h) is served without a request; offline visits never call
+`json.tarkov.dev`. See [`verification.md`](verification.md) for the manual-check status.
 
 ## Rules enforced by the client
 
@@ -144,10 +147,11 @@ TLS verification is **not** weakened anywhere:
 
 ## Requests the client makes
 
-The client constructs exactly one URL itself: the stable manifest URL on `github.com`. Dataset URLs are
-resolved relative to that manifest and therefore stay on the GitHub hosts above. Image URLs come from the
-dataset and may target `assets.tarkov.dev` only; the image cache is not yet wired into the preview shell,
-as described above. No other URL builder exists in `app/lib` or `app/packages/*/lib`.
+The client constructs two URLs itself: the stable manifest URL on `github.com`, and the per-item price
+series `https://json.tarkov.dev/<mode>/prices/<itemId>` in `TarkovDevPriceHistorySource`. Dataset URLs
+are resolved relative to the manifest and therefore stay on the GitHub hosts above. Image URLs come from
+the dataset and may target `assets.tarkov.dev` only. No other URL builder exists in `app/lib` or
+`app/packages/*/lib`.
 
 The `User-Agent` identifies the app and its repository:
 `tarkov-companion/0.1.0 (+https://github.com/Tayuha/tarkov-companion)`. No cookies are persisted, no

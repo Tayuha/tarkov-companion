@@ -125,6 +125,7 @@ void main() {
     DataBundleStatus? dataBundle,
     UpstreamCheck? upstreamCheck,
     ItemImageCache? imageCache,
+    PriceHistoryRepository? priceHistory,
     EndingRepository? endings,
     EndingProgressRepository? endingProgress,
   }) async {
@@ -146,6 +147,7 @@ void main() {
           dataBundle: dataBundle,
           upstreamCheck: upstreamCheck,
           imageCache: imageCache,
+          priceHistory: priceHistory,
           endings: endings,
           endingProgress: endingProgress,
         ),
@@ -328,6 +330,36 @@ void main() {
     expect(find.text('Colt M4A1 5.56x45 assault rifle'), findsWidgets);
   });
 
+  testWidgets('the shell shares price history with the pushed item detail', (
+    tester,
+  ) async {
+    final now = DateTime.utc(2026, 11, 27, 12);
+    final priceHistory = PriceHistoryRepository(
+      database,
+      source: _FakePriceHistorySource([
+        for (var hours = 2; hours >= 0; hours--)
+          PriceHistoryPoint(
+            observedAt: now.subtract(Duration(hours: hours)),
+            price: 12000 + (2 - hours) * 1500,
+            priceMin: null,
+          ),
+      ]),
+      clock: () => now,
+    );
+    await pumpShell(tester, priceHistory: priceHistory);
+
+    await tester.tap(find.byKey(const ValueKey('catalog-item-item-rifle')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<ItemDetailScreen>(find.byType(ItemDetailScreen))
+          .priceHistory,
+      same(priceHistory),
+    );
+    expect(find.byKey(const Key('price-history-chart')), findsOneWidget);
+  });
+
   testWidgets('a quest tap opens the quest detail screen', (tester) async {
     await pumpShell(tester);
 
@@ -469,4 +501,13 @@ final class _FakeUpdateControl implements UpdateCheckControl {
 final class _NoopFetcher implements ItemImageFetcher {
   @override
   Future<Uint8List> fetch(Uri uri) async => Uint8List(0);
+}
+
+final class _FakePriceHistorySource implements PriceHistorySource {
+  _FakePriceHistorySource(this.points);
+
+  final List<PriceHistoryPoint> points;
+
+  @override
+  Future<List<PriceHistoryPoint>> fetch(String itemId) async => points;
 }

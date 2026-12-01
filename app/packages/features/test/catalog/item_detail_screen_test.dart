@@ -527,6 +527,45 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('price-history-chart')), findsOneWidget);
+      expect(find.byKey(const Key('price-history-plot')), findsOneWidget);
+      expect(find.text('+3,000 ₽ over 3 observations'), findsOneWidget);
+      expect(find.text('7 days · tarkov.dev'), findsOneWidget);
+    });
+
+    testWidgets('offline with a cache draws the stored points', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(960, 1800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final points = [
+        for (var hours = 2; hours >= 0; hours--)
+          PriceHistoryPoint(
+            observedAt: DateTime.utc(2026, 11, 27, 10 + (2 - hours)),
+            price: 12000 + (2 - hours) * 1500,
+            priceMin: null,
+          ),
+      ];
+      final historyRepository = history(_FakeHistorySource(points));
+      await historyRepository.load(weaponItemId);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(),
+          home: ItemDetailScreen(
+            repository: repository,
+            itemId: weaponItemId,
+            priceHistory: historyRepository,
+            offline: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('item-detail-section-history')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('price-history-chart')), findsOneWidget);
+      expect(find.byKey(const Key('price-history-plot')), findsOneWidget);
+      expect(find.byKey(const Key('price-history-unavailable')), findsNothing);
     });
 
     testWidgets('offline without a cache shows the unavailable state', (

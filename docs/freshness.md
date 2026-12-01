@@ -88,6 +88,23 @@ visit. Offline reads ignore the TTL: a stale cache is still shown, labelled
 stale, instead of pretending there is no history. No cache offline is the
 explicit unavailable state in `PriceHistoryChart`.
 
+## Price-history source and retention
+
+`TarkovDevPriceHistorySource` fetches the official series from
+`https://json.tarkov.dev/<mode>/prices/<itemId>` (`regular`, `pve` or
+`pvp-season`) through `AllowlistedHttpClient`. It keeps only observations from
+the **last 7 days** relative to the injected clock, drops future timestamps,
+converts the millisecond values to UTC and sorts oldest first. The 7-day
+retention is a source window, not a cache TTL: a fetched series is stored in
+the 6 h cache described above, and the chart labels the range as
+`7 days · tarkov.dev`.
+
+A malformed envelope raises `PriceHistoryFormatException`; a non-2xx response
+raises `PriceHistoryHttpException`. The repository treats both, and any
+transport failure, as a refresh failure: a cached series is shown stale and no
+cache is the unavailable state. The source sends no body, cookies or account
+token; see [`network.md`](network.md).
+
 ## Detail price states
 
 The item detail panel (task 5.5) renders three distinct states and never

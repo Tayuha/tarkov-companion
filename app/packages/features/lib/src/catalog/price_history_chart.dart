@@ -106,6 +106,11 @@ class PriceHistoryChart extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: tokens.labelStyle,
         ),
+        Text(
+          '7 days · tarkov.dev',
+          key: const Key('price-history-source'),
+          style: tokens.labelStyle.copyWith(color: tokens.muted),
+        ),
         if (snapshot.status == PriceHistoryStatus.stale)
           Padding(
             padding: EdgeInsets.only(top: tokens.spaceXs),

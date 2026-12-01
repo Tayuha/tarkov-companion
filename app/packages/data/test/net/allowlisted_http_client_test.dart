@@ -61,6 +61,7 @@ void main() {
         'objects.githubusercontent.com',
         'release-assets.githubusercontent.com',
         'assets.tarkov.dev',
+        'json.tarkov.dev',
       });
     });
   });

@@ -26,13 +26,15 @@ abstract final class NetworkAllowlist {
   ///   download between them, so both must be allowed for the same release URL
   ///   to keep working.
   /// * `assets.tarkov.dev` — item, task and category images referenced by the
-  ///   tarkov.dev data (`iconLink`, `imageLink`, ...). Nothing else on
-  ///   `tarkov.dev` is contacted: `json.tarkov.dev` is a pipeline-only
-  ///   endpoint.
+  ///   tarkov.dev data (`iconLink`, `imageLink`, ...).
+  /// * `json.tarkov.dev` — the official per-item flea price series
+  ///   (`/<mode>/prices/<itemId>`) drawn by the item detail chart. No other
+  ///   `tarkov.dev` endpoint is contacted.
   static const Set<String> productionHosts = {
     'github.com',
     'objects.githubusercontent.com',
     'release-assets.githubusercontent.com',
     'assets.tarkov.dev',
+    'json.tarkov.dev',
   };
 }

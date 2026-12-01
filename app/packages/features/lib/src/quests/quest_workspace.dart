@@ -42,6 +42,7 @@ class QuestWorkspace extends StatefulWidget {
     this.onQuestSelected,
     this.upstreamCheck,
     this.imageCache,
+    this.priceHistory,
     this.pageSize = 50,
     this.searchDebounce = const Duration(milliseconds: 300),
     this.traderOptions = const [],
@@ -80,6 +81,9 @@ class QuestWorkspace extends StatefulWidget {
 
   /// Shared item-artwork cache forwarded to the embedded detail.
   final ItemImageCache? imageCache;
+
+  /// Shared price-history repository forwarded to the embedded detail.
+  final PriceHistoryRepository? priceHistory;
 
   /// Rows requested per page in the embedded list.
   final int pageSize;
@@ -538,6 +542,7 @@ class _QuestWorkspaceState extends State<QuestWorkspace> {
       onQuestSelected: _selectQuest,
       onProgressChanged: _onProgressChanged,
       imageCache: widget.imageCache,
+      priceHistory: widget.priceHistory,
       locationPanel: widget.locationPanelBuilder?.call(questId),
     );
   }

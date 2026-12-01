@@ -184,10 +184,39 @@ The cache lives in the existing `priceHistory` table (`itemId`, `observedAt`,
 change was not justified for a cache, the TTL is measured from the newest
 stored observation; see [`freshness.md`](freshness.md).
 
-There is no production `PriceHistorySource` until a documented history endpoint
-is added to `NetworkAllowlist`. The app omits the section when no repository is
-supplied, and the tests use a fake source. The chart itself is
-`PriceHistoryChart` in `app/packages/features/lib/src/catalog/`.
+### Source
+
+Production uses `TarkovDevPriceHistorySource`
+(`app/packages/data/lib/src/catalog/tarkov_dev_price_history_source.dart`). It
+requests the official series at
+
+```
+https://json.tarkov.dev/<mode>/prices/<itemId>
+```
+
+where `<mode>` is `regular`, `pve` or `pvp-season`, and parses
+`{"data":[{"price":int,"priceMin":int,"timestamp":ms}]}`. The rules are:
+
+* only an `AllowlistedHttpClient` is used; `json.tarkov.dev` is the sole
+  additional host in [`network.md`](network.md);
+* the envelope must be an object with a `data` array, otherwise a typed
+  `PriceHistoryFormatException` is raised;
+* an entry that is not a map with a numeric `price` and `timestamp` is skipped,
+  as is a negative price;
+* millisecond timestamps become UTC observations, and points older than seven
+  days (relative to the injected clock) or in the future are dropped;
+* the result is sorted oldest first, so the chart and the TTL agree.
+
+`AppSession` builds exactly one repository over that source and shares it with
+`HomeShell`, catalog rows, quest item links, chain navigation and deep links;
+the screen never constructs a repository of its own. The chart shows the 7-day
+series with a `7 days · tarkov.dev` caption. Offline with a cache it draws the
+cached points (stale-labelled when outside the 6 h TTL); offline with no cache
+it shows the unavailable strip; any fetch or shape error falls back to the
+cache and never blanks the item.
+
+The chart itself is `PriceHistoryChart` in
+`app/packages/features/lib/src/catalog/`.
 
 ## Layout
 
@@ -211,7 +240,8 @@ ammunition rows, an ammunition item has no weapon rows, a barter-only item has
 no typed section, and a medkit without `uses` does not show a Uses row. New
 tests cover the complete, missing-flea and zero-price states; acquisition and
 disposition rows from fixture relationships; the all-missing case; the header
-image cache; the online history chart; and the offline-without-cache state. The
+image cache; the online history chart and its `7 days · tarkov.dev` caption;
+the offline-with-cache and offline-without-cache states. The
 single-column and wide two-column layouts are covered, as are loading,
 not-found with back navigation, and corrupt-payload error states. The
 network-state tests add a saved item with a failing upstream and the history

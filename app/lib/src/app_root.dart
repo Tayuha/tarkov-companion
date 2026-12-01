@@ -174,6 +174,7 @@ class _AppRootState extends State<AppRoot> {
           repository: catalog,
           itemId: link.itemId,
           imageCache: session.imageCache,
+          priceHistory: session.priceHistory,
           upstreamCheck: _upstreamCheck(session),
         ),
       ),
@@ -236,6 +237,7 @@ class _AppRootState extends State<AppRoot> {
       mapTaskZones: session.mapTaskZones,
       endings: session.endings,
       endingProgress: session.endingProgress,
+      priceHistory: session.priceHistory,
     );
   }
 
