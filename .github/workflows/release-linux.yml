@@ -166,26 +166,21 @@ jobs:
           name: ${{ needs.package.outputs.artifact }}
           path: release
 
-      - name: Create draft release if absent
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-          VERSION: ${{ needs.package.outputs.version }}
+      - name: Create draft release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Tarkov Companion ${{ github.ref_name }}
+          body_path: release/RELEASE_NOTES.md
+          draft: true
+          prerelease: false
+          fail_on_unmatched_files: true
+          files: |
+            release/*.AppImage
+            release/*.deb
+            release/SHA256SUMS
+
+      - name: Summary
         run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "release $TAG already exists; leaving it untouched" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          files=()
-          for candidate in release/*.AppImage release/*.deb release/SHA256SUMS; do
-            if [[ -f "$candidate" ]]; then
-              files+=("$candidate")
-            fi
-          done
-          gh release create "$TAG" "${files[@]}" \
-            --draft \
-            --verify-tag \
-            --title "Tarkov Companion $TAG" \
-            --notes-file release/RELEASE_NOTES.md
-          echo "created draft release $TAG (unsigned); publish after manual approval" \
+          echo "created draft release ${{ github.ref_name }} (unsigned); publish after manual approval" \
             >> "$GITHUB_STEP_SUMMARY"
