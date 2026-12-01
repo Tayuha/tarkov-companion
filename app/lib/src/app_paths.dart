@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:path_provider/path_provider.dart';
+
 /// The per-user data directory used by the Linux desktop app.
 ///
 /// Resolution deliberately avoids `path_provider`: the first release target is
@@ -40,6 +42,19 @@ final class AppPaths {
       }
       base = Directory(_join(home, '.local', 'share'));
     }
+    return AppPaths(Directory(_join(base.path, 'tarkov_companion')));
+  }
+
+  /// Resolves the per-platform data root.
+  ///
+  /// Desktop keeps the documented XDG layout. Android and iOS have no HOME and
+  /// use the platform application-support directory instead, so the database,
+  /// logs, downloads and caches work inside the app sandbox.
+  static Future<AppPaths> resolveForPlatform() async {
+    if (!Platform.isAndroid && !Platform.isIOS) {
+      return AppPaths.resolve();
+    }
+    final base = await getApplicationSupportDirectory();
     return AppPaths(Directory(_join(base.path, 'tarkov_companion')));
   }
 

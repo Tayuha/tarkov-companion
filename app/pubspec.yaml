@@ -55,6 +55,7 @@ dependencies:
   # implementation is what turns an external launch into `xdg-open`, and the
   # AppImage must always bundle it.
   url_launcher_linux: ^3.2.3
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:
