@@ -462,7 +462,7 @@ QuestProgressState? _stateOf(Object? stored) => switch (stored) {
   _ => null,
 };
 
-String _baseName(String path) => path.split(Platform.pathSeparator).last;
+String _baseName(String path) => path.split(RegExp(r'[\\/]')).last;
 
 final RegExp _logFilePattern = RegExp(r'^app(?:\.(\d+))?\.log$');
 
