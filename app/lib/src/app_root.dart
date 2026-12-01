@@ -235,6 +235,8 @@ class _AppRootState extends State<AppRoot> {
       imageCache: session.imageCache,
       maps: session.maps,
       mapTaskZones: session.mapTaskZones,
+      hideout: session.hideout,
+      hideoutRequirements: session.hideoutRequirements,
       endings: session.endings,
       endingProgress: session.endingProgress,
       priceHistory: session.priceHistory,

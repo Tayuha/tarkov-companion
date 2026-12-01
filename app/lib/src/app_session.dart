@@ -35,6 +35,8 @@ final class AppSessionReady extends AppSession {
     this.imageCache,
     this.maps,
     this.mapTaskZones,
+    this.hideout,
+    this.hideoutRequirements,
     this.endings,
     this.endingProgress,
     this.priceHistory,
@@ -97,6 +99,13 @@ final class AppSessionReady extends AppSession {
   /// Optional so shell tests can build a session without map data.
   final MapRepository? maps;
   final MapTaskZoneRepository? mapTaskZones;
+
+  /// Hideout stations, built-level progress and the items-needed aggregation.
+  ///
+  /// Optional for the same reason as [maps]; production provides both, which
+  /// adds the Hideout destination between Maps and Endings.
+  final HideoutRepository? hideout;
+  final RequirementSummaryRepository? hideoutRequirements;
 
   /// Bundled ending definitions and the profile-scoped progress store.
   ///
@@ -277,6 +286,8 @@ Future<AppSession> openAppSession({
       imageCache: imageCache,
       maps: MapRepository(database),
       mapTaskZones: MapTaskZoneRepository(database),
+      hideout: HideoutRepository(database),
+      hideoutRequirements: RequirementSummaryRepository(database),
       endings: EndingRepository(
         loadSource: () => rootBundle.loadString('assets/endings.json'),
       ),
