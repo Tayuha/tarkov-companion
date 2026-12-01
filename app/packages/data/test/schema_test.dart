@@ -30,6 +30,7 @@ const expectedTables = <String>{
   'questProgress',
   'objectiveProgress',
   'endingProgress',
+  'hideoutLevels',
   'appSettings',
   // Item search (FTS5 external content).
   'items_fts',
@@ -58,6 +59,7 @@ const expectedIndexes = <String>{
   'priceHistoryItemId',
   'questProgressQuestId',
   'objectiveProgressQuestId',
+  'hideoutLevelsStation',
 };
 
 /// The FTS sync triggers.
@@ -130,7 +132,7 @@ void main() {
     test(
       'records the schema version and enables the expected pragmas',
       () async {
-        expect(await readPragma(db, 'PRAGMA user_version'), 7);
+        expect(await readPragma(db, 'PRAGMA user_version'), 8);
         expect(await readPragma(db, 'PRAGMA foreign_keys'), 1);
         expect(await readPragma(db, 'PRAGMA synchronous'), 1); // NORMAL
       },

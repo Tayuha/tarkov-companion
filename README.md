@@ -48,6 +48,9 @@ Implemented in the Linux preview:
   history endpoint yet, so it is not shown.)
 - **Quest tracker** — quest list, Catalog/Available views, requirements and rewards, per-objective
   progress, and completed/locked/available state derived from the active profile.
+- **Hideout planner** — the 26 stations and their levels, per-profile built-level tracking with
+  available/locked state, and an **Items needed** view that aggregates unbuilt hideout requirements
+  and active quest objectives. See [`docs/hideout.md`](docs/hideout.md).
 - **Endings tracker** — the four finale paths (Survivor, Savior, Fallen, Debtor) as a manual
   per-profile checklist, grouped by the guide's five phases, with progress cards, per-path reset
   and a link back to the source. Ending progress is local-only and is not exported in v1.
@@ -66,7 +69,7 @@ Ending summaries are adapted from the community
 [TarkovProject](https://www.tarkovproject.app/en/storyline) storyline guide; the app is not
 affiliated with TarkovProject. See [`docs/endings.md`](docs/endings.md).
 
-Not in v0.1: interactive maps, hideout/craft calculators, barter-profit planning, stash OCR, cloud sync,
+Not in v0.1: interactive maps, craft calculators, barter-profit planning, stash OCR, cloud sync,
 and accounts.
 
 ## Architecture

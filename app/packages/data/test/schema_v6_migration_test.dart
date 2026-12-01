@@ -9,6 +9,7 @@ import 'support/database_helpers.dart';
 Future<void> _dropV6(AppDatabase db) async {
   await db.customStatement('ALTER TABLE "questProgress" DROP COLUMN "ignored"');
   await db.customStatement('DROP TABLE "endingProgress"');
+  await db.customStatement('DROP TABLE "hideoutLevels"');
 }
 
 Future<void> _seedV5(String path) async {
@@ -42,10 +43,10 @@ void main() {
     addTearDown(opened.close);
 
     expect(opened.fromVersion, 5);
-    expect(opened.toVersion, 7);
+    expect(opened.toVersion, 8);
     expect(opened.backup, isNotNull);
     expect(opened.backup!.existsSync(), isTrue);
-    expect(await readPragma(opened.database, 'PRAGMA user_version'), 7);
+    expect(await readPragma(opened.database, 'PRAGMA user_version'), 8);
     expect(
       await opened.database
           .customSelect(

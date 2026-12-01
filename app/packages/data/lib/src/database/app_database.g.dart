@@ -7062,6 +7062,330 @@ class EndingProgressCompanion extends UpdateCompanion<EndingProgressEntry> {
   }
 }
 
+class $HideoutLevelsTable extends HideoutLevels
+    with TableInfo<$HideoutLevelsTable, HideoutLevelEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HideoutLevelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profileId',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES profiles (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _stationIdMeta = const VerificationMeta(
+    'stationId',
+  );
+  @override
+  late final GeneratedColumn<String> stationId = GeneratedColumn<String>(
+    'stationId',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _levelMeta = const VerificationMeta('level');
+  @override
+  late final GeneratedColumn<int> level = GeneratedColumn<int>(
+    'level',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _builtAtMeta = const VerificationMeta(
+    'builtAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> builtAt = GeneratedColumn<DateTime>(
+    'builtAt',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [profileId, stationId, level, builtAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'hideoutLevels';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HideoutLevelEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profileId')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profileId']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('stationId')) {
+      context.handle(
+        _stationIdMeta,
+        stationId.isAcceptableOrUnknown(data['stationId']!, _stationIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stationIdMeta);
+    }
+    if (data.containsKey('level')) {
+      context.handle(
+        _levelMeta,
+        level.isAcceptableOrUnknown(data['level']!, _levelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_levelMeta);
+    }
+    if (data.containsKey('builtAt')) {
+      context.handle(
+        _builtAtMeta,
+        builtAt.isAcceptableOrUnknown(data['builtAt']!, _builtAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_builtAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {profileId, stationId, level};
+  @override
+  HideoutLevelEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HideoutLevelEntry(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profileId'],
+      )!,
+      stationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stationId'],
+      )!,
+      level: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}level'],
+      )!,
+      builtAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}builtAt'],
+      )!,
+    );
+  }
+
+  @override
+  $HideoutLevelsTable createAlias(String alias) {
+    return $HideoutLevelsTable(attachedDatabase, alias);
+  }
+}
+
+class HideoutLevelEntry extends DataClass
+    implements Insertable<HideoutLevelEntry> {
+  final String profileId;
+
+  /// Upstream station id; may reference a station absent from the dataset.
+  final String stationId;
+
+  /// One-based level number within the station.
+  final int level;
+
+  /// When the user marked the level built. Diagnostic only; availability never
+  /// depends on it.
+  final DateTime builtAt;
+  const HideoutLevelEntry({
+    required this.profileId,
+    required this.stationId,
+    required this.level,
+    required this.builtAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profileId'] = Variable<String>(profileId);
+    map['stationId'] = Variable<String>(stationId);
+    map['level'] = Variable<int>(level);
+    map['builtAt'] = Variable<DateTime>(builtAt);
+    return map;
+  }
+
+  HideoutLevelsCompanion toCompanion(bool nullToAbsent) {
+    return HideoutLevelsCompanion(
+      profileId: Value(profileId),
+      stationId: Value(stationId),
+      level: Value(level),
+      builtAt: Value(builtAt),
+    );
+  }
+
+  factory HideoutLevelEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HideoutLevelEntry(
+      profileId: serializer.fromJson<String>(json['profileId']),
+      stationId: serializer.fromJson<String>(json['stationId']),
+      level: serializer.fromJson<int>(json['level']),
+      builtAt: serializer.fromJson<DateTime>(json['builtAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
+      'stationId': serializer.toJson<String>(stationId),
+      'level': serializer.toJson<int>(level),
+      'builtAt': serializer.toJson<DateTime>(builtAt),
+    };
+  }
+
+  HideoutLevelEntry copyWith({
+    String? profileId,
+    String? stationId,
+    int? level,
+    DateTime? builtAt,
+  }) => HideoutLevelEntry(
+    profileId: profileId ?? this.profileId,
+    stationId: stationId ?? this.stationId,
+    level: level ?? this.level,
+    builtAt: builtAt ?? this.builtAt,
+  );
+  HideoutLevelEntry copyWithCompanion(HideoutLevelsCompanion data) {
+    return HideoutLevelEntry(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      stationId: data.stationId.present ? data.stationId.value : this.stationId,
+      level: data.level.present ? data.level.value : this.level,
+      builtAt: data.builtAt.present ? data.builtAt.value : this.builtAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HideoutLevelEntry(')
+          ..write('profileId: $profileId, ')
+          ..write('stationId: $stationId, ')
+          ..write('level: $level, ')
+          ..write('builtAt: $builtAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(profileId, stationId, level, builtAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HideoutLevelEntry &&
+          other.profileId == this.profileId &&
+          other.stationId == this.stationId &&
+          other.level == this.level &&
+          other.builtAt == this.builtAt);
+}
+
+class HideoutLevelsCompanion extends UpdateCompanion<HideoutLevelEntry> {
+  final Value<String> profileId;
+  final Value<String> stationId;
+  final Value<int> level;
+  final Value<DateTime> builtAt;
+  final Value<int> rowid;
+  const HideoutLevelsCompanion({
+    this.profileId = const Value.absent(),
+    this.stationId = const Value.absent(),
+    this.level = const Value.absent(),
+    this.builtAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HideoutLevelsCompanion.insert({
+    required String profileId,
+    required String stationId,
+    required int level,
+    required DateTime builtAt,
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId),
+       stationId = Value(stationId),
+       level = Value(level),
+       builtAt = Value(builtAt);
+  static Insertable<HideoutLevelEntry> custom({
+    Expression<String>? profileId,
+    Expression<String>? stationId,
+    Expression<int>? level,
+    Expression<DateTime>? builtAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profileId': profileId,
+      if (stationId != null) 'stationId': stationId,
+      if (level != null) 'level': level,
+      if (builtAt != null) 'builtAt': builtAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HideoutLevelsCompanion copyWith({
+    Value<String>? profileId,
+    Value<String>? stationId,
+    Value<int>? level,
+    Value<DateTime>? builtAt,
+    Value<int>? rowid,
+  }) {
+    return HideoutLevelsCompanion(
+      profileId: profileId ?? this.profileId,
+      stationId: stationId ?? this.stationId,
+      level: level ?? this.level,
+      builtAt: builtAt ?? this.builtAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profileId'] = Variable<String>(profileId.value);
+    }
+    if (stationId.present) {
+      map['stationId'] = Variable<String>(stationId.value);
+    }
+    if (level.present) {
+      map['level'] = Variable<int>(level.value);
+    }
+    if (builtAt.present) {
+      map['builtAt'] = Variable<DateTime>(builtAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HideoutLevelsCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('stationId: $stationId, ')
+          ..write('level: $level, ')
+          ..write('builtAt: $builtAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AppSettingsTable extends AppSettings
     with TableInfo<$AppSettingsTable, AppSetting> {
   @override
@@ -7296,6 +7620,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ObjectiveProgressTable objectiveProgress =
       $ObjectiveProgressTable(this);
   late final $EndingProgressTable endingProgress = $EndingProgressTable(this);
+  late final $HideoutLevelsTable hideoutLevels = $HideoutLevelsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final Index itemsNormalizedName = Index(
     'itemsNormalizedName',
@@ -7365,6 +7690,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'objectiveProgressQuestId',
     'CREATE INDEX objectiveProgressQuestId ON objectiveProgress (questId)',
   );
+  late final Index hideoutLevelsStation = Index(
+    'hideoutLevelsStation',
+    'CREATE INDEX hideoutLevelsStation ON hideoutLevels (profileId, stationId)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7388,6 +7717,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     questProgress,
     objectiveProgress,
     endingProgress,
+    hideoutLevels,
     appSettings,
     itemsNormalizedName,
     itemsLastLowPrice,
@@ -7406,6 +7736,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     priceHistoryItemId,
     questProgressQuestId,
     objectiveProgressQuestId,
+    hideoutLevelsStation,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -7450,6 +7781,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('endingProgress', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'profiles',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('hideoutLevels', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -11181,6 +11519,24 @@ final class $$ProfilesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$HideoutLevelsTable, List<HideoutLevelEntry>>
+  _hideoutLevelsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.hideoutLevels,
+    aliasName: 'profiles__id__hideoutLevels__profileId',
+  );
+
+  $$HideoutLevelsTableProcessedTableManager get hideoutLevelsRefs {
+    final manager = $$HideoutLevelsTableTableManager(
+      $_db,
+      $_db.hideoutLevels,
+    ).filter((f) => f.profileId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_hideoutLevelsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ProfilesTableFilterComposer
@@ -11283,6 +11639,31 @@ class $$ProfilesTableFilterComposer
           }) => $$EndingProgressTableFilterComposer(
             $db: $db,
             $table: $db.endingProgress,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> hideoutLevelsRefs(
+    Expression<bool> Function($$HideoutLevelsTableFilterComposer f) f,
+  ) {
+    final $$HideoutLevelsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.hideoutLevels,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HideoutLevelsTableFilterComposer(
+            $db: $db,
+            $table: $db.hideoutLevels,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -11429,6 +11810,31 @@ class $$ProfilesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> hideoutLevelsRefs<T extends Object>(
+    Expression<T> Function($$HideoutLevelsTableAnnotationComposer a) f,
+  ) {
+    final $$HideoutLevelsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.hideoutLevels,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HideoutLevelsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.hideoutLevels,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProfilesTableTableManager
@@ -11448,6 +11854,7 @@ class $$ProfilesTableTableManager
             bool questProgressRefs,
             bool objectiveProgressRefs,
             bool endingProgressRefs,
+            bool hideoutLevelsRefs,
           })
         > {
   $$ProfilesTableTableManager(_$AppDatabase db, $ProfilesTable table)
@@ -11506,6 +11913,7 @@ class $$ProfilesTableTableManager
                 questProgressRefs = false,
                 objectiveProgressRefs = false,
                 endingProgressRefs = false,
+                hideoutLevelsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -11513,6 +11921,7 @@ class $$ProfilesTableTableManager
                     if (questProgressRefs) db.questProgress,
                     if (objectiveProgressRefs) db.objectiveProgress,
                     if (endingProgressRefs) db.endingProgress,
+                    if (hideoutLevelsRefs) db.hideoutLevels,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -11577,6 +11986,26 @@ class $$ProfilesTableTableManager
                           referencedColumn: 'profileId',
                           typedResults: items,
                         ),
+                      if (hideoutLevelsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Profile,
+                          $ProfilesTable,
+                          HideoutLevelEntry,
+                          $HideoutLevelsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProfilesTableReferences
+                              ._hideoutLevelsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProfilesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).hideoutLevelsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'profileId',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -11601,6 +12030,7 @@ typedef $$ProfilesTableProcessedTableManager =
         bool questProgressRefs,
         bool objectiveProgressRefs,
         bool endingProgressRefs,
+        bool hideoutLevelsRefs,
       })
     >;
 typedef $$QuestProgressTableCreateCompanionBuilder =
@@ -12582,6 +13012,307 @@ typedef $$EndingProgressTableProcessedTableManager =
       EndingProgressEntry,
       PrefetchHooks Function({bool profileId})
     >;
+typedef $$HideoutLevelsTableCreateCompanionBuilder =
+    HideoutLevelsCompanion Function({
+      required String profileId,
+      required String stationId,
+      required int level,
+      required DateTime builtAt,
+      Value<int> rowid,
+    });
+typedef $$HideoutLevelsTableUpdateCompanionBuilder =
+    HideoutLevelsCompanion Function({
+      Value<String> profileId,
+      Value<String> stationId,
+      Value<int> level,
+      Value<DateTime> builtAt,
+      Value<int> rowid,
+    });
+
+final class $$HideoutLevelsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $HideoutLevelsTable, HideoutLevelEntry> {
+  $$HideoutLevelsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ProfilesTable _profileIdTable(_$AppDatabase db) =>
+      db.profiles.createAlias('hideoutLevels__profileId__profiles__id');
+
+  $$ProfilesTableProcessedTableManager get profileId {
+    final $_column = $_itemColumn<String>('profileId')!;
+
+    final manager = $$ProfilesTableTableManager(
+      $_db,
+      $_db.profiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_profileIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$HideoutLevelsTableFilterComposer
+    extends Composer<_$AppDatabase, $HideoutLevelsTable> {
+  $$HideoutLevelsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get stationId => $composableBuilder(
+    column: $table.stationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get builtAt => $composableBuilder(
+    column: $table.builtAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProfilesTableFilterComposer get profileId {
+    final $$ProfilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$HideoutLevelsTableOrderingComposer
+    extends Composer<_$AppDatabase, $HideoutLevelsTable> {
+  $$HideoutLevelsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get stationId => $composableBuilder(
+    column: $table.stationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get builtAt => $composableBuilder(
+    column: $table.builtAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProfilesTableOrderingComposer get profileId {
+    final $$ProfilesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableOrderingComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$HideoutLevelsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HideoutLevelsTable> {
+  $$HideoutLevelsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get stationId =>
+      $composableBuilder(column: $table.stationId, builder: (column) => column);
+
+  GeneratedColumn<int> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get builtAt =>
+      $composableBuilder(column: $table.builtAt, builder: (column) => column);
+
+  $$ProfilesTableAnnotationComposer get profileId {
+    final $$ProfilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$HideoutLevelsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HideoutLevelsTable,
+          HideoutLevelEntry,
+          $$HideoutLevelsTableFilterComposer,
+          $$HideoutLevelsTableOrderingComposer,
+          $$HideoutLevelsTableAnnotationComposer,
+          $$HideoutLevelsTableCreateCompanionBuilder,
+          $$HideoutLevelsTableUpdateCompanionBuilder,
+          (HideoutLevelEntry, $$HideoutLevelsTableReferences),
+          HideoutLevelEntry,
+          PrefetchHooks Function({bool profileId})
+        > {
+  $$HideoutLevelsTableTableManager(_$AppDatabase db, $HideoutLevelsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HideoutLevelsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HideoutLevelsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HideoutLevelsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> profileId = const Value.absent(),
+                Value<String> stationId = const Value.absent(),
+                Value<int> level = const Value.absent(),
+                Value<DateTime> builtAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HideoutLevelsCompanion(
+                profileId: profileId,
+                stationId: stationId,
+                level: level,
+                builtAt: builtAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String profileId,
+                required String stationId,
+                required int level,
+                required DateTime builtAt,
+                Value<int> rowid = const Value.absent(),
+              }) => HideoutLevelsCompanion.insert(
+                profileId: profileId,
+                stationId: stationId,
+                level: level,
+                builtAt: builtAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HideoutLevelsTable, HideoutLevelEntry>(table),
+                  $$HideoutLevelsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({profileId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (profileId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.profileId,
+                        referencedTable: $$HideoutLevelsTableReferences
+                            ._profileIdTable(db),
+                        referencedColumn: $$HideoutLevelsTableReferences
+                            ._profileIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$HideoutLevelsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HideoutLevelsTable,
+      HideoutLevelEntry,
+      $$HideoutLevelsTableFilterComposer,
+      $$HideoutLevelsTableOrderingComposer,
+      $$HideoutLevelsTableAnnotationComposer,
+      $$HideoutLevelsTableCreateCompanionBuilder,
+      $$HideoutLevelsTableUpdateCompanionBuilder,
+      (HideoutLevelEntry, $$HideoutLevelsTableReferences),
+      HideoutLevelEntry,
+      PrefetchHooks Function({bool profileId})
+    >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
       required String key,
@@ -12768,6 +13499,8 @@ class $AppDatabaseManager {
       $$ObjectiveProgressTableTableManager(_db, _db.objectiveProgress);
   $$EndingProgressTableTableManager get endingProgress =>
       $$EndingProgressTableTableManager(_db, _db.endingProgress);
+  $$HideoutLevelsTableTableManager get hideoutLevels =>
+      $$HideoutLevelsTableTableManager(_db, _db.hideoutLevels);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
 }

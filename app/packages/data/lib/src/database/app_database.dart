@@ -28,10 +28,9 @@ typedef DatabaseUpgrade = Future<void> Function(
 ///   [Barters], [Maps], [GameRecords] and [PriceHistory]; replaceable and
 ///   written by ingestion;
 /// * player data — [Profiles], [QuestProgress], [ObjectiveProgress],
-///   [EndingProgress] and [AppSettings]; durable, and **never** reachable from
-///   game data by a
-///   foreign key. A dataset refresh deletes and re-inserts game rows and cannot
-///   cascade into progress.
+///   [EndingProgress], [HideoutLevels] and [AppSettings]; durable, and
+///   **never** reachable from game data by a foreign key. A dataset refresh
+///   deletes and re-inserts game rows and cannot cascade into progress.
 ///
 /// Because the generated class name `Map` would shadow `dart:core`, the map row
 /// class is [TarkovMap].
@@ -64,6 +63,7 @@ typedef DatabaseUpgrade = Future<void> Function(
     QuestProgress,
     ObjectiveProgress,
     EndingProgress,
+    HideoutLevels,
     AppSettings,
   ],
 )
@@ -77,12 +77,13 @@ class AppDatabase extends _$AppDatabase {
   /// `gameRecords`; version 4 adds `items.priceObservedAt`; version 5 adds
   /// `items.minLevelForFlea`, `items.fleaEligible`, `itemTypes` and
   /// `itemCategories` for catalog filtering; version 6 adds
-  /// `questProgress.ignored`; version 7 adds `endingProgress`.
-  AppDatabase(super.e, {this.targetSchemaVersion = 7, this.upgrade});
+  /// `questProgress.ignored`; version 7 adds `endingProgress`; version 8 adds
+  /// `hideoutLevels`.
+  AppDatabase(super.e, {this.targetSchemaVersion = 8, this.upgrade});
 
   /// An in-memory database, for tests and short-lived tools.
   factory AppDatabase.memory({
-    int targetSchemaVersion = 7,
+    int targetSchemaVersion = 8,
     DatabaseUpgrade? upgrade,
   }) => AppDatabase(
     TarkovDatabaseConnection.inMemory(),
@@ -93,7 +94,7 @@ class AppDatabase extends _$AppDatabase {
   /// A file-backed database at [path]; parent directories are created.
   factory AppDatabase.atPath(
     String path, {
-    int targetSchemaVersion = 7,
+    int targetSchemaVersion = 8,
     DatabaseUpgrade? upgrade,
   }) => AppDatabase(
     TarkovDatabaseConnection.atPath(path),
@@ -104,7 +105,7 @@ class AppDatabase extends _$AppDatabase {
   /// A file-backed database whose I/O runs on a background isolate.
   factory AppDatabase.inBackground(
     String path, {
-    int targetSchemaVersion = 7,
+    int targetSchemaVersion = 8,
     DatabaseUpgrade? upgrade,
   }) => AppDatabase(
     TarkovDatabaseConnection.inBackground(path),
@@ -137,6 +138,7 @@ class AppDatabase extends _$AppDatabase {
     // read as "unknown" eligibility until the next `items` bundle.
     // Version 6 adds `questProgress.ignored`; v5 rows read as not ignored.
     // Version 7 adds `endingProgress`; v6 data is untouched.
+    // Version 8 adds `hideoutLevels`; v7 data is untouched.
     // Future versions add a `DatabaseUpgrade` callback from the constructor
     // (or a step in `_builtInUpgrade`) while bumping `schemaVersion`. The
     // runner in `migration_runner.dart` decides when an upgrade may run: it
@@ -186,7 +188,7 @@ class AppDatabase extends _$AppDatabase {
   /// v1 straight to the current schema), so the steps run in order inside the
   /// transaction drift already opened.
   DatabaseUpgrade? _builtInUpgrade(int from, int to) {
-    if (to > 7 || from < 1 || from >= to) {
+    if (to > 8 || from < 1 || from >= to) {
       return null;
     }
     return (migrator, fromVersion, toVersion) async {
@@ -207,6 +209,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (fromVersion < 7 && toVersion >= 7) {
         await _upgradeV6ToV7(migrator, fromVersion, 7);
+      }
+      if (fromVersion < 8 && toVersion >= 8) {
+        await _upgradeV7ToV8(migrator, fromVersion, 8);
       }
     };
   }
@@ -271,5 +276,16 @@ class AppDatabase extends _$AppDatabase {
   /// untouched and every v6 profile starts with an empty checklist.
   Future<void> _upgradeV6ToV7(Migrator migrator, int from, int to) async {
     await migrator.createTable(endingProgress);
+  }
+
+  /// Version 8: add the per-profile hideout built-level checklist.
+  ///
+  /// Only a new player-data table and its station lookup index are created. It
+  /// has no foreign key onto game data, so existing station rows, quest
+  /// progress, ending rows and sync bookkeeping are untouched; every v7
+  /// profile starts with no built level.
+  Future<void> _upgradeV7ToV8(Migrator migrator, int from, int to) async {
+    await migrator.createTable(hideoutLevels);
+    await migrator.create(hideoutLevelsStation);
   }
 }
