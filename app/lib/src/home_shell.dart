@@ -50,6 +50,8 @@ class HomeShell extends StatefulWidget {
     this.maps,
     this.mapTaskZones,
     this.mapQuestStates,
+    this.hideout,
+    this.hideoutRequirements,
     this.activeProfileId,
     this.profileServices,
     this.endings,
@@ -78,6 +80,13 @@ class HomeShell extends StatefulWidget {
   /// the session did not provide them.
   final MapRepository? maps;
   final MapTaskZoneRepository? mapTaskZones;
+
+  /// Hideout stations, built-level progress and the items-needed aggregation.
+  ///
+  /// Both are optional so shell tests can build without SQLite; the Hideout
+  /// tab is omitted until both are supplied.
+  final HideoutRepository? hideout;
+  final RequirementSummaryRepository? hideoutRequirements;
 
   /// Overrides the per-task state source the map pins filter on.
   ///
@@ -160,6 +169,8 @@ class _HomeShellState extends State<HomeShell> {
     _HomeTab.items,
     _HomeTab.quests,
     _HomeTab.maps,
+    if (widget.hideout != null && widget.hideoutRequirements != null)
+      _HomeTab.hideout,
     if (widget.endings != null && widget.endingProgress != null)
       _HomeTab.endings,
     if (widget.profileServices != null) _HomeTab.profiles,
@@ -238,6 +249,11 @@ class _HomeShellState extends State<HomeShell> {
           key: Key('home-maps-tab-$_profileRevision'),
           child: _buildMapsTab(),
         ),
+        if (widget.hideout != null && widget.hideoutRequirements != null)
+          KeyedSubtree(
+            key: Key('home-hideout-tab-$_profileRevision'),
+            child: _buildHideoutTab(),
+          ),
         if (widget.endings != null && widget.endingProgress != null)
           KeyedSubtree(
             key: Key('home-endings-tab-$_profileRevision'),
@@ -289,6 +305,16 @@ class _HomeShellState extends State<HomeShell> {
                               key: Key('home-rail-maps-label'),
                             ),
                           ),
+                          if (widget.hideout != null &&
+                              widget.hideoutRequirements != null)
+                            const NavigationRailDestination(
+                              icon: Icon(Icons.home_work_outlined),
+                              selectedIcon: Icon(Icons.home_work),
+                              label: Text(
+                                'Hideout',
+                                key: Key('home-rail-hideout-label'),
+                              ),
+                            ),
                           if (widget.endings != null &&
                               widget.endingProgress != null)
                             const NavigationRailDestination(
@@ -344,6 +370,14 @@ class _HomeShellState extends State<HomeShell> {
                   selectedIcon: Icon(Icons.map),
                   label: 'Maps',
                 ),
+                if (widget.hideout != null &&
+                    widget.hideoutRequirements != null)
+                  const NavigationDestination(
+                    key: Key('home-bar-hideout'),
+                    icon: Icon(Icons.home_work_outlined),
+                    selectedIcon: Icon(Icons.home_work),
+                    label: 'Hideout',
+                  ),
                 if (widget.endings != null && widget.endingProgress != null)
                   const NavigationDestination(
                     key: Key('home-bar-endings'),
@@ -483,6 +517,15 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
+  Widget _buildHideoutTab() {
+    return HideoutScreen(
+      repository: widget.hideout!,
+      requirements: widget.hideoutRequirements!,
+      profileId: _activeProfileId,
+      onOpenItem: _openItem,
+    );
+  }
+
   Widget _buildEndingsTab() {
     return EndingsScreen(
       repository: widget.endings!,
@@ -515,6 +558,7 @@ enum _HomeTab {
   items('Items'),
   quests('Quests'),
   maps('Maps'),
+  hideout('Hideout'),
   endings('Endings'),
   profiles('Profiles');
 
