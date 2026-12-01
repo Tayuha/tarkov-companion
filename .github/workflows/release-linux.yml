@@ -180,6 +180,13 @@ jobs:
             release/*.deb
             release/SHA256SUMS
 
+      - name: Refresh release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release edit "$TAG" --notes-file release/RELEASE_NOTES.md
+
       - name: Summary
         run: |
           echo "published release ${{ github.ref_name }} (unsigned); verify SHA256SUMS" \
