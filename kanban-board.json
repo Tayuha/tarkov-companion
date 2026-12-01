@@ -2284,16 +2284,17 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 11,
+      "categoryID": "inprogress",
+      "position": 0,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "Next: use QuestWorkspace.locationPanelBuilder to embed the map plot for the selected quest zones.",
+      "notes": "Quest map panel + per-objective Map button that switches tabs and centers on the zone. Session ses_dcc503b01fferVGRQcsbcrfNbk.",
       "createdAt": 1795987735050,
-      "updatedAt": 1795989109266,
-      "archived": false
+      "updatedAt": 1796163498825,
+      "archived": false,
+      "sessionID": "ses_dcc503b01fferVGRQcsbcrfNbk"
     },
     {
       "id": "task_qm_2_8",
