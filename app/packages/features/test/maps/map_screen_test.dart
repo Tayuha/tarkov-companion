@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarkov_companion_data/tarkov_companion_data.dart';
@@ -5,6 +7,68 @@ import 'package:tarkov_companion_features/tarkov_companion_features.dart';
 
 import '../support/map_screen_fixture.dart';
 import '../theme/support/load_fonts.dart';
+
+const _focusOtherMap = 'map-focus-other';
+const _focusOtherTask = 'task-focus-other';
+const _focusOtherObjective = 'objective-focus-other';
+const _focusOtherZone = 'zone-focus-other';
+
+/// Adds a second map with one task zone, so a focus request has to switch maps.
+Future<void> _seedFocusMap(AppDatabase database) async {
+  await database.customStatement(
+    'INSERT INTO maps (id, name, normalizedName, payload) VALUES (?, ?, ?, ?)',
+    [
+      _focusOtherMap,
+      'Focus Other',
+      'zz-focus-other',
+      jsonEncode({
+        'kind': 'map',
+        'coordinateToCardinalRotation': 0,
+        'extracts': [
+          {
+            'id': 'focus-extract',
+            'name': 'Focus Gate',
+            'position': {'x': 100, 'y': 0, 'z': 100},
+          },
+        ],
+      }),
+    ],
+  );
+  await database.customStatement(
+    'INSERT INTO tasks (id, name, mapId, minPlayerLevel, payload) '
+    'VALUES (?, ?, ?, ?, ?)',
+    [
+      _focusOtherTask,
+      'Focus Other Quest',
+      _focusOtherMap,
+      1,
+      jsonEncode({'normalizedName': 'focus-other-quest'}),
+    ],
+  );
+  await database.customStatement(
+    'INSERT INTO taskObjectives (id, taskId, type, description, payload) '
+    'VALUES (?, ?, ?, ?, ?)',
+    [
+      _focusOtherObjective,
+      _focusOtherTask,
+      'visit',
+      'Visit the other map',
+      jsonEncode({
+        'id': _focusOtherObjective,
+        'type': 'visit',
+        'description': 'Visit the other map',
+        'zones': [
+          {
+            'id': _focusOtherZone,
+            'mapId': _focusOtherMap,
+            'position': {'x': 100, 'y': 0, 'z': 100},
+            'outline': <Object?>[],
+          },
+        ],
+      }),
+    ],
+  );
+}
 
 void main() {
   late AppDatabase database;
@@ -29,6 +93,7 @@ void main() {
     String? initialMapId = mapFixtureCustoms,
     Size size = const Size(1440, 900),
     ValueChanged<String>? onOpenQuest,
+    MapFocusRequest? focus,
   }) async {
     await tester.binding.setSurfaceSize(size);
     tester.view.devicePixelRatio = 1.0;
@@ -46,6 +111,7 @@ void main() {
             questStates: mapFixtureStates,
             onOpenQuest: onOpenQuest,
             initialMapId: initialMapId,
+            focus: focus,
           ),
         ),
       ),
@@ -233,6 +299,119 @@ void main() {
     expect(opened, mapQuestActive);
   });
 
+  testWidgets('a focus request selects the pin and centres it', (tester) async {
+    await pumpMap(
+      tester,
+      focus: const MapFocusRequest(
+        mapId: mapFixtureCustoms,
+        taskId: mapQuestActive,
+        objectiveId: 'active-visit',
+        nonce: 1,
+      ),
+    );
+
+    final widget = plot(tester);
+    final pin = widget.pins.firstWhere(
+      (candidate) =>
+          candidate.zone.taskId == mapQuestActive &&
+          candidate.zone.objectiveId == 'active-visit',
+    );
+    expect(widget.selectedPinId, pin.id);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('map-title'))).data,
+      'Fixture Customs',
+    );
+    expect(widget.controller.scale, greaterThan(widget.controller.fitScale));
+    final centre = Offset(
+      widget.controller.viewport.width / 2,
+      widget.controller.viewport.height / 2,
+    );
+    expect(
+      (widget.controller.worldToScreen(pin.zone.bounds.center) - centre)
+          .distance,
+      lessThan(1),
+    );
+  });
+
+  testWidgets('a focus request switches maps before selecting the pin', (
+    tester,
+  ) async {
+    await _seedFocusMap(database);
+    final focus = ValueNotifier<MapFocusRequest?>(null);
+    addTearDown(focus.dispose);
+
+    await tester.binding.setSurfaceSize(const Size(1440, 900));
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.binding.setSurfaceSize(null);
+      tester.view.reset();
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(
+          body: ValueListenableBuilder<MapFocusRequest?>(
+            valueListenable: focus,
+            builder: (context, request, _) => MapScreen(
+              maps: maps,
+              taskZones: taskZones,
+              questStates: mapFixtureStates,
+              initialMapId: mapFixtureCustoms,
+              focus: request,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(const Key('map-title'))).data,
+      'Fixture Customs',
+    );
+
+    focus.value = const MapFocusRequest(
+      mapId: _focusOtherMap,
+      taskId: _focusOtherTask,
+      objectiveId: _focusOtherObjective,
+      nonce: 1,
+    );
+    await tester.pumpAndSettle();
+
+    final widget = plot(tester);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('map-title'))).data,
+      'Focus Other',
+    );
+    final pin = widget.pins.singleWhere(
+      (candidate) => candidate.zone.zoneId == _focusOtherZone,
+    );
+    expect(widget.selectedPinId, pin.id);
+    expect(widget.controller.visibleBounds.contains(pin.zone.position), isTrue);
+
+    // The normal filters still work and clear the focused pin.
+    await tester.tap(find.byKey(const Key('map-task-state-completed')));
+    await tester.pumpAndSettle();
+    expect(plot(tester).selectedPinId, isNull);
+  });
+
+  testWidgets('an unknown focus is ignored', (tester) async {
+    await pumpMap(
+      tester,
+      focus: const MapFocusRequest(
+        mapId: 'missing-map',
+        taskId: 'missing-task',
+        objectiveId: 'missing-objective',
+        nonce: 1,
+      ),
+    );
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('map-title'))).data,
+      'Fixture Customs',
+    );
+    expect(plot(tester).selectedPinId, isNull);
+  });
+
   testWidgets('an empty map shows the coordinate empty state', (tester) async {
     await pumpMap(tester, initialMapId: mapFixtureEmpty);
 
@@ -330,6 +509,47 @@ void main() {
 
       controller.zoomAt(const Offset(100, 100), 1000);
       expect(controller.scale, controller.fitScale * 14);
+    });
+
+    test('focus frames a zone with padding and clamps to the plot', () {
+      final controller = MapPlotController()
+        ..setBounds(const MapBounds(minX: 0, minZ: 0, maxX: 100, maxZ: 100))
+        ..updateViewport(const Size(400, 400));
+      const target = MapBounds(minX: 40, minZ: 40, maxX: 60, maxZ: 60);
+
+      controller.focus(target);
+
+      // 20 units + 35% padding on each edge fits 400 px; the zone is centred.
+      expect(controller.scale, closeTo(400 / 34, 1e-9));
+      final centre = Offset(
+        controller.viewport.width / 2,
+        controller.viewport.height / 2,
+      );
+      expect(
+        (controller.worldToScreen(target.center) - centre).distance,
+        lessThan(1e-9),
+      );
+
+      // A zone at the edge cannot move the map past its own bounds.
+      const edge = MapBounds(minX: 98, minZ: 98, maxX: 100, maxZ: 100);
+      controller.focus(edge);
+      expect(controller.visibleBounds.contains(edge.center), isTrue);
+      expect(controller.scale, greaterThanOrEqualTo(controller.fitScale));
+      expect(controller.scale, lessThanOrEqualTo(controller.maxScale));
+    });
+
+    test('focus ignores an empty target or an unready controller', () {
+      final controller = MapPlotController()
+        ..setBounds(const MapBounds(minX: 0, minZ: 0, maxX: 100, maxZ: 100));
+
+      controller.focus(const MapBounds(minX: 10, minZ: 10, maxX: 20, maxZ: 20));
+      expect(controller.scale, 1);
+
+      controller.updateViewport(const Size(200, 200));
+      final scale = controller.scale;
+      controller.focus(MapBounds.empty);
+      expect(controller.scale, scale);
+      expect(controller.pan, Offset.zero);
     });
 
     test('empty bounds are not ready and keep the identity transform', () {

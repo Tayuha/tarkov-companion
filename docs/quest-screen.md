@@ -48,10 +48,15 @@ reset action changes their filter.
 `QuestWorkspace` takes the same `QuestRepository` and optional `profileId` as the
 list, plus a `CatalogRepository` for the detail pane, `pageSize`,
 `searchDebounce`, `traderOptions`, `mapOptions`, `upstreamCheck`,
-`initialQuestId`, an `onQuestSelected` fallback and an optional
-`locationPanelBuilder`. The builder is the map workstream's seam
+`initialQuestId`, an `onQuestSelected` fallback, an `onShowOnMap` callback and
+an optional `locationPanelBuilder`. The builder is the map workstream's seam
 (`docs/quest-detail.md`): the workspace passes its widget to
-`QuestDetailView.locationPanel`.
+`QuestDetailView.locationPanel`. `HomeShell` supplies a `QuestMapPanel` builder
+when the map and task-zone repositories are available, and forwards
+`onShowOnMap` to the embedded detail. The panel previews the selected quest's
+first mapped objective; the shell's action resolves the exact objective zone
+and switches to Maps with a focus request. In the narrow flow the shell pops the
+pushed detail first, then switches tabs; the embedded workspace never pushes.
 
 ## Composition
 

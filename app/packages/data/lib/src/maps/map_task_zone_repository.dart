@@ -46,16 +46,71 @@ final class MapTaskZoneRepository {
       return MapTaskZoneResult.empty;
     }
 
-    final rows = await _database
+    final rows = await _taskObjectiveRows();
+    return _collect(rows, mapId: mapId, states: states);
+  }
+
+  /// Every zone of [taskId], across every map.
+  ///
+  /// The quest detail location panel needs the whole set before it can choose
+  /// the first zone's map, so unlike [forMap] this does not filter by map. The
+  /// joins and counters are otherwise identical: zones without a `mapId` are
+  /// counted in [MapTaskZoneResult.skippedWithoutMapId], and a task id that is
+  /// not in the applied dataset returns [MapTaskZoneResult.empty].
+  ///
+  /// A quest with zones on several maps returns them all; callers that draw one
+  /// map (the detail panel) keep the zones whose [MapTaskZone.mapId] matches
+  /// the map they selected.
+  Future<MapTaskZoneResult> forTask(
+    String taskId, {
+    Map<String, MapTaskQuestState> states = const {},
+  }) async {
+    if (taskId.isEmpty) {
+      return MapTaskZoneResult.empty;
+    }
+    final exists = await _database
         .customSelect(
-          'SELECT t.id AS taskId, t.name AS taskName, t.traderId, '
-          't.minPlayerLevel, o.id AS objectiveId, o.type AS objectiveType, '
-          'o.description AS objectiveDescription, o.payload AS payload '
-          'FROM taskObjectives o JOIN tasks t ON t.id = o.taskId '
-          'ORDER BY t.name, o.id, o.rowid',
+          'SELECT 1 FROM tasks WHERE id = ? LIMIT 1',
+          variables: [Variable<String>(taskId)],
+          readsFrom: {_database.tasks},
+        )
+        .getSingleOrNull();
+    if (exists == null) {
+      return MapTaskZoneResult.empty;
+    }
+
+    final rows = await _taskObjectiveRows(taskId: taskId);
+    return _collect(rows, mapId: null, states: states);
+  }
+
+  Future<List<QueryRow>> _taskObjectiveRows({String? taskId}) {
+    return _database
+        .customSelect(
+          taskId == null
+              ? 'SELECT t.id AS taskId, t.name AS taskName, t.traderId, '
+                    't.minPlayerLevel, o.id AS objectiveId, '
+                    'o.type AS objectiveType, o.description AS '
+                    'objectiveDescription, o.payload AS payload '
+                    'FROM taskObjectives o JOIN tasks t ON t.id = o.taskId '
+                    'ORDER BY t.name, o.id, o.rowid'
+              : 'SELECT t.id AS taskId, t.name AS taskName, t.traderId, '
+                    't.minPlayerLevel, o.id AS objectiveId, '
+                    'o.type AS objectiveType, o.description AS '
+                    'objectiveDescription, o.payload AS payload '
+                    'FROM taskObjectives o JOIN tasks t ON t.id = o.taskId '
+                    'WHERE t.id = ? '
+                    'ORDER BY t.name, o.id, o.rowid',
+          variables: taskId == null ? const [] : [Variable<String>(taskId)],
           readsFrom: {_database.taskObjectives, _database.tasks},
         )
         .get();
+  }
+
+  Future<MapTaskZoneResult> _collect(
+    List<QueryRow> rows, {
+    required String? mapId,
+    required Map<String, MapTaskQuestState> states,
+  }) async {
     final traderNames = await _traderNames();
 
     final zones = <MapTaskZone>[];
@@ -91,7 +146,7 @@ final class MapTaskZoneRepository {
           withoutMapId++;
           continue;
         }
-        if (zoneMapId != mapId) {
+        if (mapId != null && zoneMapId != mapId) {
           otherMap++;
           continue;
         }

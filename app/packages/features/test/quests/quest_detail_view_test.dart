@@ -30,6 +30,7 @@ void main() {
     Widget? locationPanel,
     bool showChain = false,
     ValueChanged<String>? onQuestSelected,
+    void Function(String questId, String objectiveId)? onShowOnMap,
     Size size = const Size(1152, 2200),
   }) async {
     await tester.binding.setSurfaceSize(size);
@@ -50,6 +51,7 @@ void main() {
             showChain: showChain,
             locationPanel: locationPanel,
             onQuestSelected: onQuestSelected,
+            onShowOnMap: onShowOnMap,
           ),
         ),
       ),
@@ -125,6 +127,45 @@ void main() {
 
     expect(selected, [wsShootout]);
     expect(find.byType(QuestDetailScreen), findsNothing);
+  });
+
+  testWidgets('an objective map action reports the quest and objective', (
+    tester,
+  ) async {
+    final calls = <(String, String)>[];
+    await pumpView(
+      tester,
+      questId: wsChecking,
+      onShowOnMap: (questId, objectiveId) => calls.add((questId, objectiveId)),
+    );
+
+    final button = find.byKey(
+      ValueKey('quest-objective-map-$wsObjectiveConvoy'),
+    );
+    expect(button, findsOneWidget);
+    // An item objective has no zone and no map action.
+    expect(
+      find.byKey(ValueKey('quest-objective-map-$wsObjectiveManifest')),
+      findsNothing,
+    );
+
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(calls, [(wsChecking, wsObjectiveConvoy)]);
+  });
+
+  testWidgets('the objective map action is omitted without a callback', (
+    tester,
+  ) async {
+    await pumpView(tester, questId: wsChecking);
+
+    expect(
+      find.byKey(ValueKey('quest-objective-map-$wsObjectiveConvoy')),
+      findsNothing,
+    );
   });
 
   testWidgets('the chain is omitted when there is no neighbour', (

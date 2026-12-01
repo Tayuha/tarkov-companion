@@ -179,6 +179,12 @@ task's name, trader and minimum level. Trader display names come from the local
 - Quest state is passed in by the caller as `Map<String, MapTaskQuestState>`.
   The reader never derives availability and never imports the quest screen.
 
+`forTask(taskId, states:)` returns the same records for one task across every
+map. It applies the same joins, sorting and counters, except that zones on other
+maps are returned instead of counted in `skippedOtherMap`. This is the read the
+quest detail location panel uses before it chooses the first zone's map. An
+unknown or blank task id returns `MapTaskZoneResult.empty`.
+
 ## Layer groups
 
 The filter panel groups markers into **Loot**, **Enemies** and **Locations**,
@@ -226,6 +232,35 @@ Filters:
 
 Task-pin filters and marker-layer filters are independent. Pins are drawn over
 the basemap and remain hit-testable while tiles are still loading or missing.
+
+## Quest focus
+
+`MapScreen` accepts an optional `MapFocusRequest(mapId, taskId, objectiveId,
+nonce)`. The shell creates it when a quest objective's map action is pressed.
+The screen selects the requested map when it is not current, waits for that
+map's zones, selects the pin whose task and objective match, and frames the
+zone with `MapPlotController.focus`. The focus method fits the zone bounds with
+35% padding, applies the same zoom-to-fit floor and 14× ceiling as the wheel,
+and clamps the pan so the configured bounds still cover the viewport.
+
+- A zone at the edge of the map cannot be centred; it is shown as close to the
+  centre as the clamp allows.
+- A focused pin is drawn even when the active filters exclude its state, so the
+  action never lands on an empty plot. Any later filter change clears the
+  selection, and **Reset** clears the focused pin.
+- `nonce` makes a repeated request for the same objective focus again. The
+  screen records the last applied nonce, so a rebuild does not steal the
+  viewport back from a pan or zoom.
+- An unknown map id or objective is ignored: the screen keeps its current map
+  and selection instead of failing the navigation.
+
+The quest detail panel (`QuestMapPanel`) uses the same plot at 260 px. It reads
+`forTask`, chooses the first zone's map and plots only that quest's pins on that
+map. A quest with no zones shows the compact **No mapped objectives** note. A
+quest whose zones span several maps previews the first map only; **Open in map**
+sends the exact objective to the full Maps tab, where all of its maps remain
+available. The panel uses the supplied `MapBasemap` or loads the bundled
+configuration once and disposes it with the widget.
 
 ## Plot interaction and states
 

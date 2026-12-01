@@ -40,6 +40,7 @@ class QuestWorkspace extends StatefulWidget {
     required this.catalog,
     this.profileId,
     this.onQuestSelected,
+    this.onShowOnMap,
     this.upstreamCheck,
     this.imageCache,
     this.priceHistory,
@@ -76,6 +77,10 @@ class QuestWorkspace extends StatefulWidget {
   /// The shell owns the pushed detail route. It is never called in the split
   /// layout, where selection stays in this widget.
   final ValueChanged<String>? onQuestSelected;
+
+  /// Called by an embedded objective's map action. The shell owns resolution
+  /// and tab switching; the workspace only forwards it to the detail.
+  final void Function(String questId, String objectiveId)? onShowOnMap;
 
   final UpstreamCheck? upstreamCheck;
 
@@ -541,6 +546,7 @@ class _QuestWorkspaceState extends State<QuestWorkspace> {
       showChain: true,
       onQuestSelected: _selectQuest,
       onProgressChanged: _onProgressChanged,
+      onShowOnMap: widget.onShowOnMap,
       imageCache: widget.imageCache,
       priceHistory: widget.priceHistory,
       locationPanel: widget.locationPanelBuilder?.call(questId),

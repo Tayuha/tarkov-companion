@@ -69,6 +69,7 @@ class QuestDetailScreen extends StatefulWidget {
     this.upstreamCheck,
     this.externalLinkLauncher,
     this.onProgressChanged,
+    this.onShowOnMap,
     this.imageCache,
     this.priceHistory,
   });
@@ -99,6 +100,10 @@ class QuestDetailScreen extends StatefulWidget {
   /// Called after a successful progress write (state, objective count, revert
   /// or ignore) so an embedding workspace can reload its list and counts.
   final VoidCallback? onProgressChanged;
+
+  /// Called when an objective's map action is pressed. The shell resolves the
+  /// objective's zone and switches to the Maps tab.
+  final void Function(String questId, String objectiveId)? onShowOnMap;
 
   /// Shared item-artwork cache for item links opened from this detail.
   final ItemImageCache? imageCache;
@@ -139,6 +144,7 @@ class _QuestDetailScreenState extends State<QuestDetailScreen> {
           upstreamCheck: widget.upstreamCheck,
           externalLinkLauncher: widget.externalLinkLauncher,
           onProgressChanged: widget.onProgressChanged,
+          onShowOnMap: widget.onShowOnMap,
           imageCache: widget.imageCache,
           priceHistory: widget.priceHistory,
           onTitleChanged: (title) {
@@ -182,6 +188,7 @@ class QuestDetailView extends StatefulWidget {
     this.onQuestSelected,
     this.onTitleChanged,
     this.onProgressChanged,
+    this.onShowOnMap,
     this.showChain = false,
     this.externalLinkLauncher,
     this.imageCache,
@@ -208,6 +215,10 @@ class QuestDetailView extends StatefulWidget {
   /// Called after a successful progress write so the workspace reloads its
   /// list and strip counts.
   final VoidCallback? onProgressChanged;
+
+  /// Called when an objective's map action is pressed. When omitted the map
+  /// action is not rendered.
+  final void Function(String questId, String objectiveId)? onShowOnMap;
 
   /// Optional location panel supplied by the map workstream.
   final Widget? locationPanel;
@@ -680,6 +691,7 @@ class _QuestDetailViewState extends State<QuestDetailView> {
         onRevert: _revert,
         onToggleIgnored: _toggleIgnored,
         onObjectiveCount: _setObjectiveCount,
+        onShowOnMap: widget.onShowOnMap,
         externalLinkLauncher: widget.externalLinkLauncher,
       );
     } else {
@@ -759,6 +771,7 @@ class _DetailBody extends StatelessWidget {
     required this.onRevert,
     required this.onToggleIgnored,
     required this.onObjectiveCount,
+    this.onShowOnMap,
     this.externalLinkLauncher,
   });
 
@@ -786,6 +799,7 @@ class _DetailBody extends StatelessWidget {
   final VoidCallback onToggleIgnored;
   final void Function(QuestObjectiveProgress progress, int count)
   onObjectiveCount;
+  final void Function(String questId, String objectiveId)? onShowOnMap;
   final ExternalUrlLauncher? externalLinkLauncher;
 
   @override
@@ -828,6 +842,7 @@ class _DetailBody extends StatelessWidget {
         busy: busy,
         itemNames: itemNames,
         onChanged: onObjectiveCount,
+        onShowOnMap: onShowOnMap,
       ),
       ?items,
       ?notes,
@@ -1210,8 +1225,7 @@ class _Header extends StatelessWidget {
                   url: wikiLink,
                   label: wikiLink,
                   errorKey: const Key('quest-detail-wiki-link-error'),
-                  launcher:
-                      externalLinkLauncher ?? launchExternalUrlInBrowser,
+                  launcher: externalLinkLauncher ?? launchExternalUrlInBrowser,
                 ),
               ),
             ],
@@ -1295,6 +1309,7 @@ class _ObjectivesSection extends StatelessWidget {
     required this.busy,
     required this.itemNames,
     required this.onChanged,
+    this.onShowOnMap,
   });
 
   final QuestDetail detail;
@@ -1303,6 +1318,7 @@ class _ObjectivesSection extends StatelessWidget {
   final bool busy;
   final Map<String, String> itemNames;
   final void Function(QuestObjectiveProgress progress, int count) onChanged;
+  final void Function(String questId, String objectiveId)? onShowOnMap;
 
   List<QuestObjectiveProgress> get _progress {
     final current = status;
@@ -1364,6 +1380,9 @@ class _ObjectivesSection extends StatelessWidget {
                 itemNames: itemNames,
                 enabled: hasProfile && !busy,
                 onChanged: (count) => onChanged(entry, count),
+                onShowOnMap: onShowOnMap == null
+                    ? null
+                    : () => onShowOnMap!(detail.id, entry.objective.id),
               ),
           if (current != null) ...[
             SizedBox(height: tokens.spaceSm),
@@ -1389,12 +1408,14 @@ class _ObjectiveRow extends StatefulWidget {
     required this.itemNames,
     required this.enabled,
     required this.onChanged,
+    this.onShowOnMap,
   });
 
   final QuestObjectiveProgress progress;
   final Map<String, String> itemNames;
   final bool enabled;
   final ValueChanged<int> onChanged;
+  final VoidCallback? onShowOnMap;
 
   @override
   State<_ObjectiveRow> createState() => _ObjectiveRowState();
@@ -1500,6 +1521,15 @@ class _ObjectiveRowState extends State<_ObjectiveRow> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (widget.onShowOnMap != null &&
+                      _objectiveHasMapTarget(objective))
+                    IconButton(
+                      key: ValueKey('quest-objective-map-${objective.id}'),
+                      tooltip: 'Show on map',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: widget.onShowOnMap,
+                      icon: const Icon(Icons.map_outlined, size: 18),
+                    ),
                   IconButton(
                     key: ValueKey('quest-objective-decrement-${objective.id}'),
                     tooltip: 'Decrease objective count',
@@ -2580,6 +2610,24 @@ class _ErrorState extends StatelessWidget {
     );
   }
 }
+
+/// Objective types that carry a zone in the task bundle.
+///
+/// The detail view cannot read `taskObjectives.payload.zones` synchronously;
+/// the shell resolves the exact zone when the action runs. The button is
+/// therefore offered for every objective that can have a zone, and an
+/// objective with no zone is a no-op instead of a failed navigation.
+const _zoneObjectiveTypes = {
+  'visit',
+  'plantItem',
+  'plantQuestItem',
+  'mark',
+  'shoot',
+  'useItem',
+};
+
+bool _objectiveHasMapTarget(QuestObjective objective) =>
+    objective.mapIds.isNotEmpty || _zoneObjectiveTypes.contains(objective.type);
 
 String _humanizeType(String value) {
   if (value.isEmpty) {

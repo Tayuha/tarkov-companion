@@ -102,6 +102,58 @@ void main() {
     expect(plant.traderName, isNull);
   });
 
+  group('forTask', () {
+    test('returns the task zones on every map with the same joins', () async {
+      final result = await repository.forTask(
+        fixtureTaskVisit,
+        states: {fixtureTaskVisit: MapTaskQuestState.inProgress},
+      );
+
+      expect(result.length, 5);
+      expect(result.skippedWithoutMapId, 1);
+      expect(result.skippedOtherMap, 0);
+      expect(result.zones.map((zone) => zone.mapId).toSet(), {
+        fixtureMapCustoms,
+        fixtureMapOther,
+      });
+      expect(result.zones.map((zone) => zone.objectiveId).toSet(), {
+        'obj-visit',
+        'obj-mark',
+        'obj-shoot',
+        'obj-use',
+      });
+      final visit = result.zones.firstWhere(
+        (zone) =>
+            zone.objectiveId == 'obj-visit' && zone.zoneId == 'zone-visit',
+      );
+      expect(visit.taskName, 'Zone Quest Visit');
+      expect(visit.traderName, 'Prapor');
+      expect(visit.minPlayerLevel, 5);
+      expect(visit.state, MapTaskQuestState.inProgress);
+      // The other-map zone is returned too, not counted as skipped.
+      expect(
+        result.zones.any((zone) => zone.zoneId == 'zone-other-map'),
+        isTrue,
+      );
+    });
+
+    test('a task without zones returns an empty result', () async {
+      final result = await repository.forTask(fixtureTaskNoZones);
+
+      expect(result.isEmpty, isTrue);
+      expect(result.skippedWithoutMapId, 0);
+      expect(result.skippedOtherMap, 0);
+    });
+
+    test('an unknown task id returns an empty result', () async {
+      final result = await repository.forTask('missing-task');
+
+      expect(result.isEmpty, isTrue);
+      expect(result.skippedWithoutMapId, 0);
+      expect(result.skippedOtherMap, 0);
+    });
+  });
+
   test('unknown map id returns an empty result', () async {
     final result = await repository.forMap('missing-map');
 
