@@ -1,8 +1,8 @@
 name: Release (Linux)
 
 # Manual runs always build and upload the artifacts for verification. A version
-# tag additionally creates a *draft* GitHub Release; a maintainer inspects the
-# artifacts and publishes it by hand. Nothing is signed (see docs/release.md).
+# tag publishes a GitHub Release with the AppImage/.deb and checksums. Nothing is
+# signed (see docs/release.md).
 on:
   workflow_dispatch:
   push:
@@ -148,8 +148,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  # Only a version tag creates a release, and only as a draft. This keeps the
-  # manual approval gate: download, verify, launch, sync and browse first.
+  # Only a version tag publishes a release. The checksums stay attached so a
+  # downloader can verify the unsigned artifact.
   draft-release:
     name: Draft GitHub Release
     if: startsWith(github.ref, 'refs/tags/v')
@@ -172,7 +172,7 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: Tarkov Companion ${{ github.ref_name }}
           body_path: release/RELEASE_NOTES.md
-          draft: true
+          draft: false
           prerelease: false
           fail_on_unmatched_files: true
           files: |
@@ -182,5 +182,5 @@ jobs:
 
       - name: Summary
         run: |
-          echo "created draft release ${{ github.ref_name }} (unsigned); publish after manual approval" \
+          echo "published release ${{ github.ref_name }} (unsigned); verify SHA256SUMS" \
             >> "$GITHUB_STEP_SUMMARY"
