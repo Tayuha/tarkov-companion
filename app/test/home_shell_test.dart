@@ -130,6 +130,7 @@ void main() {
     EndingProgressRepository? endingProgress,
     HideoutRepository? hideout,
     RequirementSummaryRepository? hideoutRequirements,
+    ProfileServices? profileServices,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -154,6 +155,7 @@ void main() {
           endingProgress: endingProgress,
           hideout: hideout,
           hideoutRequirements: hideoutRequirements,
+          profileServices: profileServices,
         ),
       ),
     );
@@ -479,6 +481,31 @@ void main() {
     await tester.tap(find.byKey(const Key('home-rail-hideout-label')));
     await tester.pumpAndSettle();
 
+    expect(find.byType(HideoutScreen), findsOneWidget);
+  });
+
+  testWidgets('phones use the navigation drawer when there are six tabs', (
+    tester,
+  ) async {
+    await pumpShell(
+      tester,
+      size: const Size(390, 844),
+      hideout: HideoutRepository(database),
+      hideoutRequirements: RequirementSummaryRepository(database),
+      endings: endings,
+      endingProgress: endingProgress,
+      profileServices: ProfileServices(database),
+    );
+
+    expect(find.byKey(const Key('home-bottom-navigation')), findsNothing);
+    expect(tester.widget<Scaffold>(find.byType(Scaffold).first).drawer, isNotNull);
+
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-navigation-drawer')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('home-drawer-hideout')));
+    await tester.pumpAndSettle();
     expect(find.byType(HideoutScreen), findsOneWidget);
   });
 

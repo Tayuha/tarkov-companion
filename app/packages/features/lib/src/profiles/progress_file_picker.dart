@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 
 /// A save/open dialog seam for progress files.
@@ -32,11 +33,29 @@ final class PlatformProgressFilePicker implements ProgressFilePicker {
 
   @override
   Future<String?> chooseSavePath({required String suggestedName}) async {
-    final location = await getSaveLocation(
-      suggestedName: suggestedName,
-      acceptedTypeGroups: const <XTypeGroup>[_jsonFiles],
-    );
-    return location?.path;
+    try {
+      final location = await getSaveLocation(
+        suggestedName: suggestedName,
+        acceptedTypeGroups: const <XTypeGroup>[_jsonFiles],
+      );
+      return location?.path;
+    } on UnimplementedError {
+      // Android/iOS file_selector has no save dialog. Write into the app
+      // documents folder instead; the path is shown by the export flow.
+      return _sandboxSavePath(suggestedName);
+    } on Object {
+      if (!Platform.isAndroid && !Platform.isIOS) {
+        rethrow;
+      }
+      return _sandboxSavePath(suggestedName);
+    }
+  }
+
+  Future<String> _sandboxSavePath(String suggestedName) async {
+    final base = await getApplicationDocumentsDirectory();
+    final directory = Directory(p.join(base.path, 'exports'));
+    await directory.create(recursive: true);
+    return p.join(directory.path, suggestedName);
   }
 
   @override

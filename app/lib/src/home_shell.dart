@@ -237,6 +237,8 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= _railBreakpoint;
     final tabs = _tabs;
+    // Six destinations do not fit a phone bottom bar; use the drawer there.
+    final useDrawer = !wide && tabs.length > 5;
     final body = IndexedStack(
       index: tabs.indexOf(_tab),
       children: <Widget>[
@@ -269,6 +271,34 @@ class _HomeShellState extends State<HomeShell> {
 
     return Scaffold(
       appBar: AppBar(title: Text(_tab.label, key: const Key('home-tab-title'))),
+      drawer: useDrawer
+          ? NavigationDrawer(
+              key: const Key('home-navigation-drawer'),
+              selectedIndex: tabs.indexOf(_tab),
+              onDestinationSelected: _selectTab,
+              children: <Widget>[
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppTokens.of(context).spaceLg,
+                    AppTokens.of(context).spaceXl,
+                    AppTokens.of(context).spaceLg,
+                    AppTokens.of(context).spaceMd,
+                  ),
+                  child: Text(
+                    'TARKOV COMPANION',
+                    style: AppTokens.of(context).h2Style,
+                  ),
+                ),
+                for (final tab in tabs)
+                  NavigationDrawerDestination(
+                    key: Key('home-drawer-${tab.name}'),
+                    icon: Icon(_tabIcon(tab)),
+                    selectedIcon: Icon(_tabIcon(tab, selected: true)),
+                    label: Text(tab.label),
+                  ),
+              ],
+            )
+          : null,
       body: Column(
         children: <Widget>[
           Expanded(
@@ -345,7 +375,7 @@ class _HomeShellState extends State<HomeShell> {
           _buildFooter(),
         ],
       ),
-      bottomNavigationBar: wide
+      bottomNavigationBar: wide || useDrawer
           ? null
           : NavigationBar(
               key: const Key('home-bottom-navigation'),
@@ -402,6 +432,16 @@ class _HomeShellState extends State<HomeShell> {
   /// About is always present so the attribution and licence are reachable even
   /// from a session without update services. The sync strip is added when the
   /// session supplies a controller.
+  IconData _tabIcon(_HomeTab tab, {bool selected = false}) => switch (tab) {
+    _HomeTab.items => selected ? Icons.inventory_2 : Icons.inventory_2_outlined,
+    _HomeTab.quests => selected ? Icons.checklist : Icons.checklist_outlined,
+    _HomeTab.maps => selected ? Icons.map : Icons.map_outlined,
+    _HomeTab.hideout =>
+      selected ? Icons.home_work : Icons.home_work_outlined,
+    _HomeTab.endings => selected ? Icons.flag : Icons.flag_outlined,
+    _HomeTab.profiles => selected ? Icons.person : Icons.person_outline,
+  };
+
   Widget _buildFooter() {
     final updates = widget.updates;
     if (updates != null) {

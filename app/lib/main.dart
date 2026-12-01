@@ -21,8 +21,21 @@ import 'src/window_platform.dart';
 /// plain focus request) to the running process and exits before the database
 /// is opened. The primary process opens the database exactly once.
 Future<void> main(List<String> arguments) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final paths = await AppPaths.resolveForPlatform();
+
+  // Mobile has no CLI launch arguments, single-instance socket or GTK window
+  // surface. The shell itself is shared.
+  if (!Platform.isLinux) {
+    runApp(
+      TarkovCompanionApp(
+        openSession: () async => openAppSession(paths: paths),
+      ),
+    );
+    return;
+  }
+
   final launch = LaunchRequest.parse(arguments);
-  final paths = AppPaths.resolve();
   final instance = await SingleInstance.acquire(
     directory: paths.runtimeDirectory,
     message: InstanceMessage(itemId: launch.itemId),
@@ -33,7 +46,6 @@ Future<void> main(List<String> arguments) async {
     exit(0);
   }
 
-  WidgetsFlutterBinding.ensureInitialized();
   await _runPrimary(paths: paths, launch: launch, instance: instance);
 }
 
