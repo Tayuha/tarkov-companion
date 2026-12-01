@@ -37,5 +37,5 @@
 
 ## 5. Verification
 
-- [ ] 5.1 analyze, all tests, architecture, Linux build and
+- [x] 5.1 analyze, all tests, architecture, Linux build and
   `openspec validate hideout-and-prices --strict`

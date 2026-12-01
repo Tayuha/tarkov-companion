@@ -2799,14 +2799,14 @@
       "branch": "main",
       "baseBranch": "main",
       "categoryID": "done",
-      "position": 150,
+      "position": 160,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "Merged from feat-price-history c3c9a40. json.tarkov.dev allowlisted, 7-day source, cache/chart wired.",
+      "notes": "Merged from feat-hideout-planner 6dbcb65; shell wiring 9a73fe1/e947dee. Hideout tab + items-needed.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085759144,
+      "updatedAt": 1796087592150,
       "archived": false
     },
     {
@@ -2819,14 +2819,14 @@
       "branch": "main",
       "baseBranch": "main",
       "categoryID": "done",
-      "position": 150,
+      "position": 160,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "Merged from feat-price-history c3c9a40. json.tarkov.dev allowlisted, 7-day source, cache/chart wired.",
+      "notes": "Merged from feat-hideout-planner 6dbcb65; shell wiring 9a73fe1/e947dee. Hideout tab + items-needed.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085759144,
+      "updatedAt": 1796087592150,
       "archived": false
     },
     {
@@ -2839,14 +2839,14 @@
       "branch": "main",
       "baseBranch": "main",
       "categoryID": "done",
-      "position": 150,
+      "position": 160,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "Merged from feat-price-history c3c9a40. json.tarkov.dev allowlisted, 7-day source, cache/chart wired.",
+      "notes": "Merged from feat-hideout-planner 6dbcb65; shell wiring 9a73fe1/e947dee. Hideout tab + items-needed.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085759144,
+      "updatedAt": 1796087592150,
       "archived": false
     },
     {
@@ -2859,14 +2859,14 @@
       "branch": "main",
       "baseBranch": "main",
       "categoryID": "done",
-      "position": 150,
+      "position": 160,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "Merged from feat-price-history c3c9a40. json.tarkov.dev allowlisted, 7-day source, cache/chart wired.",
+      "notes": "Merged from feat-hideout-planner 6dbcb65; shell wiring 9a73fe1/e947dee. Hideout tab + items-needed.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085759144,
+      "updatedAt": 1796087592150,
       "archived": false
     },
     {
@@ -2878,17 +2878,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 160,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change hideout-and-prices.",
+      "notes": "Merged from feat-hideout-planner 6dbcb65; shell wiring 9a73fe1/e947dee. Hideout tab + items-needed.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085333489,
-      "archived": false,
-      "sessionID": "ses_dd0f90457ffdiM7kUrfcJ0tbkp"
+      "updatedAt": 1796087592150,
+      "archived": false
     },
     {
       "id": "task_hp_2_2",
@@ -2899,17 +2898,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 160,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change hideout-and-prices.",
+      "notes": "Merged from feat-hideout-planner 6dbcb65; shell wiring 9a73fe1/e947dee. Hideout tab + items-needed.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085333489,
-      "archived": false,
-      "sessionID": "ses_dd0f90457ffdiM7kUrfcJ0tbkp"
+      "updatedAt": 1796087592150,
+      "archived": false
     },
     {
       "id": "task_hp_2_3",
@@ -2920,17 +2918,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 160,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change hideout-and-prices.",
+      "notes": "Merged from feat-hideout-planner 6dbcb65; shell wiring 9a73fe1/e947dee. Hideout tab + items-needed.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085333489,
-      "archived": false,
-      "sessionID": "ses_dd0f90457ffdiM7kUrfcJ0tbkp"
+      "updatedAt": 1796087592150,
+      "archived": false
     },
     {
       "id": "task_hp_3_1",
@@ -2941,17 +2938,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 160,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change hideout-and-prices.",
+      "notes": "Merged from feat-hideout-planner 6dbcb65; shell wiring 9a73fe1/e947dee. Hideout tab + items-needed.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085333489,
-      "archived": false,
-      "sessionID": "ses_dd0f90457ffdiM7kUrfcJ0tbkp"
+      "updatedAt": 1796087592150,
+      "archived": false
     },
     {
       "id": "task_hp_3_2",
@@ -2962,17 +2958,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 160,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change hideout-and-prices.",
+      "notes": "Merged from feat-hideout-planner 6dbcb65; shell wiring 9a73fe1/e947dee. Hideout tab + items-needed.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085333489,
-      "archived": false,
-      "sessionID": "ses_dd0f90457ffdiM7kUrfcJ0tbkp"
+      "updatedAt": 1796087592150,
+      "archived": false
     },
     {
       "id": "task_hp_3_3",
@@ -2983,15 +2978,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 0,
+      "categoryID": "done",
+      "position": 160,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change hideout-and-prices.",
+      "notes": "Merged from feat-hideout-planner 6dbcb65; shell wiring 9a73fe1/e947dee. Hideout tab + items-needed.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085333489,
+      "updatedAt": 1796087592150,
       "archived": false
     },
     {
@@ -3003,15 +2998,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 0,
+      "categoryID": "done",
+      "position": 160,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change hideout-and-prices.",
+      "notes": "Merged from feat-hideout-planner 6dbcb65; shell wiring 9a73fe1/e947dee. Hideout tab + items-needed.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085333489,
+      "updatedAt": 1796087592150,
       "archived": false
     },
     {
@@ -3023,17 +3018,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 160,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change hideout-and-prices.",
+      "notes": "Merged from feat-hideout-planner 6dbcb65; shell wiring 9a73fe1/e947dee. Hideout tab + items-needed.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085333489,
-      "archived": false,
-      "sessionID": "ses_dd0f90457ffdiM7kUrfcJ0tbkp"
+      "updatedAt": 1796087592150,
+      "archived": false
     },
     {
       "id": "task_hp_4_2",
@@ -3044,17 +3038,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 160,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change hideout-and-prices.",
+      "notes": "Merged from feat-hideout-planner 6dbcb65; shell wiring 9a73fe1/e947dee. Hideout tab + items-needed.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085333489,
-      "archived": false,
-      "sessionID": "ses_dd0f90457ffdiM7kUrfcJ0tbkp"
+      "updatedAt": 1796087592150,
+      "archived": false
     },
     {
       "id": "task_hp_4_3",
@@ -3065,15 +3058,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 0,
+      "categoryID": "done",
+      "position": 160,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change hideout-and-prices.",
+      "notes": "Merged from feat-hideout-planner 6dbcb65; shell wiring 9a73fe1/e947dee. Hideout tab + items-needed.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085333489,
+      "updatedAt": 1796087592150,
       "archived": false
     },
     {
@@ -3085,15 +3078,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 0,
+      "categoryID": "done",
+      "position": 160,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change hideout-and-prices.",
+      "notes": "Merged from feat-hideout-planner 6dbcb65; shell wiring 9a73fe1/e947dee. Hideout tab + items-needed.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085333489,
+      "updatedAt": 1796087592150,
       "archived": false
     }
   ],
