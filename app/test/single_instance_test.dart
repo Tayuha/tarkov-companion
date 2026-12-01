@@ -4,6 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tarkov_companion/src/single_instance.dart';
 
 void main() {
+  // SingleInstance uses an AF_UNIX socket and /proc liveness checks, both
+  // Linux-only. The Windows compatibility job must not run these tests.
+  if (!Platform.isLinux) {
+    return;
+  }
+
   late Directory directory;
 
   setUp(() async {
