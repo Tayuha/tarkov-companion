@@ -2798,17 +2798,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 150,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change hideout-and-prices.",
+      "notes": "Merged from feat-price-history c3c9a40. json.tarkov.dev allowlisted, 7-day source, cache/chart wired.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085333489,
-      "archived": false,
-      "sessionID": "ses_dd0f90457ffejvO97K0sDHHSRZ"
+      "updatedAt": 1796085759144,
+      "archived": false
     },
     {
       "id": "task_hp_1_2",
@@ -2819,17 +2818,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 150,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change hideout-and-prices.",
+      "notes": "Merged from feat-price-history c3c9a40. json.tarkov.dev allowlisted, 7-day source, cache/chart wired.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085333489,
-      "archived": false,
-      "sessionID": "ses_dd0f90457ffejvO97K0sDHHSRZ"
+      "updatedAt": 1796085759144,
+      "archived": false
     },
     {
       "id": "task_hp_1_3",
@@ -2840,17 +2838,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "inprogress",
-      "position": 0,
+      "categoryID": "done",
+      "position": 150,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change hideout-and-prices.",
+      "notes": "Merged from feat-price-history c3c9a40. json.tarkov.dev allowlisted, 7-day source, cache/chart wired.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085333489,
-      "archived": false,
-      "sessionID": "ses_dd0f90457ffejvO97K0sDHHSRZ"
+      "updatedAt": 1796085759144,
+      "archived": false
     },
     {
       "id": "task_hp_1_4",
@@ -2861,15 +2858,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 0,
+      "categoryID": "done",
+      "position": 150,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "OpenSpec change hideout-and-prices.",
+      "notes": "Merged from feat-price-history c3c9a40. json.tarkov.dev allowlisted, 7-day source, cache/chart wired.",
       "createdAt": 1796085333489,
-      "updatedAt": 1796085333489,
+      "updatedAt": 1796085759144,
       "archived": false
     },
     {
