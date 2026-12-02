@@ -109,7 +109,9 @@ paginate.
 
 After a status, objective, revert or ignore write in the embedded detail, the
 workspace reloads the visible list and both strip counts without losing the
-search text, filters, selection or scroll position.
+search text, filters, selection or scroll position. A write in a **pushed**
+detail route bumps a shell reload token, so the same refresh happens when the
+route is popped.
 
 ## Unavailable upstream panel
 
@@ -169,6 +171,11 @@ profile is active.
 * Every active filter appears as a removable `AppChip` token. Removing a token
   changes only that filter. The `Reset` action clears every filter and the
   search field.
+* On a phone-sized list column (under 500 px) the requirement chips, dropdowns,
+  state chips and the Available ordering row collapse behind a **Filters** button
+  showing the active-filter count. The segment and search stay visible; the
+  filters are expanded by default on wider layouts and on the wide workspace's
+  580 px column.
 * Changing any filter resets pagination to offset 0.
 
 ## Progress state and badges

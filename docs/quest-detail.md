@@ -68,6 +68,12 @@ panel, an empty reward block has no Rewards panel, and a quest with no unlocks
 has no Unlocks panel. The derived requirement/objective summaries are not
 placeholders for missing fields.
 
+The objective checkbox is a one-tap completion control: tapping an unsatisfied
+objective records the required count, and tapping a satisfied one clears it to
+zero. The stepper remains for partial counts. The checkbox has its own key
+(`quest-objective-toggle-<objectiveId>`) and tooltip, and stays before the count
+controls in keyboard order.
+
 The objective map action is inserted before the count controls, so the row's
 layout and keyboard order are unchanged. The detail cannot read objective zones
 synchronously, so the action is offered for objectives that can carry one

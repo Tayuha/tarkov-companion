@@ -74,6 +74,10 @@ levels are stored; there is no `built = false` state to keep in sync. The statio
 and level ids deliberately have no foreign key onto game data, so a dataset
 refresh cannot delete progress.
 
+On narrow layouts the station cards expand their detail inline. Tapping the
+already-selected card again clears the selection and collapses the detail; the
+built-level progress is kept.
+
 A level is:
 
 * **built** — a row exists for `(profile, station, level)`;
