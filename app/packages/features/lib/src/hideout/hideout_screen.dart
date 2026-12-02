@@ -155,6 +155,12 @@ class _HideoutScreenState extends State<HideoutScreen> {
 
   void _selectStation(HideoutStationProgress station) {
     setState(() {
+      if (_selectedStationId == station.station.id) {
+        // Second tap on the open station collapses it on narrow layouts.
+        _selectedStationId = null;
+        _selectedLevel = null;
+        return;
+      }
       _selectedStationId = station.station.id;
       _selectedLevel = _levelOrDefault(station, null);
     });
@@ -372,6 +378,7 @@ class _HideoutScreenState extends State<HideoutScreen> {
     }
 
     final tokens = AppTokens.of(context);
+    final narrowSelectedId = _selectedStationId;
     return SingleChildScrollView(
       padding: EdgeInsets.all(tokens.spaceLg),
       child: Column(
@@ -380,11 +387,11 @@ class _HideoutScreenState extends State<HideoutScreen> {
           for (final station in snapshot.stations) ...[
             _StationCard(
               station: station,
-              selected: station.station.id == selected.station.id,
+              selected: station.station.id == narrowSelectedId,
               onTap: () => _selectStation(station),
             ),
             SizedBox(height: tokens.spaceMd),
-            if (station.station.id == selected.station.id) ...[
+            if (station.station.id == narrowSelectedId) ...[
               _StationDetail(
                 station: station,
                 selectedLevel: level,

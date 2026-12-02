@@ -396,6 +396,22 @@ void main() {
     expect(find.byKey(const Key('quest-load-more')), findsNothing);
   });
 
+  testWidgets('narrow filters collapse behind a toggle', (tester) async {
+    await pumpQuests(tester, size: const Size(390, 844));
+
+    expect(find.byKey(const Key('quest-filter-kappa')), findsNothing);
+    expect(find.byKey(const Key('quest-filters-toggle')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('quest-filters-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('quest-filter-kappa')), findsOneWidget);
+    expect(find.text('HIDE FILTERS'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('quest-filters-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('quest-filter-kappa')), findsNothing);
+  });
+
   testWidgets('tapping a row reports the quest id', (tester) async {
     await pumpQuests(tester);
 

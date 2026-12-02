@@ -1470,9 +1470,20 @@ class _ObjectiveRowState extends State<_ObjectiveRow> {
     final textBlock = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: EdgeInsets.only(top: tokens.spaceXs / 2),
-          child: Icon(
+        IconButton(
+          key: ValueKey('quest-objective-toggle-${objective.id}'),
+          tooltip: progress.satisfied
+              ? 'Clear objective'
+              : 'Complete objective',
+          visualDensity: VisualDensity.compact,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+          onPressed: widget.enabled && required > 0
+              ? () => widget.onChanged(
+                  progress.satisfied ? 0 : required,
+                )
+              : null,
+          icon: Icon(
             progress.satisfied
                 ? Icons.check_box
                 : Icons.check_box_outline_blank,

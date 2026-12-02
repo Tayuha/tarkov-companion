@@ -209,6 +209,16 @@ void main() {
     expect(card.dx, detail.dx);
     expect(card.dy, lessThan(detail.dy));
     expect(detailName(tester), 'Heating');
+
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('hideout-station-$_heating')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('hideout-station-$_heating')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('hideout-detail')), findsNothing);
   });
 
   testWidgets('items needed filters and links to item detail', (tester) async {

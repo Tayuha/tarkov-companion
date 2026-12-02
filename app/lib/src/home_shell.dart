@@ -164,6 +164,7 @@ class _HomeShellState extends State<HomeShell> {
   /// The map focus the Maps tab should apply, and the nonce that makes a
   /// repeated request for the same objective re-apply.
   MapFocusRequest? _mapFocus;
+  int _questReloadToken = 0;
   int _focusNonce = 0;
 
   /// Bumped on every profile change so the mounted Quests tab re-derives
@@ -515,6 +516,7 @@ class _HomeShellState extends State<HomeShell> {
       profileId: _activeProfileId,
       onQuestSelected: widget.onQuestSelected ?? _openQuest,
       onShowOnMap: taskZones == null ? null : _showOnMap,
+      externalReloadToken: _questReloadToken,
       locationPanelBuilder: (maps == null || taskZones == null)
           ? null
           : (questId) => QuestMapPanel(
@@ -684,6 +686,8 @@ class _HomeShellState extends State<HomeShell> {
           upstreamCheck: widget.upstreamCheck,
           onShowOnMap: widget.mapTaskZones == null ? null : _showOnMap,
           priceHistory: widget.priceHistory,
+          onProgressChanged: () =>
+              setState(() => _questReloadToken++),
           locationPanel:
               (widget.maps == null || widget.mapTaskZones == null)
               ? null

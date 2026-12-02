@@ -205,6 +205,27 @@ void main() {
     expect(availabilityBadge('COMPLETED'), findsNothing);
   });
 
+  testWidgets('the objective checkbox completes and clears the count', (
+    tester,
+  ) async {
+    await pumpDetail(tester, questId: qdCountQuest);
+
+    expect(fieldText(tester, qdObjectiveCountA), '0');
+    await tapVisible(
+      tester,
+      find.byKey(ValueKey('quest-objective-toggle-$qdObjectiveCountA')),
+    );
+    expect(fieldText(tester, qdObjectiveCountA), '3');
+    expect(find.text('1 of 2 required objectives satisfied.'), findsOneWidget);
+
+    await tapVisible(
+      tester,
+      find.byKey(ValueKey('quest-objective-toggle-$qdObjectiveCountA')),
+    );
+    expect(fieldText(tester, qdObjectiveCountA), '0');
+    expect(find.text('0 of 2 required objectives satisfied.'), findsOneWidget);
+  });
+
   testWidgets('objective controls persist, change the hint and accept text', (
     tester,
   ) async {
