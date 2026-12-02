@@ -62,7 +62,7 @@ class HomeShell extends StatefulWidget {
     this.imageCache,
     this.priceHistory,
     this.progressFilePicker,
-    this.appVersion = '0.1.0',
+    this.appVersion = '0.1.1',
     this.onQuestSelected,
   });
 

@@ -19,7 +19,7 @@ class ProfilesScreen extends StatefulWidget {
     super.key,
     required this.services,
     this.picker = const PlatformProgressFilePicker(),
-    this.appVersion = '0.1.0',
+    this.appVersion = '0.1.1',
     this.onProfileChanged,
   });
 

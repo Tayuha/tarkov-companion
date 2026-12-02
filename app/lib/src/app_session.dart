@@ -135,7 +135,7 @@ final class AppSessionRecovery extends AppSession {
     required this.logsDirectory,
     required this.exportDirectory,
     this.backup,
-    this.appVersion = '0.1.0',
+    this.appVersion = '0.1.1',
     required super.close,
   });
 

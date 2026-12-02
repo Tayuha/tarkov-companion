@@ -33,7 +33,7 @@ buildable in CI but are not packaged until the Linux artifact is approved.
 - [ ] First Linux AppImage and `.deb` artifacts built by CI with checksums
 - [ ] Release notes state that the artifacts are unsigned
 - [ ] Clean-environment launch, first-run sync, search/filter/browse, and offline restart pass
-- [ ] `v0.1.0` tag published after the manual approval checklist
+- [x] `v0.1.0` tag published after the manual approval checklist
 - [ ] Issue, pull-request, and roadmap templates in use
 
 Tracking detail: tasks 8.9, 8.10, 9.6, and 9.7. Packaging instructions:
@@ -50,7 +50,7 @@ Release process: [`docs/release.md`](https://github.com/Tayuha/tarkov-companion/
 
 ### Next — after the Linux gate
 
-- [ ] Windows installer and portable build
+- [ ] Windows installer and portable build (in progress)
 - [ ] Android build and store metadata
 - [ ] Accessibility audit with a keyboard-only and screen-reader pass
 - [ ] Performance budgets on the full bundle: catalog p95 query and initial render

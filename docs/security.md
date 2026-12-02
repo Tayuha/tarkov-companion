@@ -4,7 +4,7 @@ This page describes what Tarkov Companion trusts, what it stores, and what it de
 It is the design context for [`SECURITY.md`](../SECURITY.md); the network boundary in detail is in
 [`network.md`](network.md).
 
-The current scope is the Linux `0.1.0` preview. Windows and Android builds are compiled for
+The current scope is the Linux `0.1.1` preview. Windows and Android builds are compiled for
 compatibility checks but are not packaged or supported releases.
 
 ## Trust boundaries

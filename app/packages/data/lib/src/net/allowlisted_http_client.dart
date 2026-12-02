@@ -139,7 +139,7 @@ final class AllowlistedHttpClient {
 
   /// Default `User-Agent`, identifying the app and its source repository.
   static const String defaultUserAgent =
-      'tarkov-companion/0.1.0 (+https://github.com/Tayuha/tarkov-companion)';
+      'tarkov-companion/0.1.1 (+https://github.com/Tayuha/tarkov-companion)';
 
   /// Default number of redirects a single [get] may follow.
   static const int defaultMaxRedirects = 5;

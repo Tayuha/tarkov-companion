@@ -497,7 +497,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AboutScreen), findsOneWidget);
-    expect(tester.widget<Text>(find.byKey(AboutKeys.appVersion)).data, '0.1.0');
+    expect(tester.widget<Text>(find.byKey(AboutKeys.appVersion)).data, '0.1.1');
     expect(
       tester.widget<Text>(find.byKey(AboutKeys.bundleVersion)).data,
       'manifest 1 · schema 1',

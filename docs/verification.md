@@ -1,7 +1,7 @@
 # Release verification
 
-Release gate: **Linux 0.1.0 preview**
-Version: `0.1.0+1` (`app/pubspec.yaml`)
+Release gate: **Linux 0.1.1 preview**
+Version: `0.1.1+1` (`app/pubspec.yaml`)
 Checklist prepared: **2026-11-27**
 Commit under test: fill with `git rev-parse --short HEAD` at the gate
 Tester and environment: fill before running (distribution, kernel, display server, GPU, network device)
@@ -70,7 +70,7 @@ The empty-data-root first-run check was deferred and is not part of this pass.
 | O8 | Open a quest detail and complete an objective. | Detail renders from the database; the objective toggle changes state and survives a tab switch. | ☑ pass |
 | O9 | Restart while still offline. | The completed objective and the item/quest data are still present. No recovery screen. | ☑ pass |
 | O10 | Profiles tab: activate a profile, export it, then re-import it. | All three actions work with networking off because they use local files and SQLite. The confirmation names the written path. | ☑ pass |
-| O11 | About screen from the footer. | App version `0.1.0`, bundle version/age, dataset counts, MIT licence, tarkov.dev attribution, and the no-bundled-game-art statement render. | ☑ pass |
+| O11 | About screen from the footer. | App version `0.1.1`, bundle version/age, dataset counts, MIT licence, tarkov.dev attribution, and the no-bundled-game-art statement render. | ☑ pass |
 | O12 | Footer update control. | Last outcome is **Offline** or **Last update check failed**; **Check now** returns to idle without a crash or a dialog that blocks browsing. | ☑ pass |
 | O13 | Image cache. | Open an item with artwork: the image loads through `assets.tarkov.dev` and a file appears under `<data>/cache/images`. Restart offline and reopen the item: the same image loads from disk without a request. `du -sh` stays at or below 32 MiB. | ☑ pass |
 | O14 | Reconnect and press **Retry** / **Check now**. | The check reaches the manifest, reports the current data, and the offline strip clears. No data is lost. | ☑ pass |
@@ -153,7 +153,7 @@ printf 'not a sqlite database\n' \
 Launch against the throwaway root:
 
 ```bash
-XDG_DATA_HOME="$RECOVERY_HOME" ./dist/TarkovCompanion-0.1.0-x86_64.AppImage
+XDG_DATA_HOME="$RECOVERY_HOME" ./dist/TarkovCompanion-0.1.1-x86_64.AppImage
 ```
 
 The app bar reads **Tarkov Companion**. The body shows:

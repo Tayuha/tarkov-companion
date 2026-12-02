@@ -7,7 +7,7 @@ shows:
 
 | Field | Source |
 |---|---|
-| Application version | The build version passed by `HomeShell` (`0.1.0` today). |
+| Application version | The build version passed by `HomeShell` (`0.1.1` today). |
 | Bundle / manifest version | `DataBundleStatus.manifestVersion` and `bundleSchemaVersion`, parsed from the cached manifest. |
 | Bundle generated time | `manifest.generatedAt`, the upstream build timestamp. |
 | Last checked | `remoteManifest.lastCheckedAt` for the active mode. |
