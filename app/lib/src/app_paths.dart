@@ -51,9 +51,12 @@ final class AppPaths {
   /// use the platform application-support directory instead, so the database,
   /// logs, downloads and caches work inside the app sandbox.
   static Future<AppPaths> resolveForPlatform() async {
-    if (!Platform.isAndroid && !Platform.isIOS) {
+    if (Platform.isLinux) {
       return AppPaths.resolve();
     }
+    // Android, iOS, Windows and macOS have no XDG layout. The platform
+    // application-support directory keeps the database inside the user's
+    // profile and is writable in packaged builds.
     final base = await getApplicationSupportDirectory();
     return AppPaths(Directory(_join(base.path, 'tarkov_companion')));
   }

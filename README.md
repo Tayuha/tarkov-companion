@@ -256,3 +256,6 @@ include the verification you ran.
 
 
 Android testing build: [`docs/mobile.md`](docs/mobile.md).
+
+
+Windows preview build: [`docs/windows.md`](docs/windows.md).

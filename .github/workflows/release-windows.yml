@@ -1,0 +1,83 @@
+name: Windows build
+
+# Builds a release Windows bundle and keeps it as a downloadable workflow
+# artifact. Tag runs are intentionally not publishing yet: signing and installer
+# packaging are separate follow-ups. See docs/windows.md.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/release-windows.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Windows x64 release
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: app
+        run: flutter analyze
+
+      - name: Test
+        working-directory: app
+        run: flutter test
+
+      - name: Build Windows release
+        working-directory: app
+        run: flutter build windows --release
+
+      - name: Package zip and checksum
+        shell: pwsh
+        working-directory: app
+        run: |
+          $version = ((Select-String -Path pubspec.yaml -Pattern '^version:\s*(.+)$').Matches[0].Groups[1].Value.Split('+')[0])
+          $dist = Join-Path (Get-Location) '..\dist'
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+          $release = Join-Path (Get-Location) 'build\windows\x64\runner\Release'
+          $note = Join-Path $dist 'WINDOWS-UNSIGNED.txt'
+          @"
+          Tarkov Companion $version — Windows x64 preview
+          Built from $env:GITHUB_SHA.
+          This build is unsigned. Windows SmartScreen may warn; verify the SHA-256 below.
+          Data is stored under %APPDATA%\tarkov_companion.
+          "@ | Set-Content -Encoding utf8 $note
+          $zip = Join-Path $dist "TarkovCompanion-$version-windows-x64.zip"
+          Compress-Archive -Path (Join-Path $release '*'), $note -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $(Split-Path $zip -Leaf)" | Set-Content -Encoding ascii (Join-Path $dist 'SHA256SUMS.windows')
+          Get-Content (Join-Path $dist 'SHA256SUMS.windows')
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tarkov-companion-windows-x64
+          path: |
+            dist/TarkovCompanion-*-windows-x64.zip
+            dist/SHA256SUMS.windows
+          if-no-files-found: error
+          retention-days: 30
