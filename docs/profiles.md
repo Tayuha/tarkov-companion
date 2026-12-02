@@ -20,6 +20,11 @@ The modes are the bundle modes (`GameMode`):
 | `pve` | `GameMode.pve` | Created explicitly by the user. |
 | `pvp-season` | `GameMode.pvpSeason` | Created explicitly by the user. |
 
+Season identity is not part of the bundle: the `pvp-season` mode is one profile,
+and a new season is handled by resetting that profile (or exporting it and
+starting clean). Per-season profile rows are deferred until the bundle carries a
+stable season id.
+
 There is **at most one profile per mode**. This is enforced by the `UNIQUE`
 constraint on `profiles.gameMode`, so no repository code can create a second
 `regular` profile even if two calls race. A profile id is stable for the life of

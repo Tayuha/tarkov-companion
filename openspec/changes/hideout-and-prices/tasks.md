@@ -21,7 +21,7 @@
 
 ## 3. Hideout UI
 
-- [ ] 3.1 Add the Hideout tab and wide list/detail layout, with narrow fallback
+- [x] 3.1 Add the Hideout tab and wide list/detail layout, with narrow fallback
 - [x] 3.2 Station detail: level rail, built state, requirements with item links, available/locked
   reasons, mark built/unbuild and reset station
 - [x] 3.3 Widget tests for build/unbuild persistence, locked levels, profile switch and keyboard

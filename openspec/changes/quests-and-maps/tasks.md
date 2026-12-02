@@ -39,7 +39,7 @@
 
 ## 4. Deferred
 
-- [ ] 4.1 Bundle Bender Regular/Bold/Black under the OFL 1.1 distribution, update the theme family,
+- [x] 4.1 Bundle Bender Regular/Bold/Black under the OFL 1.1 distribution, update the theme family,
   licence notices and goldens, verified by font-loading tests and overflow checks
 
 ## 5. Quest filters, segments and ignored quests
@@ -58,5 +58,5 @@
 
 ## 6. External links
 
-- [ ] 6.1 Add a launcher seam and make quest wiki and item wiki/page links open in the system browser,
+- [x] 6.1 Add a launcher seam and make quest wiki and item wiki/page links open in the system browser,
   with a visible failure message and no launcher in tests, verified by widget tests

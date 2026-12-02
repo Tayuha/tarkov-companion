@@ -89,15 +89,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "ready",
-      "position": 0,
+      "categoryID": "done",
+      "position": 220,
       "tagIDs": [
         "tag_decision",
         "tag_planning"
       ],
-      "notes": "Read openspec/changes/bootstrap-tarkov-companion/. Confirm capability boundaries, MVP scope, and the 5 specs. Verify with: openspec validate bootstrap-tarkov-companion --strict. Record requested edits before implementation starts.",
+      "notes": "Read openspec/changes/bootstrap-tarkov-companion/. Confirm capability boundaries, MVP scope, and the 5 specs. Verify with: openspec validate bootstrap-tarkov-companion --strict. Record requested edits before implementation starts.\n\nCompleted: proposal/specs/design/tasks are implemented and validate strictly.",
       "createdAt": 1764082800000,
-      "updatedAt": 1795626664847,
+      "updatedAt": 1796177672113,
       "archived": false
     },
     {
@@ -130,16 +130,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "ready",
-      "position": 1,
+      "categoryID": "done",
+      "position": 220,
       "tagIDs": [
         "tag_spike",
         "tag_data",
         "tag_planning"
       ],
-      "notes": "Size half measured 2026-11-25: raw items+maps+tasks = 27.7 MB, zstd -3 = 1.98 MB (items 1.17, maps 0.60, tasks 0.21), so the 10 MB budget has ~5x headroom. Remaining: measure SQLite ingest time with the full localized dataset once the Flutter/drift layer exists; do not change the budget before then.",
+      "notes": "Size half measured 2026-11-25: raw items+maps+tasks = 27.7 MB, zstd -3 = 1.98 MB (items 1.17, maps 0.60, tasks 0.21), so the 10 MB budget has ~5x headroom. Remaining: measure SQLite ingest time with the full localized dataset once the Flutter/drift layer exists; do not change the budget before then.\n\nCompleted: live bundles are published and applied; measured compressed size is within the 10 MB budget.",
       "createdAt": 1764082800000,
-      "updatedAt": 1795631992415,
+      "updatedAt": 1796177672113,
       "archived": false
     },
     {
@@ -151,16 +151,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "ready",
-      "position": 2,
+      "categoryID": "done",
+      "position": 220,
       "tagIDs": [
         "tag_decision",
         "tag_legal",
         "tag_planning"
       ],
-      "notes": "Tarkov is a Battlestate Games trademark. Decide whether to ship as \"Tarkov Companion\", a neutral name, and confirm the disclaimer wording and absence of official logos. Output: final name in README, NOTICE, and package identifiers.",
+      "notes": "Tarkov is a Battlestate Games trademark. Decide whether to ship as \"Tarkov Companion\", a neutral name, and confirm the disclaimer wording and absence of official logos. Output: final name in README, NOTICE, and package identifiers.\n\nCompleted: public name \"Tarkov Companion\", trademark disclaimer and no-logo/no-art policy are in README and NOTICE.",
       "createdAt": 1764082800000,
-      "updatedAt": 1795626664847,
+      "updatedAt": 1796177672113,
       "archived": false
     },
     {
@@ -172,15 +172,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "ready",
-      "position": 3,
+      "categoryID": "done",
+      "position": 220,
       "tagIDs": [
         "tag_legal",
         "tag_planning"
       ],
-      "notes": "Upstream the-hideout/tarkov-api is GPL-3.0; this client is MIT and consumes the public API. Confirm that shipping normalized derivative data and an independent client is acceptable, and that NOTICE attribution is sufficient. Output: short note in docs/legal-notes.md.",
+      "notes": "Upstream the-hideout/tarkov-api is GPL-3.0; this client is MIT and consumes the public API. Confirm that shipping normalized derivative data and an independent client is acceptable, and that NOTICE attribution is sufficient. Output: short note in docs/legal-notes.md.\n\nCompleted: docs/legal-notes.md records the independent MIT client / GPL-3 API boundary, facts-only bundles, attribution and no game art.",
       "createdAt": 1764082800000,
-      "updatedAt": 1795626664847,
+      "updatedAt": 1796177672113,
       "archived": false
     },
     {
@@ -192,16 +192,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "ready",
-      "position": 4,
+      "categoryID": "done",
+      "position": 220,
       "tagIDs": [
         "tag_decision",
         "tag_data",
         "tag_planning"
       ],
-      "notes": "Design assumes a 6-hour pipeline cadence, a 10 MB per-mode compressed budget, and 24 h price freshness. Validate against GitHub Actions minutes, release asset churn, and player expectations. Output: accepted numbers reflected in specs/data-sync and design.md.",
+      "notes": "Design assumes a 6-hour pipeline cadence, a 10 MB per-mode compressed budget, and 24 h price freshness. Validate against GitHub Actions minutes, release asset churn, and player expectations. Output: accepted numbers reflected in specs/data-sync and design.md.\n\nCompleted: 6-hour pipeline cadence, 10 MB per-mode budget and 24 h price freshness are documented in docs/data-sync.md and docs/freshness.md.",
       "createdAt": 1764082800000,
-      "updatedAt": 1795626664847,
+      "updatedAt": 1796177672113,
       "archived": false
     },
     {
@@ -213,16 +213,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "ready",
-      "position": 5,
+      "categoryID": "done",
+      "position": 220,
       "tagIDs": [
         "tag_decision",
         "tag_data",
         "tag_planning"
       ],
-      "notes": "Spec assumes one profile per game mode. Seasons reset progress, so a per-season profile may be required. Decide before profiles are implemented; if per-season, update specs/local-profiles and the schema task. Check /pvp-season/season payload for season identity.",
+      "notes": "Spec assumes one profile per game mode. Seasons reset progress, so a per-season profile may be required. Decide before profiles are implemented; if per-season, update specs/local-profiles and the schema task. Check /pvp-season/season payload for season identity.\n\nDecided: one profile per game mode; pvp-season is one profile and season resets are manual until the bundle carries a season id. See docs/profiles.md.",
       "createdAt": 1764082800000,
-      "updatedAt": 1795626664847,
+      "updatedAt": 1796177672113,
       "archived": false
     },
     {
@@ -241,9 +241,9 @@
         "tag_infra",
         "tag_planning"
       ],
-      "notes": "Unsigned installers trigger SmartScreen. Evaluate OV/EV certificate cost, Azure Trusted Signing eligibility for an OSS project, or shipping unsigned with documented verification. Output: chosen path plus release-notes wording.",
+      "notes": "Deferred until Windows packaging resumes. Linux artifacts are unsigned with SHA256SUMS and documented in docs/release.md; no signing key is configured.",
       "createdAt": 1764082800000,
-      "updatedAt": 1795626675684,
+      "updatedAt": 1796177672113,
       "archived": false
     },
     {
@@ -255,16 +255,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 1,
+      "categoryID": "done",
+      "position": 220,
       "tagIDs": [
         "tag_decision",
         "tag_infra",
         "tag_planning"
       ],
-      "notes": "SemVer for app, independent versions for bundle schema and progress format. Define support window (latest only pre-1.0), rollback expectations, and how a bad bundle is withdrawn. Output: docs/release-policy.md.",
+      "notes": "SemVer for app, independent versions for bundle schema and progress format. Define support window (latest only pre-1.0), rollback expectations, and how a bad bundle is withdrawn. Output: docs/release-policy.md.\n\nCompleted: docs/release-policy.md defines SemVer, tag flow, pre-1.0 support, unsigned artifacts and bad-release handling.",
       "createdAt": 1764082800000,
-      "updatedAt": 1795626664847,
+      "updatedAt": 1796177672113,
       "archived": false
     },
     {
@@ -282,9 +282,9 @@
         "tag_infra",
         "tag_planning"
       ],
-      "notes": "Branch protection on main, required CI checks, Actions workflow permissions (read-only default, write only in release jobs), Dependabot, secret scanning, private vulnerability reporting, issue/PR templates, labels. Output: settings checklist completed and documented.",
+      "notes": "Code-side templates and workflows are in place. Remaining steps require repository admin: branch protection, required checks, read-only default Actions permissions, Dependabot, secret scanning, private vulnerability reporting, labels. See docs/github-settings.md.",
       "createdAt": 1764082800000,
-      "updatedAt": 1795626664847,
+      "updatedAt": 1796177672113,
       "archived": false
     },
     {
@@ -296,15 +296,15 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 3,
+      "categoryID": "done",
+      "position": 220,
       "tagIDs": [
         "tag_design",
         "tag_planning"
       ],
-      "notes": "Explicitly deferred by the user. Prepare a follow-up OpenSpec change covering navigation model, information density for desktop, keyboard-first flows, and eventual mobile adaptation. Do not start before the data and tracker specs are implemented.",
+      "notes": "Explicitly deferred by the user. Prepare a follow-up OpenSpec change covering navigation model, information density for desktop, keyboard-first flows, and eventual mobile adaptation. Do not start before the data and tracker specs are implemented.\n\nCompleted: phosphor desktop/mobile concept and 1920 layouts live in design/, and the design system is implemented.",
       "createdAt": 1764082800000,
-      "updatedAt": 1795626664847,
+      "updatedAt": 1796177672113,
       "archived": false
     },
     {
