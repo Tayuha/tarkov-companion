@@ -3098,15 +3098,15 @@
       "baseBranch": "main",
       "id": "task_ui_quest_list_status_refresh",
       "title": "Refresh the quest list when a quest is completed",
-      "position": 10,
+      "position": 210,
       "tagIDs": [
         "tag_implementation",
         "tag_app"
       ],
-      "notes": "Reported: marking a quest complete updates the detail but the list badge still shows the old state until a reload/tab switch. Acceptance: a status write (and objective write) invalidates the visible list and segment/trader/map counts on both the wide workspace and the pushed mobile detail, without losing filters, selection or scroll. Add a widget test that completes a quest and asserts the row badge changes in place.",
-      "categoryID": "backlog",
+      "notes": "Reported: marking a quest complete updates the detail but the list badge still shows the old state until a reload/tab switch. Acceptance: a status write (and objective write) invalidates the visible list and segment/trader/map counts on both the wide workspace and the pushed mobile detail, without losing filters, selection or scroll. Add a widget test that completes a quest and asserts the row badge changes in place. Implemented and merged.",
+      "categoryID": "done",
       "createdAt": 1796168487722,
-      "updatedAt": 1796168487722,
+      "updatedAt": 1796176217429,
       "archived": false
     },
     {
@@ -3118,16 +3118,16 @@
       "baseBranch": "main",
       "id": "task_ui_mobile_filter_collapse",
       "title": "Make the mobile quest filter block collapsible",
-      "position": 11,
+      "position": 210,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "Reported: on a phone the segment, Kappa/Lightkeeper/Icebreaker/Story chips, three dropdowns and state chips consume most of the viewport, leaving room for only ~4 rows. Acceptance: a Filters toggle collapses/expands the block, persists per session, and shows an active-filter count when collapsed; the list gets the reclaimed height. Keep the search field and segment visible.",
-      "categoryID": "backlog",
+      "notes": "Reported: on a phone the segment, Kappa/Lightkeeper/Icebreaker/Story chips, three dropdowns and state chips consume most of the viewport, leaving room for only ~4 rows. Acceptance: a Filters toggle collapses/expands the block, persists per session, and shows an active-filter count when collapsed; the list gets the reclaimed height. Keep the search field and segment visible. Implemented and merged.",
+      "categoryID": "done",
       "createdAt": 1796168487722,
-      "updatedAt": 1796168487722,
+      "updatedAt": 1796176217429,
       "archived": false
     },
     {
@@ -3139,16 +3139,16 @@
       "baseBranch": "main",
       "id": "task_ui_hideout_module_collapse",
       "title": "Collapse a hideout module when its card is tapped again",
-      "position": 12,
+      "position": 210,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "Reported: selecting a hideout station keeps its detail/level panel open; tapping the selected card again should minimize it and return to the station grid/list. Acceptance: second tap clears the selection on both wide and narrow layouts, preserves built-level state and exposes a keyed collapsed state; test the toggle.",
-      "categoryID": "backlog",
+      "notes": "Reported: selecting a hideout station keeps its detail/level panel open; tapping the selected card again should minimize it and return to the station grid/list. Acceptance: second tap clears the selection on both wide and narrow layouts, preserves built-level state and exposes a keyed collapsed state; test the toggle. Implemented and merged.",
+      "categoryID": "done",
       "createdAt": 1796168487722,
-      "updatedAt": 1796168487722,
+      "updatedAt": 1796176217429,
       "archived": false
     },
     {
@@ -3160,16 +3160,16 @@
       "baseBranch": "main",
       "id": "task_ui_objective_one_tap_complete",
       "title": "One-tap completion for quest objectives",
-      "position": 13,
+      "position": 210,
       "tagIDs": [
         "tag_implementation",
         "tag_app",
         "tag_design"
       ],
-      "notes": "Reported: the objective checkbox is decorative; filling a count requires repeated + taps. Acceptance: tapping the checkbox sets the objective count to its required count and records it; tapping a satisfied objective clears it back to 0 (or offers an undo), with keyboard activation and the same persistence/refresh rules. Handle optional objectives and required count 0 explicitly.",
-      "categoryID": "backlog",
+      "notes": "Reported: the objective checkbox is decorative; filling a count requires repeated + taps. Acceptance: tapping the checkbox sets the objective count to its required count and records it; tapping a satisfied objective clears it back to 0 (or offers an undo), with keyboard activation and the same persistence/refresh rules. Handle optional objectives and required count 0 explicitly. Implemented and merged.",
+      "categoryID": "done",
       "createdAt": 1796168487722,
-      "updatedAt": 1796168487722,
+      "updatedAt": 1796176217429,
       "archived": false
     }
   ],
