@@ -204,12 +204,26 @@ class _QuestListScreenState extends State<QuestListScreen> {
   late QuestSegment _segment = widget.segment ?? QuestSegment.catalog;
   QuestSort _availableSort = const QuestSort(QuestSortField.minPlayerLevel);
 
+  /// Whether the narrow-screen filter controls are expanded.
+  bool _filtersExpanded = true;
+  bool? _lastNarrow;
+
   /// Owns the optional upstream check; `null` when the shell supplied none.
   UpstreamStatusController? _upstream;
 
   /// Incremented for each repository request. Only the newest response may
   /// write to the state, which makes the debounce and page appends race-free.
   int _requestGeneration = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    if (_lastNarrow != narrow) {
+      _lastNarrow = narrow;
+      _filtersExpanded = !narrow;
+    }
+  }
 
   @override
   void initState() {
@@ -633,6 +647,18 @@ class _QuestListScreenState extends State<QuestListScreen> {
     setState(() {});
   }
 
+  int get _activeFilterCount {
+    var count = 0;
+    if (_filters.traderId != null) count++;
+    if (_filters.mapId != null) count++;
+    if (_filters.maxPlayerLevel != null) count++;
+    if (_filters.minPlayerLevel != null) count++;
+    if (_filters.state != null) count++;
+    if (_filters.kappaRequired == true) count++;
+    if (_filters.lightkeeperRequired == true) count++;
+    return count;
+  }
+
   void _resetFilters() {
     _searchTimer?.cancel();
     final hadSearchText = _searchController.text.isNotEmpty;
@@ -786,6 +812,9 @@ class _QuestListScreenState extends State<QuestListScreen> {
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final layout = questLayoutForWidth(constraints.maxWidth);
+                      final narrowFilters = constraints.maxWidth < 600;
+                      final showFilters =
+                          !narrowFilters || _filtersExpanded;
                       return Padding(
                         padding: EdgeInsets.all(tokens.spaceLg),
                         child: Column(
@@ -839,37 +868,65 @@ class _QuestListScreenState extends State<QuestListScreen> {
                                 ),
                               ],
                             ),
-                            SizedBox(height: tokens.spaceSm),
-                            _RequirementFilterChips(
-                              kappa: _filters.kappaRequired == true,
-                              lightkeeper:
-                                  _availability?.lightkeeperRequired == true &&
-                                  _filters.lightkeeperRequired == true,
-                              lightkeeperAvailable:
-                                  _availability?.lightkeeperRequired == true,
-                              icebreakerAvailable:
-                                  _availability?.icebreakerUnlock == true,
-                              onKappaChanged: _setKappa,
-                              onLightkeeperChanged: _setLightkeeper,
-                            ),
-                            SizedBox(height: tokens.spaceSm),
-                            QuestFilterBar(
-                              filters: _filters,
-                              traderOptions: _traderOptions,
-                              mapOptions: _mapOptions,
-                              onTraderSelected: _setTrader,
-                              onMapSelected: _setMap,
-                              onLevelSelected: _setLevel,
-                              onStateSelected: _setState,
-                              onRemoveText: _clearSearch,
-                              onReset: _resetFilters,
-                            ),
-                            if (_segment == QuestSegment.available) ...[
+                            if (narrowFilters) ...[
                               SizedBox(height: tokens.spaceSm),
-                              _AvailableToolbar(
-                                sort: _availableSort,
-                                onSortSelected: _setAvailableSort,
+                              Row(
+                                children: [
+                                  AppButton(
+                                    key: const Key('quest-filters-toggle'),
+                                    label: showFilters
+                                        ? 'Hide filters'
+                                        : 'Filters ($_activeFilterCount)',
+                                    variant: AppButtonVariant.ghost,
+                                    onPressed: () => setState(
+                                      () => _filtersExpanded = !_filtersExpanded,
+                                    ),
+                                  ),
+                                  if (!showFilters && _filters.isNotEmpty) ...[
+                                    SizedBox(width: tokens.spaceSm),
+                                    AppButton(
+                                      key: const Key('quest-filters-reset'),
+                                      label: 'Reset',
+                                      variant: AppButtonVariant.ghost,
+                                      onPressed: _resetFilters,
+                                    ),
+                                  ],
+                                ],
                               ),
+                            ],
+                            if (showFilters) ...[
+                              SizedBox(height: tokens.spaceSm),
+                              _RequirementFilterChips(
+                                kappa: _filters.kappaRequired == true,
+                                lightkeeper:
+                                    _availability?.lightkeeperRequired == true &&
+                                    _filters.lightkeeperRequired == true,
+                                lightkeeperAvailable:
+                                    _availability?.lightkeeperRequired == true,
+                                icebreakerAvailable:
+                                    _availability?.icebreakerUnlock == true,
+                                onKappaChanged: _setKappa,
+                                onLightkeeperChanged: _setLightkeeper,
+                              ),
+                              SizedBox(height: tokens.spaceSm),
+                              QuestFilterBar(
+                                filters: _filters,
+                                traderOptions: _traderOptions,
+                                mapOptions: _mapOptions,
+                                onTraderSelected: _setTrader,
+                                onMapSelected: _setMap,
+                                onLevelSelected: _setLevel,
+                                onStateSelected: _setState,
+                                onRemoveText: _clearSearch,
+                                onReset: _resetFilters,
+                              ),
+                              if (_segment == QuestSegment.available) ...[
+                                SizedBox(height: tokens.spaceSm),
+                                _AvailableToolbar(
+                                  sort: _availableSort,
+                                  onSortSelected: _setAvailableSort,
+                                ),
+                              ],
                             ],
                             SizedBox(height: tokens.spaceLg),
                             _QuestHeading(

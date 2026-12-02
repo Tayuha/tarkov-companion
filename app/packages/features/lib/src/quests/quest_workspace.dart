@@ -44,6 +44,7 @@ class QuestWorkspace extends StatefulWidget {
     this.upstreamCheck,
     this.imageCache,
     this.priceHistory,
+    this.externalReloadToken = 0,
     this.pageSize = 50,
     this.searchDebounce = const Duration(milliseconds: 300),
     this.traderOptions = const [],
@@ -89,6 +90,10 @@ class QuestWorkspace extends StatefulWidget {
 
   /// Shared price-history repository forwarded to the embedded detail.
   final PriceHistoryRepository? priceHistory;
+
+  /// Bumped by the shell after a pushed detail writes progress, so the list and
+  /// strip counts refresh even though the detail was a separate route.
+  final int externalReloadToken;
 
   /// Rows requested per page in the embedded list.
   final int pageSize;
@@ -142,6 +147,9 @@ class _QuestWorkspaceState extends State<QuestWorkspace> {
   @override
   void didUpdateWidget(covariant QuestWorkspace oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.externalReloadToken != widget.externalReloadToken) {
+      _onProgressChanged();
+    }
     if (oldWidget.repository != widget.repository ||
         oldWidget.profileId != widget.profileId ||
         oldWidget.traderOptions != widget.traderOptions ||
