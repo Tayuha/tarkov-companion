@@ -19,17 +19,24 @@ to download. Tag pushes publish the same zip publicly on the release page.
 
 ## Wine (testing only)
 
-Wine 9+ can start the preview build for smoke testing on Linux, but it is not a
-supported runtime. Use a 64-bit prefix:
+Wine can start the preview build for smoke testing on Linux, but it is not a
+supported runtime. Wine's built-in `d3dcompiler` cannot build one of ANGLE's
+shaders, so without the Microsoft compiler the first frame renders and then the
+window freezes while the process spins. Install the native compiler into the
+prefix first:
 
 ```bash
-WINEPREFIX=~/.local/share/wine/tarkov-companion WINEARCH=win64 wineboot -u
+export WINEPREFIX=~/.local/share/wine/tarkov-companion
+mkdir -p "$WINEPREFIX" && WINEARCH=win64 wineboot -u
+winetricks -q d3dcompiler_47
 cd TarkovCompanion-0.1.2-windows-x64
-WINEPREFIX=~/.local/share/wine/tarkov-companion wine tarkov_companion.exe
+wine tarkov_companion.exe
 ```
 
-Expect missing-media or font fallbacks under Wine; verify behaviour on a real
-Windows machine before calling the build supported.
+With native `d3dcompiler_47` the 0.1.2 build starts, downloads and ingests the
+dataset (5,498 items, 506 tasks, 19 maps) and renders the Maps screen on Wine
+11.23 with Mesa RADV. Expect font and media fallbacks; verify behaviour on a
+real Windows machine before calling the build supported.
 
 ## Local build
 
@@ -45,8 +52,8 @@ flutter build windows --release
 
 ## Runtime differences
 
-- Data root: `%APPDATA%\tarkov_companion` via `path_provider`. Linux keeps the
-  XDG layout.
+- Data root: `%APPDATA%\dev.tarkovcompanion\Tarkov Companion\tarkov_companion`
+  via `path_provider`. Linux keeps the XDG layout.
 - Desktop-only Linux layers are skipped: the single-instance socket, GTK window
   geometry and CLI/URI deep links are not implemented on Windows yet. A second
   launch opens a second window.

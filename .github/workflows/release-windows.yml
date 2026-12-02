@@ -62,7 +62,7 @@ jobs:
           Tarkov Companion $version — Windows x64 preview
           Built from $env:GITHUB_SHA.
           This build is unsigned. Windows SmartScreen may warn; verify the SHA-256 below.
-          Data is stored under %APPDATA%\tarkov_companion.
+          Data is stored under %APPDATA%\dev.tarkovcompanion\Tarkov Companion\tarkov_companion.
           "@ | Set-Content -Encoding utf8 $note
           $zip = Join-Path $dist "TarkovCompanion-$version-windows-x64.zip"
           Compress-Archive -Path (Join-Path $release '*'), $note -DestinationPath $zip -Force

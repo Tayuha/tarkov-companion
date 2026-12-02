@@ -3171,6 +3171,26 @@
       "createdAt": 1796168487722,
       "updatedAt": 1796176217429,
       "archived": false
+    },
+    {
+      "id": "task_windows_packaging_followups",
+      "title": "Windows packaging: installer, signing, single instance and deep links",
+      "projectID": "6a899da73a686420004607329ac3b196effb3411",
+      "projectRoot": "/home/tayuha/Projects/tarkov-companion",
+      "projectName": "tarkov-companion",
+      "serverID": "sidecar",
+      "branch": "main",
+      "baseBranch": "main",
+      "categoryID": "backlog",
+      "position": 240,
+      "tagIDs": [
+        "tag_implementation",
+        "tag_app"
+      ],
+      "notes": "v0.1.2 publishes a portable Windows x64 zip from CI. Remaining: MSI/Inno Setup installer, code-signing decision, single-instance focus socket, window-geometry persistence and CLI/URI deep links. Wine smoke test needs winetricks d3dcompiler_47; see docs/windows.md.",
+      "createdAt": 1796182851598,
+      "updatedAt": 1796182851598,
+      "archived": false
     }
   ],
   "tagsByProject": {
