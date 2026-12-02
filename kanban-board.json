@@ -234,16 +234,16 @@
       "serverID": "sidecar",
       "branch": "main",
       "baseBranch": "main",
-      "categoryID": "backlog",
-      "position": 0,
+      "categoryID": "done",
+      "position": 230,
       "tagIDs": [
         "tag_decision",
         "tag_infra",
         "tag_planning"
       ],
-      "notes": "Deferred until Windows packaging resumes. Linux artifacts are unsigned with SHA256SUMS and documented in docs/release.md; no signing key is configured.",
+      "notes": "Decided: stay unsigned for the Linux line; Windows packaging is deferred and signing is revisited only when it resumes. SmartScreen and SHA256 wording documented in docs/release.md.",
       "createdAt": 1764082800000,
-      "updatedAt": 1796177672113,
+      "updatedAt": 1796177710753,
       "archived": false
     },
     {
@@ -282,9 +282,9 @@
         "tag_infra",
         "tag_planning"
       ],
-      "notes": "Code-side templates and workflows are in place. Remaining steps require repository admin: branch protection, required checks, read-only default Actions permissions, Dependabot, secret scanning, private vulnerability reporting, labels. See docs/github-settings.md.",
+      "notes": "Code-side: issue/PR templates, CI/release workflows and .github/dependabot.yml are in place; see docs/github-settings.md. Remaining admin steps: branch protection, required checks, read-only default Actions permissions, secret scanning, private vulnerability reporting, labels and tag protection.",
       "createdAt": 1764082800000,
-      "updatedAt": 1796177672113,
+      "updatedAt": 1796177710753,
       "archived": false
     },
     {

@@ -124,3 +124,13 @@ release workflow because it is not triggered by `pull_request`.
 - [`data-sync.md`](data-sync.md) — the separate scheduled data bundle release.
 - [`../.github/workflows/release-linux.yml`](../.github/workflows/release-linux.yml)
   — the workflow itself.
+
+
+## Windows and mobile (deferred)
+
+Windows packaging stays deferred. There is no code-signing budget or certificate
+for this release line; if Windows packaging resumes, evaluate Azure Trusted
+Signing or an OV/EV certificate then. Until a signing decision is made, ship
+unsigned installers with `SHA256SUMS` and state the SmartScreen warning in the
+release notes. Android uses the Flutter debug signing key for testing only and is
+not a store artifact.
