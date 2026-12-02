@@ -205,8 +205,10 @@ class _QuestListScreenState extends State<QuestListScreen> {
   QuestSort _availableSort = const QuestSort(QuestSortField.minPlayerLevel);
 
   /// Whether the narrow-screen filter controls are expanded.
-  bool _filtersExpanded = true;
-  bool? _lastNarrow;
+  ///
+  /// `null` means the default: collapsed on phones, always shown on wider
+  /// layouts. The toggle sets an explicit value.
+  bool? _filtersExpanded;
 
   /// Owns the optional upstream check; `null` when the shell supplied none.
   UpstreamStatusController? _upstream;
@@ -214,16 +216,6 @@ class _QuestListScreenState extends State<QuestListScreen> {
   /// Incremented for each repository request. Only the newest response may
   /// write to the state, which makes the debounce and page appends race-free.
   int _requestGeneration = 0;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final narrow = MediaQuery.sizeOf(context).width < 600;
-    if (_lastNarrow != narrow) {
-      _lastNarrow = narrow;
-      _filtersExpanded = !narrow;
-    }
-  }
 
   @override
   void initState() {
@@ -812,9 +804,11 @@ class _QuestListScreenState extends State<QuestListScreen> {
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final layout = questLayoutForWidth(constraints.maxWidth);
-                      final narrowFilters = constraints.maxWidth < 600;
+                      // Phone-sized list column. The wide workspace gives
+                      // this list 580 px, which must keep the filters open.
+                      final narrowFilters = constraints.maxWidth < 500;
                       final showFilters =
-                          !narrowFilters || _filtersExpanded;
+                          !narrowFilters || (_filtersExpanded ?? false);
                       return Padding(
                         padding: EdgeInsets.all(tokens.spaceLg),
                         child: Column(
@@ -879,7 +873,7 @@ class _QuestListScreenState extends State<QuestListScreen> {
                                         : 'Filters ($_activeFilterCount)',
                                     variant: AppButtonVariant.ghost,
                                     onPressed: () => setState(
-                                      () => _filtersExpanded = !_filtersExpanded,
+                                      () => _filtersExpanded = !showFilters,
                                     ),
                                   ),
                                   if (!showFilters && _filters.isNotEmpty) ...[
