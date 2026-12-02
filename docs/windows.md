@@ -3,16 +3,33 @@
 The Flutter client builds for Windows x64. The artifact is a **portable zip**
 built by CI; there is no installer or code signing yet.
 
-## CI artifact
+## Download
 
-`.github/workflows/release-windows.yml` runs on every `app/**` push to `main`
-and on manual dispatch. It builds `flutter build windows --release`, packages
-`build/windows/x64/runner/Release` plus `WINDOWS-UNSIGNED.txt` into
-`TarkovCompanion-<version>-windows-x64.zip`, writes `SHA256SUMS.windows`, and
-uploads both as the `tarkov-companion-windows-x64` workflow artifact.
+Each `v*.*.*` tag release attaches `TarkovCompanion-<version>-windows-x64.zip`
+and `SHA256SUMS.windows` to the GitHub Release, next to the Linux assets. Unzip
+the archive and run `tarkov_companion.exe`; keep the sibling DLLs and the
+`data` folder in place.
 
-Download it from the run's **Artifacts** section, unzip, and run
-`tarkov_companion.exe`.
+`.github/workflows/release-windows.yml` runs on tag pushes and on every `app/**`
+push to `main`. On a branch push it builds `flutter build windows --release`,
+packages `build/windows/x64/runner/Release` plus `WINDOWS-UNSIGNED.txt` into the
+zip, writes `SHA256SUMS.windows`, and uploads both as the
+`tarkov-companion-windows-x64` workflow artifact, which requires a GitHub login
+to download. Tag pushes publish the same zip publicly on the release page.
+
+## Wine (testing only)
+
+Wine 9+ can start the preview build for smoke testing on Linux, but it is not a
+supported runtime. Use a 64-bit prefix:
+
+```bash
+WINEPREFIX=~/.local/share/wine/tarkov-companion WINEARCH=win64 wineboot -u
+cd TarkovCompanion-0.1.2-windows-x64
+WINEPREFIX=~/.local/share/wine/tarkov-companion wine tarkov_companion.exe
+```
+
+Expect missing-media or font fallbacks under Wine; verify behaviour on a real
+Windows machine before calling the build supported.
 
 ## Local build
 
@@ -44,5 +61,5 @@ flutter build windows --release
   `docs/release.md`).
 - Portable zip only; no MSI/Inno Setup installer.
 - No window geometry persistence and no single-instance focus.
-- Windows releases are not attached to GitHub Releases yet; use the workflow
-  artifact while the packaging flow is validated.
+- Wine is a smoke-test target only; the build is validated on Windows CI but not
+  yet exercised on a physical Windows desktop.

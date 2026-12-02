@@ -33,7 +33,7 @@ bash scripts/package-linux.sh
 
 The script:
 
-1. reads the version from `app/pubspec.yaml` (`version: 0.1.1+1`);
+1. reads the version from `app/pubspec.yaml` (`version: 0.1.2+1`);
 2. runs `flutter pub get` and `flutter build linux --release` in `app/`, and
    stops with a clear error if the build fails;
 3. copies `app/build/linux/x64/release/bundle/` into an AppDir with an `AppRun`
@@ -56,10 +56,10 @@ SKIP_BUILD=1 bash scripts/package-linux.sh
 `app/pubspec.yaml` is the single source of truth:
 
 ```yaml
-version: 0.1.1+1
+version: 0.1.2+1
 ```
 
-- `0.1.1` is the artifact version used in file names, the desktop entry, and the
+- `0.1.2` is the artifact version used in file names, the desktop entry, and the
   AppImage version metadata.
 - `+1` is the Flutter build number. It is printed during packaging but is not
   part of the artifact name.
@@ -69,8 +69,8 @@ file name by hand. For the current version the script produces:
 
 | Artifact                  | Path                                         |
 | ------------------------- | -------------------------------------------- |
-| AppImage                  | `dist/TarkovCompanion-0.1.1-x86_64.AppImage` |
-| Debian package (optional) | `dist/TarkovCompanion-0.1.1-x86_64.deb`      |
+| AppImage                  | `dist/TarkovCompanion-0.1.2-x86_64.AppImage` |
+| Debian package (optional) | `dist/TarkovCompanion-0.1.2-x86_64.deb`      |
 | Checksums                 | `dist/SHA256SUMS`                            |
 
 `dist/` is ignored by Git. The AppImage is approximately 11 MB (squashed); the
@@ -111,15 +111,15 @@ Windows job stays as a compatibility check.
 ## Run the AppImage
 
 ```bash
-chmod +x dist/TarkovCompanion-0.1.1-x86_64.AppImage
-./dist/TarkovCompanion-0.1.1-x86_64.AppImage
+chmod +x dist/TarkovCompanion-0.1.2-x86_64.AppImage
+./dist/TarkovCompanion-0.1.2-x86_64.AppImage
 ```
 
 No installation or administrator rights are needed. On hosts without FUSE
 (containers, minimal installs) use:
 
 ```bash
-./dist/TarkovCompanion-0.1.1-x86_64.AppImage --appimage-extract-and-run
+./dist/TarkovCompanion-0.1.2-x86_64.AppImage --appimage-extract-and-run
 ```
 
 The same flag is used for the CI smoke run.
@@ -127,7 +127,7 @@ The same flag is used for the CI smoke run.
 ## Install the optional .deb
 
 ```bash
-sudo apt install ./dist/TarkovCompanion-0.1.1-x86_64.deb
+sudo apt install ./dist/TarkovCompanion-0.1.2-x86_64.deb
 ```
 
 It installs the bundle under `/opt/tarkov-companion`, links
@@ -159,7 +159,7 @@ do not publish until the manual gates pass.
 
 1. Download the CI artifact and verify it:
    `sha256sum -c SHA256SUMS`.
-2. Launch: `./TarkovCompanion-0.1.1-x86_64.AppImage`. A window opens without
+2. Launch: `./TarkovCompanion-0.1.2-x86_64.AppImage`. A window opens without
    installation or root rights.
 3. First run: the first-run data gate shows the download size estimate; start
    the sync and let it finish. A progress bar reports the datasets and the

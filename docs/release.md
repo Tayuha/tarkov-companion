@@ -16,10 +16,10 @@ the automatic `GITHUB_TOKEN`, and no telemetry or third-party build service.
 `app/pubspec.yaml` is the only source:
 
 ```yaml
-version: 0.1.1+1
+version: 0.1.2+1
 ```
 
-- `0.1.1` is used in artifact names, the desktop entry, release notes, and the
+- `0.1.2` is used in artifact names, the desktop entry, release notes, and the
   tag check.
 - `+1` is the Flutter build number.
 - `scripts/package-linux.sh` refuses a version that is not
@@ -56,7 +56,7 @@ bash scripts/release-notes.sh --checksums dist/SHA256SUMS --out dist/RELEASE_NOT
 - `dist/SHA256SUMS` in standard `sha256sum` format
 - `dist/RELEASE_NOTES.md` with the checksum table and the signing statement
 
-Pass `--tag v0.1.1` to validate the tag against the pubspec and `--commit SHA`
+Pass `--tag v0.1.2` to validate the tag against the pubspec and `--commit SHA`
 to record the commit. `--stdout` prints the notes without changing the file.
 
 The notes generator does not tag, sign, upload, or call the network.
@@ -111,7 +111,7 @@ release workflow because it is not triggered by `pull_request`.
 
 | Symptom                                    | Cause                                     | Fix                                                                                |
 | ------------------------------------------ | ----------------------------------------- | ---------------------------------------------------------------------------------- |
-| `tag 'v0.1.2' does not match ... 'v0.1.1'` | Tag and `app/pubspec.yaml` disagree       | Bump the pubspec, commit, delete the un-pushed tag, retag                          |
+| `tag 'v0.1.3' does not match ... 'v0.1.2'` | Tag and `app/pubspec.yaml` disagree       | Bump the pubspec, commit, delete the un-pushed tag, retag                          |
 | `flutter build linux --release failed`     | Missing GTK/CMake or a real compile error | Read the build log; reproduce locally with the same Flutter 3.50.1                 |
 | AppImage smoke step exits 1                | Missing runtime library or an early crash | Check `dist/smoke.log` in the artifact; the AppRun wrapper keeps the bundle layout |
 | `.deb` missing from the artifact           | `dpkg-deb` unavailable                    | Expected on non-Debian hosts; the AppImage is still a complete release             |

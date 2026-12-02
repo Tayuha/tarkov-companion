@@ -210,7 +210,7 @@ void main() {
         expect(request.maxRedirects, 0);
         expect(
           request.headers['user-agent'],
-          'tarkov-companion/0.1.1 '
+          'tarkov-companion/0.1.2 '
           '(+https://github.com/Tayuha/tarkov-companion)',
         );
         return http.Response(
