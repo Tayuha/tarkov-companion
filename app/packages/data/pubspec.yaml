@@ -14,7 +14,7 @@ dependencies:
   drift: ^2.35.4
   http: ^1.6.0
   path: ^1.9.1
-  sqlite3: ^3.9.2
+  sqlite3: ^3.9.3
   tarkov_companion_core:
     path: ../core
 
